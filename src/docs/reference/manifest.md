@@ -30,7 +30,7 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 | `toolchain` | `object` | Required on `program` / `library` | All | Compiler version and target selection (optional on `package`). |
 | `build` | `object` | `{}` | All | Compiler dialect, paths, checks, warnings, and optimization flags. |
 | `dependencies` | `object` | `{}` | All | Map of dependency aliases to paths, Git URLs, archives, or mappings. |
-| `test` | `object` | `{}` | All | Test configuration (`entry`, `output`, `toolchain`, `build`, `dependencies`). |
+| `test` | `object` | `{}` | All | Test build overlay (`toolchain`, `build`, `dependencies`); tests are auto-discovered, see [`test`](#test). |
 | `targets` | `object` | `{}` | All | Map of target selectors (`windows`, `unix`, `linux`, `darwin`, `x86_64`, `aarch64`, `<cpu>-<os>`) to section overrides. |
 | `profiles` | `object` | `{}` | All | Map of profile names (`debug`, `release`, or custom names) to section overrides. |
 
@@ -95,8 +95,32 @@ When a dependency in `dependencies:` is written as a YAML mapping instead of a c
 
 ---
 
-## 2. Lockfile (`nik.lock`)
+### `test`
 
+The optional `test:` overlay configures **how tests are built**; it never defines what runs. `nik test` uses [auto-discovery](/docs/testing#test-unit-convention): every unit named `*_test.pas`, `*_test.pp`, `*.test.pas`, or `*.test.pp` in the directory of `entry` and in the resolved `build.unitPaths` / `test.build.unitPaths` is a test unit.
+
+> [!WARNING]
+> `test.entry` and `test.output` do **not** exist. `nik` generates the test runner and writes it to `.nik/cache/<sdkId>-<profile>-test/`; remove these keys from existing manifests.
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `test.toolchain` | `object` | Inherits `toolchain` | Optional compiler override for test builds. |
+| `test.build` | `object` | `{}` | Same keys as [`build`](#build-compiler-flags), merged over `build` for tests. Test builds default to `heaptrc: true` and `assertions: true`; set `test.build.heaptrc: false` to disable leak checking. |
+| `test.dependencies` | `object` | `{}` | Dependencies available to tests only (same mapping keys as `dependencies`). Resolved by `nik test` and `nik pkg list --test`. |
+
+```yaml
+test:
+  build:
+    unitPaths: [src]
+    defines: [UNIT_TESTING]
+  dependencies:
+    helpers:
+      path: ../test-helpers
+```
+
+`nik lsp` analyzes test units in a separate test context built from the same overlay (see [VS Code & Language Server](/docs/vscode-and-lsp#test-context-in-nik-lsp)).
+
+## 2. Lockfile (`nik.lock`)
 Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik pkg update`.
 
 | Key | Type | Description |
