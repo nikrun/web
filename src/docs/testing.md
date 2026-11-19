@@ -80,9 +80,7 @@ test:
     unitPaths: [src]
     defines: [UNIT_TESTING]
   dependencies:
-    fpcunit-helpers:
-      git: https://github.com/example/fpcunit-helpers
-      tag: v1.0.0
+    fpcunit-helpers: https://github.com/example/fpcunit-helpers@^1.0.0
 ```
 
 | Key | Description |
