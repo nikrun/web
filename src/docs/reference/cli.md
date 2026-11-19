@@ -55,8 +55,80 @@ nik build [FLAGS]
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
 | `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics. |
 
-## `pkg`
+## `test`
 
+Discover, compile, and run fpcunit test units (`*_test.pas`, `*_test.pp`, `*.test.pas`, `*.test.pp`) by auto-discovery. See [Testing](/docs/testing) for the guide.
+
+```text
+nik test [FLAGS] [FILTER...]
+```
+
+| Argument / Flag | Default | Description |
+| :--- | :--- | :--- |
+| `[FILTER...]` | *(all tests)* | Test ids to run, matched case-insensitively. `*` is a wildcard; a filter without `*` matches as a prefix at a `.` boundary (unit, class, or full id). Multiple filters are OR-ed. |
+| `-p`, `--profile <NAME>` | `debug` | Build tests using the named profile from `nik.yaml`. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
+| `--list` | `false` | List discovered tests via static scan without compiling (needs no SDK or compiler). |
+| `--no-run` | `false` | Compile the test runner only. |
+| `--clean` | `false` | Delete the test build cache and force a full rebuild. |
+| `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
+| `--offline` | `false` | Use only locally installed SDKs and cached packages. |
+| `-v`, `--verbose` | `false` | Print the compiler invocation and full test output. |
+| `--json` | `false` | Emit one structured JSON report on `stdout`. |
+| `--json-stream` | `false` | Emit NDJSON events on `stdout` while tests run (IDE integration). |
+
+**Exit codes:** `0` all tests passed · `1` test failure or memory leak (`heaptrc`) · the compiler's exit code on build failure · `2` usage error. With `--json` / `--json-stream`, preflight errors are emitted as JSON on `stdout` with an empty `stderr`.
+
+### `nik test --list --json`
+
+```json
+{"success":true,"mode":"list",
+ "project":{"kind":"program","name":"nik","manifestPath":"/work/nik/nik.yaml","projectDir":"/work/nik"},
+ "warnings":[],
+ "tests":[{"id":"nik.pkg.semver.test.TSemVerTests.TestParsesLeadingV",
+           "unit":"nik.pkg.semver.test","class":"TSemVerTests","method":"TestParsesLeadingV",
+           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38}]}
+```
+
+`file` and `line` point at the method implementation (fallback: declaration). `warnings[]` reports, for example, test units that never call `RegisterTest`.
+
+### `nik test --json`
+
+```json
+{"success":false,"exitCode":1,"mode":"run","durationMs":412,
+ "project":{"kind":"program","name":"nik","profile":"debug","manifestPath":"/work/nik/nik.yaml","projectDir":"/work/nik"},
+ "toolchain":{"sdkId":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","fpcVersion":"3.2.4","targetTriplet":"x86_64-linux","sdkInstalled":true},
+ "build":{"success":true,"durationMs":300,"diagnostics":[]},
+ "summary":{"total":24,"passed":23,"failed":1,"errors":0,"ignored":0},
+ "leaks":{"unfreedBlocks":0},
+ "warnings":[],
+ "tests":[{"id":"nik.pkg.semver.test.TSemVerTests.TestParsesLeadingV",
+           "unit":"nik.pkg.semver.test","class":"TSemVerTests","method":"TestParsesLeadingV",
+           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38,
+           "status":"failed","durationMs":2,
+           "failure":{"kind":"failure","message":"expected: <1.2.3> but was: <1.2>","file":"/work/nik/src/nik.pkg.semver.test.pas","line":42,"exception":"EAssertionFailedError"},
+           "output":""}]}
+```
+
+`status` is `passed`, `failed`, `error`, or `ignored`; `failure` is present only for `failed` / `error`. On a build failure, `success` and `build.success` are `false`, `build.diagnostics` carries the compiler diagnostics, and `tests` is empty.
+
+### `nik test --json-stream`
+
+One JSON object per line, in this order:
+
+```text
+{"event":"build","success":true,"durationMs":300,"diagnostics":[]}
+{"event":"start","id":"U.C.M"}
+{"event":"output","id":"U.C.M","text":"..."}
+{"event":"pass","id":"U.C.M","durationMs":1}
+{"event":"fail","id":"U.C.M","kind":"failure","message":"...","file":"...","line":42,"exception":"EAssertionFailedError","durationMs":2}
+{"event":"ignore","id":"U.C.M","message":"..."}
+{"event":"summary","success":true,"exitCode":0,"durationMs":412,"summary":{"total":1,"passed":1,"failed":0,"errors":0,"ignored":0},"leaks":{"unfreedBlocks":0}}
+```
+
+On a build failure, the stream consists of `build` (`success: false`) followed by `summary` (`success: false`).
+
+## `pkg`
 Fetch, update, list, and inspect project dependencies declared in `nik.yaml`.
 
 ### `fetch`
@@ -179,5 +251,5 @@ nik lsp [FLAGS]
 | Exit Code | Meaning |
 | :---: | :--- |
 | `0` | Command succeeded. |
-| `1` | Command, validation, or compilation failed. |
+| `1` | Command, validation, or compilation failed (for `nik test`: a test failed or leaked memory). |
 | `> 1` | Underlying compiler process exit status or signal termination (`128 + signal`). |
