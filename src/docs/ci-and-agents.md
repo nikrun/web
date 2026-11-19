@@ -156,7 +156,7 @@ build-linux:
       - .nikrun-home/cache/pkg/
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates binutils
-    - curl -fsSL https://nikrun.dev/install.sh | bash -s -- --no-modify-path
+    - curl -fsSL https://nikrun.dev/install.sh | bash -s -- --bin-only
     - export PATH="$NIKRUN_HOME/bin:$PATH"
   script:
     - nik build -p release --locked

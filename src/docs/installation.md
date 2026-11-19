@@ -51,7 +51,7 @@ Use environment variables or script flags to select the `insider` channel, insta
 | `NIKRUN_CHANNEL`<br>`-c`<br>`--channel` | All | Release channel: `stable` (default) or `insider`. |
 | `NIKRUN_VERSION`<br>`-v`<br>`--version` | All | Exact version or Git tag to install (e.g. `0.1.0` or `v0.1.0`). |
 | `NIKRUN_HOME` | All | Custom installation root (defaults to `~/.nikrun` or `%USERPROFILE%\.nikrun`). |
-| `--no-modify-path` | Linux / macOS | Do not append `~/.nikrun/bin` to `.bashrc`, `.zshrc`, or `config.fish`. |
+| `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip uninstaller setup, shell profiles, User `PATH`, and Windows Registry changes (useful in CI runners; see [CI/CD & AI Agents](/docs/ci-and-agents) for `nikrun/github-setup-nik`). |
 | `GITHUB_TOKEN`<br>`GH_TOKEN` | All | Optional GitHub token used to avoid API rate limits in CI runners. |
 
 ::: code-group
@@ -68,16 +68,16 @@ $env:NIKRUN_VERSION = '0.1.0'; irm https://nikrun.dev/install.ps1 | iex
 # Install from the insider channel
 curl -fsSL https://nikrun.dev/install.sh | bash -s -- --channel insider
 
-# Install a specific version without modifying shell profiles
-curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.1.0 --no-modify-path
+# Install a specific version (binary only, without shell profile setup)
+curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.1.0 --bin-only
 ```
 
 ```bash [macOS]
 # Install from the insider channel
 curl -fsSL https://nikrun.dev/install.sh | bash -s -- --channel insider
 
-# Install a specific version without modifying shell profiles
-curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.1.0 --no-modify-path
+# Install a specific version (binary only, without shell profile setup)
+curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.1.0 --bin-only
 ```
 
 :::

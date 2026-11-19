@@ -44,7 +44,7 @@ irm https://nikrun.dev/uninstall.ps1 | iex
 ```
 
 ```bash
-# Linux & macOS — supports -c|--channel insider, -v|--version <ver>, --no-modify-path
+# Linux & macOS — supports -c|--channel insider, -v|--version <ver>, --bin-only
 curl -fsSL https://nikrun.dev/install.sh | bash
 
 # Uninstall on Linux & macOS

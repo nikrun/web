@@ -3,7 +3,10 @@ set -euo pipefail
 
 CHANNEL="${NIKRUN_CHANNEL:-stable}"
 VERSION="${NIKRUN_VERSION:-}"
-MODIFY_PATH=1
+BIN_ONLY=0
+case "${NIKRUN_BIN_ONLY-${NIKRUN_NO_MODIFY_PATH:-}}" in
+    1|true|TRUE|yes|YES) BIN_ONLY=1 ;;
+esac
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -15,12 +18,12 @@ while [ $# -gt 0 ]; do
             VERSION="${2:-}"
             shift 2
             ;;
-        --no-modify-path)
-            MODIFY_PATH=0
+        --bin-only|--no-modify-path)
+            BIN_ONLY=1
             shift
             ;;
         -h|--help)
-            echo "Usage: install.sh [-c|--channel <stable|insider>] [-v|--version <version>] [--no-modify-path]"
+            echo "Usage: install.sh [-c|--channel <stable|insider>] [-v|--version <version>] [--bin-only]"
             exit 0
             ;;
         *)
@@ -273,13 +276,15 @@ fi
 mv -f "$EXTRACTED_BIN" "$INSTALL_DIR/nik"
 chmod +x "$INSTALL_DIR/nik"
 
-# Save local uninstall.sh copy
-LOCAL_UNINSTALL="$NIKRUN_HOME_DIR/uninstall.sh"
-if ! download_file "$SITE_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null; then
-    download_file "$RAW_FALLBACK_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null || true
-fi
-if [ -f "$LOCAL_UNINSTALL" ]; then
-    chmod +x "$LOCAL_UNINSTALL"
+# Save local uninstall.sh copy for interactive user installs
+if [ "$BIN_ONLY" -eq 0 ]; then
+    LOCAL_UNINSTALL="$NIKRUN_HOME_DIR/uninstall.sh"
+    if ! download_file "$SITE_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null; then
+        download_file "$RAW_FALLBACK_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null || true
+    fi
+    if [ -f "$LOCAL_UNINSTALL" ]; then
+        chmod +x "$LOCAL_UNINSTALL"
+    fi
 fi
 
 # 5. Idempotent user shell PATH configuration
@@ -289,7 +294,7 @@ if [ "$NIKRUN_HOME_DIR" = "$HOME/.nikrun" ]; then
 fi
 
 UPDATED_PROFILES=()
-if [ "$MODIFY_PATH" -eq 1 ]; then
+if [ "$BIN_ONLY" -eq 0 ]; then
     case ":$PATH:" in
         *":$INSTALL_DIR:"*) ;;
         *)

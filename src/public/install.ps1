@@ -1,7 +1,9 @@
 param (
     [ValidateSet("stable", "insider")]
     [string]$Channel = $(if ($env:NIKRUN_CHANNEL) { $env:NIKRUN_CHANNEL } else { "stable" }),
-    [string]$Version = $(if ($env:NIKRUN_VERSION) { $env:NIKRUN_VERSION } else { "" })
+    [string]$Version = $(if ($env:NIKRUN_VERSION) { $env:NIKRUN_VERSION } else { "" }),
+    [Alias("NoModifyPath")]
+    [switch]$BinOnly = $(if ($env:NIKRUN_BIN_ONLY -match '^(1|true|yes)$' -or $env:NIKRUN_NO_MODIFY_PATH -match '^(1|true|yes)$') { $true } else { $false })
 )
 
 $ErrorActionPreference = "Stop"
@@ -186,79 +188,84 @@ try {
     Remove-Item -Path $TempWorkDir -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# 6. Store local uninstall.ps1 & register in Windows Installed Apps (User-scope HKCU)
-$LocalUninstallScript = Join-Path $NikrunHome "uninstall.ps1"
-if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "uninstall.ps1"))) {
-    Copy-Item -Path (Join-Path $PSScriptRoot "uninstall.ps1") -Destination $LocalUninstallScript -Force
-} else {
-    try {
-        Invoke-WebRequest -Uri "$SiteBaseUrl/uninstall.ps1" -OutFile $LocalUninstallScript -UseBasicParsing
-    } catch {
+# 6. Store local uninstall.ps1, register in Windows Installed Apps (HKCU), and update PATH unless -BinOnly is set
+$AlreadyInUserPath = $false
+if (-not $BinOnly) {
+    $LocalUninstallScript = Join-Path $NikrunHome "uninstall.ps1"
+    if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "uninstall.ps1"))) {
+        Copy-Item -Path (Join-Path $PSScriptRoot "uninstall.ps1") -Destination $LocalUninstallScript -Force
+    } else {
         try {
-            Invoke-WebRequest -Uri "$RawFallbackBaseUrl/uninstall.ps1" -OutFile $LocalUninstallScript -UseBasicParsing
+            Invoke-WebRequest -Uri "$SiteBaseUrl/uninstall.ps1" -OutFile $LocalUninstallScript -UseBasicParsing
         } catch {
-            Write-Warning "Could not save local uninstall.ps1 for offline Windows Settings uninstallation."
+            try {
+                Invoke-WebRequest -Uri "$RawFallbackBaseUrl/uninstall.ps1" -OutFile $LocalUninstallScript -UseBasicParsing
+            } catch {
+                Write-Warning "Could not save local uninstall.ps1 for offline Windows Settings uninstallation."
+            }
         }
     }
-}
 
-try {
-    $RegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nikrun CLI"
-    if (-not (Test-Path $RegPath)) {
-        New-Item -Path $RegPath -Force | Out-Null
+    try {
+        $RegPath = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Nikrun CLI"
+        if (-not (Test-Path $RegPath)) {
+            New-Item -Path $RegPath -Force | Out-Null
+        }
+
+        $TargetExe = Join-Path $InstallDir "nik.exe"
+        Set-ItemProperty -Path $RegPath -Name "DisplayName" -Value "Nikrun CLI"
+        Set-ItemProperty -Path $RegPath -Name "DisplayVersion" -Value $ReleaseTag
+        Set-ItemProperty -Path $RegPath -Name "Publisher" -Value "Nikrun"
+        Set-ItemProperty -Path $RegPath -Name "URLInfoAbout" -Value $SiteBaseUrl
+        Set-ItemProperty -Path $RegPath -Name "DisplayIcon" -Value "$TargetExe,0"
+        Set-ItemProperty -Path $RegPath -Name "InstallLocation" -Value $NikrunHome
+        Set-ItemProperty -Path $RegPath -Name "UninstallString" -Value "powershell.exe -ExecutionPolicy Bypass -NoProfile -File `"$LocalUninstallScript`""
+        Set-ItemProperty -Path $RegPath -Name "QuietUninstallString" -Value "powershell.exe -ExecutionPolicy Bypass -NoProfile -File `"$LocalUninstallScript`" -NonInteractive"
+        Set-ItemProperty -Path $RegPath -Name "NoModify" -Value 1 -Type DWord
+        Set-ItemProperty -Path $RegPath -Name "NoRepair" -Value 1 -Type DWord
+    } catch {
+        Write-Warning "Could not register Nikrun CLI under Windows Installed Apps: $($_.Exception.Message)"
     }
 
-    $TargetExe = Join-Path $InstallDir "nik.exe"
-    Set-ItemProperty -Path $RegPath -Name "DisplayName" -Value "Nikrun CLI"
-    Set-ItemProperty -Path $RegPath -Name "DisplayVersion" -Value $ReleaseTag
-    Set-ItemProperty -Path $RegPath -Name "Publisher" -Value "Nikrun"
-    Set-ItemProperty -Path $RegPath -Name "URLInfoAbout" -Value $SiteBaseUrl
-    Set-ItemProperty -Path $RegPath -Name "DisplayIcon" -Value "$TargetExe,0"
-    Set-ItemProperty -Path $RegPath -Name "InstallLocation" -Value $NikrunHome
-    Set-ItemProperty -Path $RegPath -Name "UninstallString" -Value "powershell.exe -ExecutionPolicy Bypass -NoProfile -File `"$LocalUninstallScript`""
-    Set-ItemProperty -Path $RegPath -Name "QuietUninstallString" -Value "powershell.exe -ExecutionPolicy Bypass -NoProfile -File `"$LocalUninstallScript`" -NonInteractive"
-    Set-ItemProperty -Path $RegPath -Name "NoModify" -Value 1 -Type DWord
-    Set-ItemProperty -Path $RegPath -Name "NoRepair" -Value 1 -Type DWord
-} catch {
-    Write-Warning "Could not register Nikrun CLI under Windows Installed Apps: $($_.Exception.Message)"
-}
+    # 7. Ensure ~/.nikrun/bin is on User PATH (segment-exact, no leading semicolons) and current session PATH
+    $NormalizedInstallDir = $InstallDir.TrimEnd('\')
+    $RawUserPath = [Environment]::GetEnvironmentVariable("PATH", "User")
+    $UserPathEntries = @()
+    if (-not [string]::IsNullOrWhiteSpace($RawUserPath)) {
+        $UserPathEntries = @($RawUserPath -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    }
 
-# 7. Ensure ~/.nikrun/bin is on User PATH & current session PATH (segment-exact, no leading semicolons)
-$NormalizedInstallDir = $InstallDir.TrimEnd('\')
-$RawUserPath = [Environment]::GetEnvironmentVariable("PATH", "User")
-$UserPathEntries = @()
-if (-not [string]::IsNullOrWhiteSpace($RawUserPath)) {
-    $UserPathEntries = @($RawUserPath -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-}
+    foreach ($Entry in $UserPathEntries) {
+        if ($Entry.Trim().TrimEnd('\') -ieq $NormalizedInstallDir) {
+            $AlreadyInUserPath = $true
+            break
+        }
+    }
 
-$AlreadyInUserPath = $false
-foreach ($Entry in $UserPathEntries) {
-    if ($Entry.Trim().TrimEnd('\') -ieq $NormalizedInstallDir) {
-        $AlreadyInUserPath = $true
-        break
+    if (-not $AlreadyInUserPath) {
+        Write-Host "Adding $InstallDir to User PATH..."
+        $UpdatedUserPath = ($UserPathEntries + $InstallDir) -join ';'
+        [Environment]::SetEnvironmentVariable("PATH", $UpdatedUserPath, "User")
+    }
+
+    $SessionEntries = @($env:Path -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    $AlreadyInSession = $false
+    foreach ($Entry in $SessionEntries) {
+        if ($Entry.Trim().TrimEnd('\') -ieq $NormalizedInstallDir) {
+            $AlreadyInSession = $true
+            break
+        }
+    }
+    if (-not $AlreadyInSession) {
+        $env:Path = "$InstallDir;$env:Path"
     }
 }
 
-if (-not $AlreadyInUserPath) {
-    Write-Host "Adding $InstallDir to User PATH..."
-    $UpdatedUserPath = ($UserPathEntries + $InstallDir) -join ';'
-    [Environment]::SetEnvironmentVariable("PATH", $UpdatedUserPath, "User")
-}
-
-$SessionEntries = @($env:Path -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
-$AlreadyInSession = $false
-foreach ($Entry in $SessionEntries) {
-    if ($Entry.Trim().TrimEnd('\') -ieq $NormalizedInstallDir) {
-        $AlreadyInSession = $true
-        break
-    }
-}
-if (-not $AlreadyInSession) {
-    $env:Path = "$InstallDir;$env:Path"
-}
-
+$TargetExe = Join-Path $InstallDir "nik.exe"
 Write-Host ""
-if (-not $AlreadyInUserPath) {
+if ($BinOnly) {
+    Write-Host "Nikrun CLI ($ReleaseTag) installed to $TargetExe." -ForegroundColor Green
+} elseif (-not $AlreadyInUserPath) {
     Write-Host "Nikrun CLI ($ReleaseTag) installed to $TargetExe." -ForegroundColor Green
     Write-Host "The 'nik' command is ready in this session (restart other open terminals to pick up PATH)."
 } else {
