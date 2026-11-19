@@ -15,6 +15,7 @@ When `stdout` is redirected, `CI` is set, or `NO_COLOR` is non-empty, `nik` auto
 Every inspection and build command supports `--json`, emitting deterministic JSON to `stdout`:
 
 - `nik build --json`
+- `nik test --json`, `nik test --list --json` (plus streaming `nik test --json-stream`)
 - `nik init --json`
 - `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
 - `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
@@ -73,8 +74,24 @@ In interactive terminals, `--json` formats output with 2-space indentation for r
 }
 ```
 
-## GitHub Actions
+## Testing (`nik test`)
 
+`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned SDK, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error. Use `--locked` in CI.
+
+```bash
+nik test --locked --json                       # One structured report on stdout
+nik test --list --json                         # Discover tests without compiling (no SDK needed)
+nik test --json-stream                         # NDJSON events while tests run
+nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
+```
+
+- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, and per-test `status` with `failure.message`, `failure.file`, and `failure.line`, so agents can jump straight to the failing assertion.
+- **`--json-stream`** emits one JSON object per line (`build`, `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
+- Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
+
+See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.
+
+## GitHub Actions
 Use the official [`nikrun/github-setup-nik`](https://github.com/nikrun/github-setup-nik) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
 
 See [`nikrun/github-example`](https://github.com/nikrun/github-example) for a complete, ready-to-fork 6-target starter repository.
@@ -105,6 +122,9 @@ jobs:
 
       - name: Build Release
         run: nik build -p release --locked
+
+      - name: Test
+        run: nik test --locked
 ```
 
 ### Caching SDKs & Packages
