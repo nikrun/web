@@ -11,9 +11,21 @@
 | Component | License | Impact on Your Project |
 | :--- | :--- | :--- |
 | **`nik` CLI & VS Code Extension** | `GPL-3.0-or-later` | Standalone developer tools invoked externally; their license does not apply to projects you build. |
+| **Lazarus CodeTools (embedded in `nik lsp`)** | `GPL-2.0-or-later` / Modified LGPL | Linked into the `nik` binary for AST analysis and code navigation; never linked into your project. |
 | **Free Pascal Compiler (`ppc*`)** | `GPL-2.0-or-later` | Compiler output is unrestricted; only modifications to the compiler itself fall under GPL. |
 | **Free Pascal RTL & Standard Packages** | Modified LGPL (`COPYING.FPC`) | Includes an explicit **static-linking exception** permitting commercial and closed-source executables and libraries. |
 | **Bundled Platform Binutils** | `GPL-3.0` / `Apache-2.0 WITH LLVM-exception` | Build-time assemblers/linkers (`ld`, `windres`, `clang`/`llvm-ar`); no license impact on linked binaries. |
+
+---
+
+## Architecture & Internals
+
+### How does `nik lsp` analyze Object Pascal code under the hood?
+
+`nik lsp` combines two engines configured directly from `nik.yaml` and `sdk-manifest.json`:
+
+1. **Real compiler checks (`ppc* -Cn`):** Runs the project's exact Free Pascal compiler backend asynchronously against isolated unsaved-buffer overlays to produce 100% accurate compiler errors, warnings, notes, and hints.
+2. **Embedded Lazarus CodeTools:** Statically embeds Lazarus `CodeTools` (driven by the active profile's `defines`, `mode`, `modeSwitches`, `unitPaths`, `includePaths`, and bundled SDK `source/rtl` & `source/packages` trees) to power AST indexing, `Document Symbols`, `Workspace Symbols`, `Go to Definition`, `Go to Declaration`, formatted `Hover` signatures, `Signature Help`, and `Completion`.
 
 ---
 
@@ -25,7 +37,9 @@ Open a **new** terminal window so your updated user `PATH` (`~/.nikrun/bin` or `
 
 ### Project requires FPC `<version>`, which is not installed
 
-Nikrun never falls back silently to a different Free Pascal version than the one specified in `nik.yaml`. Install the exact version requested by the project:
+Nikrun never falls back silently to a different Free Pascal version than the one pinned in `nik.yaml`.
+
+`nik build` automatically downloads and SHA-256-verifies missing SDKs unless `--offline` is passed. However, `nik lsp` (and `nik build --offline`) never triggers background network downloads on its own—so if you open a project in an editor before building it, install the requested SDK via the VS Code status bar, run `nik build`, or install it explicitly:
 
 ```bash
 nik sdk install 3.2.4

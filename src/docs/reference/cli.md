@@ -51,7 +51,7 @@ nik build [FLAGS]
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
-| `--offline` | `false` | Resolve dependencies strictly from `~/.nikrun/cache/pkg` without network access. |
+| `--offline` | `false` | Use only locally installed SDKs and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
 | `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics. |
 
@@ -106,6 +106,8 @@ Discover, install, update, inspect, and remove portable Free Pascal SDKs under `
 
 ### `list`
 
+Lists locally installed SDKs with commit hashes, per-SDK disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states).
+
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDKs. |
@@ -132,6 +134,8 @@ nik sdk install <VERSION|PATH> [FLAGS]
 
 ### `update`
 
+Compares the upstream `gitCommit` of installed SDKs against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
+
 ```text
 nik sdk update [<VERSION>] [FLAGS]
 ```
@@ -146,6 +150,8 @@ nik sdk update [<VERSION>] [FLAGS]
 | `--json` | `false` | Output machine-readable JSON. |
 
 ### `info` & `uninstall`
+
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed SDK from `~/.nikrun/sdks/`.
 
 ```text
 nik sdk info <VERSION> [--os <OS>] [--arch <CPU>] [--json]

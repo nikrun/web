@@ -10,7 +10,7 @@ Download and verify Free Pascal `3.2.4` into `~/.nikrun/sdks/`:
 nik sdk install 3.2.4
 ```
 
-*(To try trunk features such as anonymous functions, install `3.3.1` alongside it with `nik sdk install 3.3.1`.)*
+*(Optional: if you skip this step, `nik build` automatically downloads and SHA-256-verifies the Free Pascal SDK version pinned in `nik.yaml`. Installing an SDK upfront ensures `nik init` picks that version by default—and lets you install trunk `3.3.1` alongside it via `nik sdk install 3.3.1`.)*
 
 ## 2. Initialize a Project
 

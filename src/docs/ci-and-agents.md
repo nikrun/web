@@ -19,6 +19,8 @@ Every inspection and build command supports `--json`, emitting deterministic JSO
 - `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
 - `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
 
+In interactive terminals, `--json` formats output with 2-space indentation for readability. When `stdout` is redirected (pipes, CI runners, or AI agent subprocesses), `nik` automatically emits **compact single-line JSON** for line-oriented parsing and minimal token overhead.
+
 ### `nik build` Schema
 
 `nik build --json` parses raw Free Pascal (`ppc* -vq`) output into structured compiler diagnostics with exact file paths, line numbers, columns, numeric FPC message codes, and severities (`fatal`, `error`, `warning`, `note`, `hint`):
@@ -41,6 +43,8 @@ Every inspection and build command supports `--json`, emitting deterministic JSO
     "sdkId": "nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
     "fpcVersion": "3.2.4",
     "targetTriplet": "x86_64-linux",
+    "installPath": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
+    "sdkInstalled": false,
     "compilerBinary": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/ppcx64",
     "fpcCfg": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/fpc.cfg"
   },
@@ -71,10 +75,12 @@ Every inspection and build command supports `--json`, emitting deterministic JSO
 
 ## GitHub Actions
 
-Use `nik build --locked` in CI to verify `nik.lock` integrity and build reproducibly across Linux, macOS, and Windows:
+Use the official [`nikrun/github-setup-nik`](https://github.com/nikrun/github-setup-nik) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
+
+See [`nikrun/github-example`](https://github.com/nikrun/github-example) for a complete, ready-to-fork 6-target starter repository.
 
 ```yaml
-name: Build
+name: Build Matrix
 
 on: [push, pull_request]
 
@@ -83,28 +89,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+          - macos-15-intel
+          - macos-latest
+          - windows-latest
+          - windows-11-arm
+    runs-on: ${{ matrix.runner }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Install Nikrun CLI (Unix)
-        if: runner.os != 'Windows'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          curl -fsSL https://nikrun.dev/install.sh | bash -s -- --no-modify-path
-          echo "$HOME/.nikrun/bin" >> "$GITHUB_PATH"
+      - uses: nikrun/github-setup-nik@v1
 
-      - name: Install Nikrun CLI (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          irm https://nikrun.dev/install.ps1 | iex
-          Add-Content -Path $env:GITHUB_PATH -Value "$env:USERPROFILE\.nikrun\bin"
+      - name: Build Release
+        run: nik build -p release --locked
+```
+
+### Caching SDKs & Packages
+
+To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, combine `nikrun/github-setup-nik` with `actions/cache`:
+
+```yaml
+      - uses: actions/checkout@v7
+
+      - uses: nikrun/github-setup-nik@v1
 
       - name: Cache Nikrun SDKs & Packages
         uses: actions/cache@v4
@@ -116,11 +126,21 @@ jobs:
           restore-keys: |
             nikrun-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Install FPC SDK & Build Release
-        run: |
-          nik sdk install 3.2.4
-          nik build -p release --locked
+      - name: Build Release
+        run: nik build -p release --locked
 ```
+
+### Action Inputs & Outputs
+
+| Kind | Name | Description |
+| :--- | :--- | :--- |
+| **Input** | `channel` | Release channel to install (`stable` default or `insider`). |
+| **Input** | `version` | Specific `nik` CLI version or Git tag (e.g. `0.2.0` or `v0.2.0`). |
+| **Input** | `nikrun-home` | Custom `NIKRUN_HOME` root directory (exported to `GITHUB_ENV` when set). |
+| **Input** | `github-token` | GitHub token for release API lookups (defaults to <code v-pre>${{ github.token }}</code>). |
+| **Output** | `version` | Resolved `nik` CLI version tag reported by `nik --version`. |
+| **Output** | `nik-path` | Absolute path to the installed `nik` (`nik.exe` on Windows) binary. |
+| **Output** | `nikrun-home` | Resolved `NIKRUN_HOME` root directory. |
 
 ## GitLab CI
 
@@ -139,6 +159,5 @@ build-linux:
     - curl -fsSL https://nikrun.dev/install.sh | bash -s -- --no-modify-path
     - export PATH="$NIKRUN_HOME/bin:$PATH"
   script:
-    - nik sdk install 3.2.4
     - nik build -p release --locked
 ```

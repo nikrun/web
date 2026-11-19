@@ -21,9 +21,16 @@ You can also install a downloaded `.zip` archive or extracted SDK folder offline
 nik sdk install ./nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64.zip
 ```
 
-## Versions & Targets
+`nik sdk list` and `nik sdk info <version>` also report the disk space used by each installed SDK as well as total storage across `~/.nikrun/sdks/` (exposed as `sizeBytes` and `totalSizeBytes` with `--json`).
+
+## Versions, Targets & Commit-Aware Updates
 
 [`nikrun/sdk`](https://github.com/nikrun/sdk) builds portable SDK archives automatically from upstream Free Pascal release, maintenance, and development branches whenever new commits land.
+
+For rolling branches such as `3.2.5` (`fixes_3_2`) and nightly `3.3.1` (`main`), the Free Pascal version number stays constant while upstream Git commits advance. Nikrun tracks the exact upstream `gitCommit` inside every `sdk-manifest.json`:
+
+- `nik sdk list --remote` (and the VS Code status-bar SDK picker) compares your locally installed `gitCommit` against the remote `index.json` and highlights available commit updates.
+- `nik sdk update` (or `nik sdk update 3.3.1`) downloads and SHA-256-verifies newer remote builds for your installed versions and removes the superseded commit folder automatically.
 
 For the current list of published Free Pascal versions, upstream Git commits, and OS/CPU targets:
 

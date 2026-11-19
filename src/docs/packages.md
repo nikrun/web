@@ -52,6 +52,19 @@ dependencies:
 > nik pkg info https://github.com/nikrun/cli
 > ```
 
+### Transitive Local Overrides
+
+When developing a package locally alongside an application or another library that depends on it (directly or transitively), combine `url` and `path` in the root project's `nik.yaml`:
+
+```yaml
+dependencies:
+  lsp-protocol:
+    url: https://github.com/nikrun/lsp-protocol
+    path: ../lsp-protocol
+```
+
+`nik` substitutes `../lsp-protocol` for `https://github.com/nikrun/lsp-protocol` across the **entire direct and transitive dependency graph** without editing intermediate packages.
+
 ## Version Constraints & Minimal Version Selection (MVS)
 
 Supported SemVer 2.0 constraints for Git tags (`v1.2.3` or `1.2.3`):
@@ -99,4 +112,34 @@ packages:
     integrity: sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
 ```
 
-For `kind: git`, `integrity` hashes the sorted relative file paths and contents (`sha256-<hex>`), ensuring identical cryptographic verification across Windows, Linux, and macOS regardless of whether the package was fetched as an HTTP `.zip` archive or via `git` CLI.
+For `kind: git`, `integrity` hashes the sorted relative file paths and contents (`sha256-<hex>`), ensuring identical cryptographic verification across Windows, Linux, and macOS regardless of whether the package was fetched as an HTTP `.zip` archive or via `git` CLI. Whenever dependencies are removed from `nik.yaml`, `nik` automatically prunes unused entries from `nik.lock`.
+
+## Authoring & Publishing
+
+Publishing a Nikrun package requires no central registry account—any Git repository (or subdirectory inside a monorepo) containing a `package:` manifest can be consumed immediately.
+
+1. Scaffold a reusable source unit package:
+   ```bash
+   nik init my-utils --pkg
+   ```
+2. Declare exported `unitPaths` (and optional `includePaths` or `dependencies`) in `nik.yaml`. Unlike `program` and `library` projects, **`toolchain.fpc` is optional on `package` manifests** because consuming applications compile package units using their own pinned Free Pascal SDK (when you open a package standalone in an editor, `nik lsp` uses `toolchain.fpc` if present or falls back to an installed host SDK):
+   ```yaml
+   schemaVersion: 1
+
+   package:
+     name: my-utils
+     version: 0.1.0
+     license: MIT
+
+     build:
+       mode: objfpc
+       longStrings: true
+       unitPaths: [src]
+   ```
+3. Commit your sources and push a SemVer Git tag (`v0.1.0` or `0.1.0`) to GitHub, GitLab, Codeberg, or any Git server:
+   ```bash
+   git tag v0.1.0
+   git push origin main --tags
+   ```
+
+Consumers can now depend on `<repo-url>@^0.1.0` (or set `subpath: packages/my-utils` for multi-package repositories).

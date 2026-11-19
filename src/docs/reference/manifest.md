@@ -27,7 +27,7 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 | `authors` | `string[]` | `[]` | All | Author names / contacts. |
 | `entry` | `string` | *(required)* | `program`, `library` | Relative path to main Pascal source file (disallowed on `package`). |
 | `output` | `string` | `"bin/<name>"` | `program`, `library` | Output binary path (OS extension added automatically when omitted). |
-| `toolchain` | `object` | *(required)* | All | Compiler version and target selection. |
+| `toolchain` | `object` | Required on `program` / `library` | All | Compiler version and target selection (optional on `package`). |
 | `build` | `object` | `{}` | All | Compiler dialect, paths, checks, warnings, and optimization flags. |
 | `dependencies` | `object` | `{}` | All | Map of dependency aliases to paths, Git URLs, archives, or mappings. |
 | `test` | `object` | `{}` | All | Test configuration (`entry`, `output`, `toolchain`, `build`, `dependencies`). |
@@ -38,7 +38,7 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `fpc` | `string` | *(required)* | Exact `MAJOR.MINOR.PATCH` Free Pascal version (e.g. `3.2.2`, `3.2.4`, `3.2.5`, `3.3.1`). |
+| `fpc` | `string` | Required on `program` / `library` | Exact `MAJOR.MINOR.PATCH` Free Pascal version (e.g. `3.2.2`, `3.2.4`, `3.2.5`, `3.3.1`). Optional on `package` manifests (consuming projects supply the compiler toolchain; standalone `nik lsp` falls back to an installed host SDK when omitted). |
 | `target` | `string` | `"native"` | `"native"` or explicit `<cpu>-<os>` triplet (`x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`). |
 
 ### `build` & Compiler Flags

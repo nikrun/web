@@ -1,6 +1,6 @@
 # Building
 
-`nik build` resolves `nik.yaml`, verifies the required Free Pascal SDK, fetches any missing dependencies, and compiles `program` or `library` projects directly via the SDK's `ppc*` compiler backend.
+`nik build` resolves `nik.yaml`, provisions the required Free Pascal SDK (downloading and SHA-256-verifying it into `~/.nikrun/sdks/` automatically if not yet installed), fetches any missing dependencies, and compiles `program` or `library` projects directly via the SDK's `ppc*` compiler backend.
 
 > [!NOTE]
 > Source-only `package` projects do not define a binary target. Their units are compiled when building a consuming `program` or `library` project (and checked continuously by `nik lsp`).
@@ -46,12 +46,16 @@ Because the build cache is isolated per directory, SDK, and profile:
 - Separate Git worktrees never collide.
 - Downloaded packages in `~/.nikrun/cache/pkg/` remain strictly read-only—their `.ppu` files are compiled into the consuming project's `.nik/cache/` directory.
 
-Pass `--clean` to delete the active profile's build cache directory and pass `-B` to `ppc*` for a full rebuild.
+### Automatic Cache Refresh on `nik.yaml` Changes
+
+On its own, the Free Pascal compiler only compares `.pas` source timestamps against existing `.ppu` files—so editing `defines`, dialect switches, optimization levels, or search paths in `nik.yaml` without touching source files could otherwise leave stale `.ppu` units in place.
+
+`nik` tracks `nik.yaml` alongside all effective compiler flags for each cache directory and automatically refreshes that profile's cached units whenever your build configuration changes. You never need to run `--clean` after editing `nik.yaml`; pass `--clean` only when you explicitly want to force a full rebuild from scratch (`-B`).
 
 ## Locked & Offline Mode
 
 | Flag | Behavior |
 | :--- | :--- |
-| *(default)* | Downloads missing packages into `~/.nikrun/cache/pkg/` and writes or updates `nik.lock` if needed. |
+| *(default)* | Automatically installs missing Free Pascal SDKs into `~/.nikrun/sdks/`, downloads missing packages into `~/.nikrun/cache/pkg/`, and writes or updates `nik.lock` if needed. |
 | `--locked` | Requires `nik.lock` to exist and match `nik.yaml` without modification. Fails immediately if `nik.lock` is missing or out of sync (recommended for CI). |
-| `--offline` | Resolves all dependencies strictly from `~/.nikrun/cache/pkg/` without network access and never rewrites `nik.lock`. |
+| `--offline` | Uses only locally installed SDKs in `~/.nikrun/sdks/` and cached packages in `~/.nikrun/cache/pkg/` without network access, and never rewrites `nik.lock`. |

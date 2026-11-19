@@ -2,6 +2,17 @@
 
 Nikrun ships a built-in Language Server (**`nik lsp`**, implementing LSP 3.17) inside the `nik` binary and an official Visual Studio Code extension. Because `nik lsp` reads `nik.yaml` and `sdk-manifest.json` directly, code intelligence works out of the box with zero path setup.
 
+## Language Server Capabilities (`nik lsp`)
+
+`nik lsp` provides project-aware Free Pascal & Object Pascal language intelligence out of the box:
+
+- **Live Compiler Diagnostics:** Runs `ppc* -Cn` asynchronously in the background (with 250 ms debouncing) against unsaved editor buffers using an isolated overlay directory (`.nik/cache/<sdkId>-<profile>-lsp/overlay`), reporting exact errors, warnings, notes, and hints as you type—plus live validation diagnostics on `nik.yaml`.
+- **`Go to Definition` & `Go to Declaration`:** Jump seamlessly between `interface` declarations and `implementation` bodies across project units, cached packages in `~/.nikrun/cache/pkg/`, and bundled SDK `source/rtl` and `source/packages` sources.
+- **`Document Symbols` & `Workspace Symbols`:** Hierarchical Outline and Breadcrumbs for units, classes, records, interfaces, methods, properties, constants, and routines, plus fast workspace-wide symbol search.
+- **Formatted `Hover` & PasDoc:** Displays cleanly formatted Object Pascal declarations alongside extracted PasDoc and source comments.
+- **`Completion` & `Signature Help`:** Context-aware identifier and member completion plus callable parameter hints that respect active `defines`, dialect `mode`, `modeSwitches`, and `includePaths` from `nik.yaml`.
+- **Non-Blocking Manifest & Lockfile Sync:** Automatically reloads search paths and compiler flags whenever `nik.yaml` or `nik.lock` changes on disk, resolving cached dependencies without silent background network downloads.
+
 ## Extension
 
 Install **Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) from the VS Code Marketplace (requires `nik` installed in `~/.nikrun/bin` or on `PATH`).
@@ -10,10 +21,9 @@ The extension activates automatically whenever a workspace contains `nik.yaml` /
 
 ### Features
 
-- **Live Compiler Diagnostics:** Runs `ppc* -Cn` asynchronously in the background (with 250 ms debouncing) against unsaved editor buffers using an isolated overlay directory (`.nik/cache/<sdkId>-<profile>-lsp/overlay`), reporting exact errors, warnings, notes, and hints as you type.
-- **Navigation & Symbols:** `Go to Definition` across project units, cached packages, and bundled SDK `source/rtl` and `source/packages` files, plus Outline/Breadcrumbs (`Document Symbols`), `Workspace Symbols`, PasDoc `Hover` documentation, `Signature Help`, and `Completion`.
-- **Status-Bar Switchers:** Click the FPC version in the status bar to switch `toolchain.fpc` in `nik.yaml` or install/update prebuilt SDKs; click the profile item to toggle `debug`, `release`, or custom profiles (reloading `nik lsp` automatically).
-- **`nik.yaml` Validation:** Bundled JSON Schema validation and autocompletion for `nik.yaml` and `nik.yml` (integrates automatically with the Red Hat YAML extension).
+- **Zero-Config `nik lsp` Integration:** Automatically launches `nik lsp` for the active profile and watches `nik.yaml` and `nik.lock` so dependency and flag updates take effect immediately.
+- **Status-Bar Switchers & Commit-Aware Updates:** Click the FPC version in the status bar to switch `toolchain.fpc` in `nik.yaml`, install prebuilt SDKs, or see and apply commit-level SDK updates (`nik sdk update`); click the profile item to toggle `debug`, `release`, or custom profiles (reloading `nik lsp` automatically).
+- **`nik.yaml` Schema Validation:** Bundled JSON Schema validation and autocompletion for `program`, `library`, and `package` manifests—including Git, archive URL, local path, and override dependencies (integrates automatically with the Red Hat YAML extension).
 - **Duplicate-Free Build Tasks:** Built-in `nik: build` and `nik: build --clean` tasks (`Ctrl+Shift+B`). When `nik lsp` is enabled, diagnostic ownership stays with `nik lsp` so the *Problems* panel never shows duplicate markers.
 - **Modern Object Pascal Grammar:** Syntax highlighting supporting `&`-escaped identifiers, dotted unit/member names, structured compiler directives, and attributes.
 
