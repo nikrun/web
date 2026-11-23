@@ -112,6 +112,7 @@ export default defineConfig({
             { text: 'SDK', link: '/docs/sdks' },
             { text: 'Project', link: '/docs/projects' },
             { text: 'Building', link: '/docs/builds' },
+            { text: 'Running', link: '/docs/running' },
             { text: 'Testing', link: '/docs/testing' },
             { text: 'Packages', link: '/docs/packages' }
           ]

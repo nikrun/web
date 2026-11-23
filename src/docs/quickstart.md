@@ -83,6 +83,12 @@ Intermediate `.ppu` and `.o` files are isolated in `.nik/cache/`, and the compil
 
 :::
 
+To build and start the program in one step, use `nik run` (arguments for your program go after `--`). It also runs a single Pascal file or a web URL, see [Running](/docs/running):
+
+```bash
+nik run
+```
+
 ## 4. Open in VS Code
 
 Install the official **Nikrun — Free Pascal & Object Pascal** extension in VS Code and open the `hello-nikrun` folder. `nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, and status-bar switchers for SDK versions and profiles with zero extra configuration.

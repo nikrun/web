@@ -13,7 +13,11 @@ nik build -p release             # Build with the 'release' profile
 nik build --clean                # Delete the active profile's build cache and force rebuild (-B)
 nik build --verbose              # Print the exact ppc* command line and all notes/hints
 nik build -m path/to/nik.yaml    # Build a project in another directory
+nik build tools/gen.pas          # Build a single Pascal file (binary in ./bin)
+nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight from a web URL
 ```
+
+`nik build` takes an optional **source**: a project directory or `nik.yaml`, a single Pascal file, or an `https://` URL of a Git repository (or of a file or directory inside it). To build and start a program in one step, use [`nik run`](/docs/running), which accepts the same sources.
 
 ## Output Binaries
 

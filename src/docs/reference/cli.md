@@ -39,21 +39,43 @@ nik init [<DIR>] [FLAGS]
 
 ## `build`
 
-Compile a `program` or `library` project using `nik.yaml`.
+Compile a `program` or `library` project using `nik.yaml`, a single Pascal file, or a web URL.
 
 ```text
-nik build [FLAGS]
+nik build [FLAGS] [SOURCE]
 ```
 
-| Flag | Default | Description |
+| Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
+| `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`), or an `https://` Git URL (repository, `…/blob/<ref>/<file>`, `…/tree/<ref>/<dir>`, or `…repo@<ref>`). Files and URLs are written to `./bin/<name>`. See [Running](/docs/running) for details. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
 | `--offline` | `false` | Use only locally installed SDKs and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
+| `-q`, `--quiet` | `false` | Omit the `Building …` / `Built …` progress lines from stdout; diagnostics still print (notes and hints to stderr). |
 | `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics. |
+
+## `run`
+
+Build like `nik build`, then start the resulting `program`. Accepts the same sources. See [Running](/docs/running) for the guide and the trust model of URL sources.
+
+```text
+nik run [FLAGS] [SOURCE] [-- PROGRAM_ARGS...]
+```
+
+| Argument / Flag | Default | Description |
+| :--- | :--- | :--- |
+| `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file, or an `https://` Git URL. |
+| `-- PROGRAM_ARGS...` | | Everything after `--` is passed unchanged to your program. |
+| `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. Cannot be combined with `[SOURCE]`. |
+| `--trust` | `false` | Run an untrusted URL source without asking (required without a terminal or when `CI` is set). The tree hash is stored in `~/.nikrun/trust.json`. |
+| `-q`, `--quiet` | `false` | `nik run`: write nothing to stdout, so it carries only your program's output (for MCP servers and other stdio protocols). Diagnostics, errors, downloads and the trust prompt go to stderr. See [Running](/docs/running#programs-that-talk-on-stdout-quiet). |
+| `--clean`, `--locked`, `--offline`, `-v`, `--verbose` | | Same as `nik build`. |
+
+**Exit codes:** the exit code of your program once it has started. Build failures return the compiler's exit code; refusing an untrusted source or a usage error returns `1`.
 
 ## `test`
 

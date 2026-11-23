@@ -11,7 +11,7 @@ Complete reference of filesystem locations and environment variables used by Nik
 | `NIKRUN_HOME` | `--nikrun-home <DIR>` | `~/.nikrun` (`%USERPROFILE%\.nikrun`) | Root directory for `bin/`, `sdks/`, `cache/`, and `template.yaml`. |
 | `NIKRUN_SDK_INDEX_URL` | `--index-url <URL>` | `https://github.com/nikrun/sdk/releases/download/latest/index.json` | Remote URL or local file path for the SDK Index (`index.json`). |
 | `NO_COLOR` | `--no-color` | *(unset)* | Disables ANSI colors and terminal styling when set to any non-empty value. |
-| `CI` | *(auto-detected)* | *(unset)* | Switches `nik` to non-interactive headless output when set. |
+| `CI` | *(auto-detected)* | *(unset)* | Switches `nik` to non-interactive headless output when set. `nik run <url>` also treats it as "no terminal" and requires `--trust` for untrusted sources. |
 
 ### Installer Scripts (`install.ps1` / `install.sh`)
 
@@ -39,7 +39,9 @@ Default root:
 │       ├── units/<cpu>-<os>/        # Precompiled .ppu & .o units
 │       └── source/                  # Clean rtl/ and packages/ Pascal sources
 ├── cache/
-│   └── pkg/                         # Immutable Package Cache (downloaded Git/archive deps)
+│   ├── pkg/                         # Immutable Package Cache (downloaded Git/archive deps)
+│   └── run/                         # Work copies and generated manifests for 'nik run' / 'nik build' with a file or URL source
+├── trust.json                       # URL sources you trusted for 'nik run' (tree hashes)
 ├── template.yaml                    # Optional user blueprint applied by 'nik init'
 └── uninstall.sh / uninstall.ps1     # Local uninstaller script
 ```
