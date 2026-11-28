@@ -50,7 +50,7 @@ In interactive terminals, `--json` formats output with 2-space indentation for r
     "fpcCfg": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/fpc.cfg"
   },
   "output": {
-    "binaryPath": "/work/my-app/bin/my-app",
+    "binaryPath": "/work/my-app/.nik/bin/my-app",
     "cacheDir": "/work/my-app/.nik/cache/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux-debug",
     "sizeBytes": 0,
     "linesCompiled": 18

@@ -68,7 +68,7 @@ See [Installation](/docs/installation) for `insider` pre-release channels, versi
 
 ## Workflow in 60 Seconds
 
-Provision a prebuilt Free Pascal SDK, scaffold a declarative `nik.yaml` manifest, and compile an optimized native binary into `bin/` while keeping `.ppu` and `.o` artifacts isolated in `.nik/cache/`:
+Provision a prebuilt Free Pascal SDK, scaffold a declarative `nik.yaml` manifest, and compile an optimized native binary into `.nik/bin/` while keeping `.ppu` and `.o` artifacts isolated in `.nik/cache/`:
 
 ::: code-group
 
@@ -91,7 +91,6 @@ program:
   name: hello-nikrun
   version: 0.1.0
   entry: src/main.pas
-  output: bin/hello-nikrun
 
   toolchain:
     fpc: 3.2.4

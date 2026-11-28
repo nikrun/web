@@ -21,7 +21,7 @@ nik run https://github.com/owner/repo/blob/main/app.pas
 | `<file.pas>` | Single file (`.pas`, `.pp`, `.lpr`, `.dpr`). `nik` writes a small `nik.yaml` into `~/.nikrun/cache/run/` that pins the **newest installed** Free Pascal SDK and adds the file's directory as unit path. Run `nik sdk install` first if no SDK is installed. |
 | `<https://…>` | Git repository, or a file or directory inside one (see below). |
 
-The same sources work with `nik build`. The difference is the output: `nik build <file or URL>` writes the binary to `./bin/<name>`, while `nik run` keeps it in the cache.
+The same sources work with `nik build`. The difference is the output: `nik build <file or URL>` writes the binary to `./.nik/bin/<name>`, while `nik run` keeps it in the cache.
 
 > [!NOTE]
 > A single file is compiled on its own. It does not read a `nik.yaml` from its folder. To use a project's dependencies and settings, run the project instead.

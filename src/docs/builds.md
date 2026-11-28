@@ -26,8 +26,8 @@ nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight fro
 
 | Project Type | output in nik.yaml | Windows (win64) | Linux (linux) | macOS (darwin) |
 | :--- | :--- | :--- | :--- | :--- |
-| **`program`** | `bin/my-app` *(default)* | `bin\my-app.exe` | `bin/my-app` | `bin/my-app` |
-| **`library`** | `bin/my-plugin` *(default)* | `bin\my-plugin.dll` | `bin/libmy-plugin.so` | `bin/libmy-plugin.dylib` |
+| **`program`** | `.nik/bin/my-app` *(default)* | `.nik\bin\my-app.exe` | `.nik/bin/my-app` | `.nik/bin/my-app` |
+| **`library`** | `.nik/bin/my-plugin` *(default)* | `.nik\bin\my-plugin.dll` | `.nik/bin/libmy-plugin.so` | `.nik/bin/libmy-plugin.dylib` |
 
 ## Version, Icon & File Properties
 
@@ -45,9 +45,9 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
 
 ```text
 <project>/
-├── bin/
-│   └── my-app(.exe)
 └── .nik/
+    ├── bin/
+    │   └── my-app(.exe)
     └── cache/
         ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug/
         ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug-gen/    # generated unit nikmanifest (+ Windows resource)

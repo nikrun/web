@@ -25,7 +25,7 @@ cd hello-nikrun
 
 ```text
 hello-nikrun/
-├── .gitignore       # Ignores bin/ and .nik/
+├── .gitignore       # Ignores .nik/
 ├── nik.yaml         # Project Manifest
 └── src/
     └── main.pas     # Entry program source
@@ -40,7 +40,6 @@ program:
   name: hello-nikrun
   version: 0.1.0
   entry: src/main.pas
-  output: bin/hello-nikrun
 
   toolchain:
     fpc: 3.2.4
@@ -65,20 +64,20 @@ Compile an optimized `release` binary (smart-linked and stripped):
 nik build -p release
 ```
 
-Intermediate `.ppu` and `.o` files are isolated in `.nik/cache/`, and the compiled executable is written to `bin/`:
+Intermediate `.ppu` and `.o` files are isolated in `.nik/cache/`, and the compiled executable is written to `.nik/bin/`:
 
 ::: code-group
 
 ```powershell [Windows]
-.\bin\hello-nikrun.exe
+.\.nik\bin\hello-nikrun.exe
 ```
 
 ```bash [Linux]
-./bin/hello-nikrun
+./.nik/bin/hello-nikrun
 ```
 
 ```bash [macOS]
-./bin/hello-nikrun
+./.nik/bin/hello-nikrun
 ```
 
 :::

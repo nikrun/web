@@ -8,7 +8,7 @@ A `nik.yaml` file declares `schemaVersion: 1` and **exactly one** top-level proj
 
 | Project Type | Scaffold Command | Entry Source | Compiled Output |
 | :--- | :--- | :--- | :--- |
-| **`program`** | `nik init <dir>` *(default)* | **Required** (`program MyApp;`) | Native executable (`bin/<name>` or `bin\<name>.exe`) |
+| **`program`** | `nik init <dir>` *(default)* | **Required** (`program MyApp;`) | Native executable (`.nik/bin/<name>` or `.nik\bin\<name>.exe`) |
 | **`library`** | `nik init <dir> --lib` | **Required** (`library MyLib;`) | Native shared library (`.dll`, `lib<name>.so`, or `lib<name>.dylib`; `-Cg` PIC enabled automatically on Unix) |
 | **`package`** | `nik init <dir> --pkg` | **Disallowed** | None — source units compiled directly into consuming `program` or `library` projects |
 

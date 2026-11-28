@@ -53,8 +53,8 @@ Default root:
 ├── nik.yaml                         # Project Manifest (committed to Git)
 ├── nik.lock                         # Dependency Lockfile (committed to Git when using remote/archive deps)
 ├── src/                             # Project Pascal sources (.pas, .pp, .inc)
-├── bin/                             # Default compiled output binaries (gitignored)
 └── .nik/                            # Project-local working directory (gitignored)
+    ├── bin/                         # Default compiled output binaries
     └── cache/
         ├── <sdkId>-<profile>/       # Build Cache (.ppu, .o, link.res)
         └── <sdkId>-<profile>-lsp/   # nik lsp check cache & unsaved buffer overlay

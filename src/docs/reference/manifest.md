@@ -26,7 +26,7 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 | `repository` | `string` | `""` | All | Source repository URL. |
 | `authors` | `string[]` | `[]` | All | Author names / contacts. |
 | `entry` | `string` | *(required)* | `program`, `library` | Relative path to main Pascal source file (disallowed on `package`). |
-| `output` | `string` | `"bin/<name>"` | `program`, `library` | Output binary path (OS extension added automatically when omitted). |
+| `output` | `string` | `".nik/bin/<name>"` | `program`, `library` | Output binary path (OS extension added automatically when omitted). |
 | `toolchain` | `object` | Required on `program` / `library` | All | Compiler version and target selection (optional on `package`). |
 | `build` | `object` | `{}` | All | Compiler dialect, paths, checks, warnings, and optimization flags. |
 | `windows` | `object` | *(unset)* | `program`, `library` | Windows icon, file properties (`VERSIONINFO`) and application manifest, see [`windows`](#windows). Ignored on other operating systems. |

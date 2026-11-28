@@ -47,7 +47,7 @@ nik build [FLAGS] [SOURCE]
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
-| `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`), or an `https://` Git URL (repository, `…/blob/<ref>/<file>`, `…/tree/<ref>/<dir>`, or `…repo@<ref>`). Files and URLs are written to `./bin/<name>`. See [Running](/docs/running) for details. |
+| `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`), or an `https://` Git URL (repository, `…/blob/<ref>/<file>`, `…/tree/<ref>/<dir>`, or `…repo@<ref>`). Files and URLs are written to `./.nik/bin/<name>`. See [Running](/docs/running) for details. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
