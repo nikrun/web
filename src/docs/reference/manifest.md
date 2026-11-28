@@ -29,6 +29,7 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 | `output` | `string` | `"bin/<name>"` | `program`, `library` | Output binary path (OS extension added automatically when omitted). |
 | `toolchain` | `object` | Required on `program` / `library` | All | Compiler version and target selection (optional on `package`). |
 | `build` | `object` | `{}` | All | Compiler dialect, paths, checks, warnings, and optimization flags. |
+| `windows` | `object` | *(unset)* | `program`, `library` | Windows icon, file properties (`VERSIONINFO`) and application manifest, see [`windows`](#windows). Ignored on other operating systems. |
 | `dependencies` | `object` | `{}` | All | Map of dependency aliases to paths, Git URLs, archives, or mappings. |
 | `test` | `object` | `{}` | All | Test build overlay (`toolchain`, `build`, `dependencies`); tests are auto-discovered, see [`test`](#test). |
 | `targets` | `object` | `{}` | All | Map of target selectors (`windows`, `unix`, `linux`, `darwin`, `x86_64`, `aarch64`, `<cpu>-<os>`) to section overrides. |
@@ -77,6 +78,110 @@ Every `nik build` invocation starts with `-n @<sdk>/fpc.cfg -vq -viwn -vb -l-` p
 | `linkLibraries` | `string[]` | `[]` | `-k-l<lib>` |
 | `linkerArgs` | `string[]` | `[]` | `-k<arg>` |
 | `fpcArgs` | `string[]` | `[]` | Appended verbatim before the entry source file |
+
+### `windows`
+
+Controls what Windows shows for your `.exe` or `.dll`: the icon, the **Details** tab of the file properties (`VERSIONINFO`) and the embedded application manifest. Allowed on `program` and `library` (rejected on `package` and inside `test`). Every key is optional, but the section itself switches the feature on: `windows:` with no keys already writes a `VERSIONINFO` derived from the rest of `nik.yaml`.
+
+| Key | Type / Values | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `icon` | `string` (`.ico` file) | *(no icon)* | Application icon, relative to the project directory. Use an `.ico` that contains several sizes. |
+| `version` | `string` (`A.B.C` or `A.B.C.D`, each `0`–`65535`) | Derived from the effective version | Numeric file and product version (`FILEVERSION`/`PRODUCTVERSION`). By default `MAJOR.MINOR.PATCH` of the effective version, with the CI build number of a tag such as `v0.2.0-build.16-channel.stable` as the fourth part (`0` without one). |
+| `info.company` | `string` | *(omitted)* | `CompanyName`. |
+| `info.product` | `string` | `name` | `ProductName`. |
+| `info.description` | `string` | `description`, else the product name | `FileDescription` (the name shown in Task Manager and the Explorer **Details** tab). |
+| `info.copyright` | `string` | *(omitted)* | `LegalCopyright`. |
+| `info.comments` | `string` | *(omitted)* | `Comments`. |
+| `info.internalName` | `string` | `name` | `InternalName`. |
+| `info.originalFilename` | `string` | File name of `output` with `.exe` (`program`) or `.dll` (`library`) | `OriginalFilename`. |
+| `info.flags` | `Array<debug \| prerelease \| privateBuild>` | `[]` | File flags shown in the version resource (for example `prerelease`). |
+| `manifest.executionLevel` | `asInvoker` \| `highestAvailable` \| `requireAdministrator` | `asInvoker` | Requested execution level (UAC). |
+| `manifest.dpiAwareness` | `none` \| `system` \| `perMonitor` \| `perMonitorV2` | `none` | DPI awareness of the process. |
+| `manifest.longPaths` | `boolean` | *(unset)* | `true` opts in to paths longer than `MAX_PATH`. |
+| `manifest.utf8` | `boolean` | *(unset)* | `true` makes UTF-8 the process' ANSI code page. |
+| `manifest.supportedOS` | `Array<win7 \| win8 \| win81 \| win10>` | `[win10]` | Supported Windows versions (`win10` also covers Windows 11). |
+| `manifest.file` | `string` | *(unset)* | Embed this hand-written manifest unchanged. Cannot be combined with the other `manifest` keys. |
+| `resources` | `string[]` (`.rc` / `.res`) | `[]` | Extra resource files compiled and linked together with the generated ones. |
+
+```yaml
+program:
+  name: my-app
+  version: 1.4.2
+  description: "Sample application"
+  entry: src/main.pas
+  windows:
+    icon: assets/my-app.ico
+    info:
+      company: Example GmbH
+      copyright: "Copyright (c) 2026 Example GmbH"
+    manifest:
+      dpiAwareness: perMonitorV2
+      utf8: true
+      longPaths: true
+```
+
+- A `manifest:` mapping (even an empty one) embeds an application manifest; without it, none is embedded.
+- The resource is built only when the target is Windows. On Linux and macOS the section is ignored, so the same `nik.yaml` works everywhere.
+- It is compiled with the `fpcres` tool of the Free Pascal SDK and linked through the generated unit [`nikmanifest`](#generated-unit-nikmanifest): **your program must contain `uses nikmanifest;`** (in the program or in one of its units). `nik build` prints a warning when the section is set and no source mentions that unit.
+- The section may also appear in `targets` and `profiles` overlays. Single values override, lists (`info.flags`, `manifest.supportedOS`, `resources`) append and honour `"$reset"`. The key `windows` can therefore appear twice in one file: as the target selector `targets.windows` and as this section (`targets.windows.windows` applies to every Windows target):
+
+  ```yaml
+  program:
+    windows:
+      icon: assets/my-app.ico
+    targets:
+      aarch64-win64:
+        windows:
+          info:
+            comments: ARM64 build
+    profiles:
+      debug:
+        windows:
+          info:
+            flags: [debug]
+  ```
+
+- Strings may contain any character of the Unicode basic multilingual plane (umlauts, `©`, `–`). Characters outside it (such as emoji) are replaced by `?`.
+- `nik` recompiles the resource only when one of its inputs changed.
+
+### Generated Unit `nikmanifest`
+
+Every `program` and `library` build (also `nik run` and `nik test`) gets a generated unit named **`nikmanifest`** that exposes values from `nik.yaml` as constants, so you do not have to keep them in the source code a second time:
+
+| Constant | Type | Value |
+| :--- | :--- | :--- |
+| `ProjectKind` | `string` | `'program'` or `'library'` |
+| `ProjectName` | `string` | `name` |
+| `ProjectVersion` | `string` | The effective version: `version`, or the value of `--build-version` (`'0.1.0'` when neither is set) |
+| `ProjectVersionMajor`, `ProjectVersionMinor`, `ProjectVersionPatch`, `ProjectVersionBuild` | `integer` | Numeric parts of the effective version (`0` when it has no `MAJOR.MINOR.PATCH` prefix); `Build` is the number of `-build.N` in a CI tag |
+| `ProjectDescription`, `ProjectLicense`, `ProjectRepository` | `string` | The matching `nik.yaml` fields (empty when not set) |
+| `ProjectAuthors` | `string` | `authors` joined with `, ` |
+| `BuildProfile` | `string` | Name of the active profile (`debug`, `release`, ...) |
+| `BuildTarget` | `string` | Target triplet, for example `x86_64-win64` |
+| `BuildFpcVersion` | `string` | Free Pascal version of the SDK |
+
+```pascal
+program my_app;
+
+{$mode objfpc}{$H+}
+
+uses
+  nikmanifest;
+
+begin
+  WriteLn(ProjectName, ' ', ProjectVersion, ' (', BuildProfile, ', ', BuildTarget, ')');
+end.
+```
+
+- The unit lives in the build cache (`.nik/cache/<sdkId>-<profile>-gen/`), never in your source tree, and is rewritten only when its content changes. Do not edit or commit it.
+- It is not generated for `package` projects, so packages that are compiled into several programs cannot collide.
+- On Windows, the same `uses nikmanifest;` line also links the [`windows`](#windows) resource.
+- `nik lsp` generates the unit as well, so `uses nikmanifest;` resolves in the editor.
+- `--build-version <VERSION>` replaces `version` for one build; use it to put a CI tag into the unit and the Windows file properties without editing `nik.yaml`:
+
+  ```bash
+  nik build -p release --build-version v0.2.0-build.16-channel.stable
+  ```
 
 ### `dependencies` Mapping Keys
 

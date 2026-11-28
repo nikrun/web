@@ -51,6 +51,7 @@ nik build [FLAGS] [SOURCE]
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
+| `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version` for this build, for example a CI tag such as `v0.2.0-build.16-channel.stable`. It feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the Windows `VERSIONINFO` (see [`windows`](/docs/reference/manifest#windows)). |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
 | `--offline` | `false` | Use only locally installed SDKs and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
@@ -73,7 +74,7 @@ nik run [FLAGS] [SOURCE] [-- PROGRAM_ARGS...]
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. Cannot be combined with `[SOURCE]`. |
 | `--trust` | `false` | Run an untrusted URL source without asking (required without a terminal or when `CI` is set). The tree hash is stored in `~/.nikrun/trust.json`. |
 | `-q`, `--quiet` | `false` | `nik run`: write nothing to stdout, so it carries only your program's output (for MCP servers and other stdio protocols). Diagnostics, errors, downloads and the trust prompt go to stderr. See [Running](/docs/running#programs-that-talk-on-stdout-quiet). |
-| `--clean`, `--locked`, `--offline`, `-v`, `--verbose` | | Same as `nik build`. |
+| `--clean`, `--build-version`, `--locked`, `--offline`, `-v`, `--verbose` | | Same as `nik build`. |
 
 **Exit codes:** the exit code of your program once it has started. Build failures return the compiler's exit code; refusing an untrusted source or a usage error returns `1`.
 
@@ -93,6 +94,7 @@ nik test [FLAGS] [FILTER...]
 | `--list` | `false` | List discovered tests via static scan without compiling (needs no SDK or compiler). |
 | `--no-run` | `false` | Compile the test runner only. |
 | `--clean` | `false` | Delete the test build cache and force a full rebuild. |
+| `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version`; it feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) that your units under test may use. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
 | `--offline` | `false` | Use only locally installed SDKs and cached packages. |
 | `-v`, `--verbose` | `false` | Print the compiler invocation and full test output. |

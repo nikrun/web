@@ -103,6 +103,6 @@ An MCP client configuration then looks like this (pinned and pre-approved, becau
 | `-m`, `--manifest <PATH>` | Path to `nik.yaml` or a project directory. Cannot be combined with a SOURCE. |
 | `--trust` | Run an untrusted URL source without asking, and remember it. Meant for CI and scripts. |
 | `-q`, `--quiet` | Keep stdout free of `nik` messages (see above). |
-| `--clean`, `--locked`, `--offline`, `-v` | Same as [`nik build`](/docs/builds). `-v` details are not printed together with `--quiet`. |
+| `--clean`, `--build-version`, `--locked`, `--offline`, `-v` | Same as [`nik build`](/docs/builds). `-v` details are not printed together with `--quiet`. |
 
 Arguments for your program go after `--`.

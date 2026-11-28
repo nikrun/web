@@ -11,6 +11,7 @@
 nik build                        # Build with the default 'debug' profile
 nik build -p release             # Build with the 'release' profile
 nik build --clean                # Delete the active profile's build cache and force rebuild (-B)
+nik build --build-version v1.2.3 # Use another version than nik.yaml's for this build (CI tags)
 nik build --verbose              # Print the exact ppc* command line and all notes/hints
 nik build -m path/to/nik.yaml    # Build a project in another directory
 nik build tools/gen.pas          # Build a single Pascal file (binary in ./bin)
@@ -28,6 +29,14 @@ nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight fro
 | **`program`** | `bin/my-app` *(default)* | `bin\my-app.exe` | `bin/my-app` | `bin/my-app` |
 | **`library`** | `bin/my-plugin` *(default)* | `bin\my-plugin.dll` | `bin/libmy-plugin.so` | `bin/libmy-plugin.dylib` |
 
+## Version, Icon & File Properties
+
+`nik build` can put the data of `nik.yaml` into your program:
+
+- **Version and project data in code:** `uses nikmanifest;` gives your program the generated constants `ProjectName`, `ProjectVersion`, `ProjectVersionMajor`/`Minor`/`Patch`/`Build`, `BuildProfile`, `BuildTarget` and more (see [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest)).
+- **Windows icon, file properties and manifest:** the optional [`windows:`](/docs/reference/manifest#windows) section is compiled into the `.exe` or `.dll` on Windows targets and linked by the same `uses nikmanifest;` line. If the section is set but nothing uses the unit, `nik build` warns, because the resource would not be linked.
+- **Version for a single build:** `--build-version <VERSION>` replaces `version` for that build. A tag such as `v0.2.0-build.16-channel.stable` becomes the string `ProjectVersion` and the numeric file version `0.2.0.16`.
+
 ## Cache (`.nik/cache/`)
 
 Free Pascal never scatters `.ppu`, `.o`, or `.or` files into your `src/` or `packages/` folders when invoked through `nik`.
@@ -41,8 +50,11 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
 └── .nik/
     └── cache/
         ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug/
+        ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug-gen/    # generated unit nikmanifest (+ Windows resource)
         └── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-release/
 ```
+
+The `-gen` directories hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and, with a `windows:` section, the compiled resource). They are never part of your source tree, `--clean` leaves them alone, and they are rewritten only when their content changes.
 
 Because the build cache is isolated per directory, SDK, and profile:
 

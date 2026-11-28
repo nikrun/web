@@ -89,6 +89,45 @@ The `targets:` section applies platform-specific settings automatically based on
 - **CPU:** `x86_64`, `aarch64`
 - **Exact triplet:** `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`
 
+## Icon, File Properties & Version in Code
+
+Two small features cover what most applications need besides compiling:
+
+**Windows icon and file properties.** Add a `windows:` section to a `program` or `library` to give the `.exe` an icon, fill the **Details** tab of its properties (company, description, copyright, file version) and embed an application manifest (DPI awareness, UTF-8, long paths, UAC level). Values you leave out are derived from `name`, `description` and `version`. The section is ignored on Linux and macOS.
+
+```yaml
+program:
+  name: my-app
+  version: 1.4.2
+  description: "Sample application"
+  entry: src/main.pas
+  windows:
+    icon: assets/my-app.ico
+    info:
+      company: Example GmbH
+      copyright: "Copyright (c) 2026 Example GmbH"
+    manifest:
+      dpiAwareness: perMonitorV2
+      utf8: true
+```
+
+**Project data in your code.** `nik` generates a unit named `nikmanifest` with constants such as `ProjectName`, `ProjectVersion`, `BuildProfile` and `BuildTarget`. Add it to the `uses` clause of your program: it prints the version from `nik.yaml` without a second copy in the source, and on Windows the same line links the icon and file properties.
+
+```pascal
+program my_app;
+
+{$mode objfpc}{$H+}
+
+uses
+  nikmanifest;
+
+begin
+  WriteLn(ProjectName, ' ', ProjectVersion);
+end.
+```
+
+In CI, build with `nik build -p release --build-version v0.2.0-build.16-channel.stable` to put the release tag into the program and its Windows file properties without editing `nik.yaml`. All keys, defaults and constants are listed in the [`nik.yaml` Reference](./reference/manifest#windows).
+
 ## Precedence Order & List Merging
 
 When resolving `nik.yaml`, settings are layered in exact order from lowest to highest priority:
@@ -99,7 +138,7 @@ When resolving `nik.yaml`, settings are layered in exact order from lowest to hi
    `unix` → OS (`windows`/`linux`/`darwin`) → CPU (`x86_64`/`aarch64`) → exact `<cpu>-<os>` triplet
 4. **Active `profiles.<name>` section**
 
-**List merging:** List fields (`unitPaths`, `includePaths`, `libraryPaths`, `objectPaths`, `resourcePaths`, `modeSwitches`, `defines`, `undefines`, `warnings.suppress`, `linkLibraries`, `linkerArgs`, `fpcArgs`) **append** items across layers. Place `"$reset"` as the first item in a list to clear inherited values before adding new ones:
+**List merging:** List fields (`unitPaths`, `includePaths`, `libraryPaths`, `objectPaths`, `resourcePaths`, `modeSwitches`, `defines`, `undefines`, `warnings.suppress`, `linkLibraries`, `linkerArgs`, `fpcArgs`, and in the `windows` section `info.flags`, `manifest.supportedOS` and `resources`) **append** items across layers. Place `"$reset"` as the first item in a list to clear inherited values before adding new ones:
 
 ```yaml
 profiles:

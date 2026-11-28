@@ -127,6 +127,13 @@ jobs:
         run: nik test --locked
 ```
 
+To stamp a release with its CI tag, pass it with `--build-version`. The tag becomes `ProjectVersion` in the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the file version of the Windows `.exe` (see [`windows`](/docs/reference/manifest#windows)), and `nik.yaml` stays untouched:
+
+```yaml
+      - name: Build Release
+        run: nik build -p release --locked --build-version "v1.4.2-build.${{ github.run_number }}-channel.stable"
+```
+
 ### Caching SDKs & Packages
 
 To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, combine `nikrun/github-setup-nik` with `actions/cache`:
