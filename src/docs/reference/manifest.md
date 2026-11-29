@@ -58,7 +58,8 @@ Every `nik build` invocation starts with `-n @<sdk>/fpc.cfg -vq -viwn -vb -l-` p
 | `fpuType` | `string` (e.g. `AVX2`) | `default` | `-Cf<fpuType>` (when not `default`) |
 | `stackSize` | `integer` (bytes) | *(unset)* | `-Cs<bytes>` |
 | `unitPaths` | `string[]` | `[]` | `-Fu<path>` |
-| `includePaths` | `string[]` | `[]` | `-Fi<path>` |
+| `includePaths` | `string[]` | `[]` | `-Fi<path>` (in addition to `unitPaths` while `includePathsFromUnitPaths` is `true`) |
+| `includePathsFromUnitPaths` | `boolean` | `true` | `true` → every `unitPaths` entry is also passed as `-Fi<path>` (unit paths first, then `includePaths`, duplicates removed); `false` → only `includePaths` |
 | `libraryPaths` | `string[]` | `[]` | `-Fl<path>` |
 | `objectPaths` | `string[]` | `[]` | `-Fo<path>` |
 | `resourcePaths` | `string[]` | `[]` | Adds to both `-Fi<path>` and `-Fo<path>` |
