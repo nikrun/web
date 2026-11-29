@@ -168,7 +168,7 @@ Download and verify all dependencies declared across `nik.yaml` (`dependencies`,
 
 ### `update`
 
-Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags within `nik.yaml` constraints.
+Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags within `nik.yaml` constraints, and move branch dependencies (`@<branch>`) to the current branch head.
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |

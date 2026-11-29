@@ -11,9 +11,10 @@ dependencies:
   # 1. Local directory (unpublished library or workspace sibling)
   my-utils: ../my-utils
 
-  # 2. Git repository URL + '@<semver>' or '@<commit>'
+  # 2. Git repository URL + '@<semver>', '@<commit>' or '@<branch>'
   lsp-protocol: https://github.com/nikrun/lsp-protocol@^0.2.0
   pinned-lib: https://codeberg.org/example/fpc-lib@4f025e77
+  tracked-lib: https://github.com/nikrun/pascaline@main
 
   # 3. Direct archive (.zip / .tar.gz / .tgz) — remote URL or local file
   vendor-sdk: https://packages.example.com/pascal/vendor-sdk-2.1.0.zip
@@ -43,7 +44,7 @@ dependencies:
 | :--- | :--- | :--- | :--- |
 | Local path | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | *(directory)* | Compiled directly from disk; not written to `nik.lock`. |
 | Local archive | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | `.zip`<br>`.tar.gz`<br>`.tgz` | Extracted to the package cache and SHA-256 recorded in `nik.lock`. |
-| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>` | Moving branch names (e.g. `@main`) are rejected for reproducibility. |
+| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>`<br>`@<branch>` | A branch (e.g. `@main`) is pinned to the commit it resolved to in `nik.lock`; see [Tracking a Branch](#tracking-a-branch). |
 | Remote archive | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `.zip`<br>`.tar.gz`<br>`.tgz` | Downloaded to the package cache and SHA-256 recorded in `nik.lock`. |
 
 > [!TIP]
@@ -51,6 +52,29 @@ dependencies:
 > ```bash
 > nik pkg info https://github.com/nikrun/cli
 > ```
+
+### Tracking a Branch
+
+Anything after `@` that is neither a commit hash nor a SemVer constraint is read as a branch name (`@main`, `@release/1.x`). In the mapping form, use `branch:`:
+
+```yaml
+dependencies:
+  pascaline: https://github.com/nikrun/pascaline@main
+
+  pascaline-expanded:
+    url: https://github.com/nikrun/pascaline
+    branch: main
+```
+
+A branch moves, so reproducibility comes from `nik.lock`, which records the branch together with the commit it resolved to:
+
+- `nik build` and `nik pkg fetch` keep using the locked commit.
+- Only `nik pkg update` advances the package to the current branch head.
+- Changing the branch in `nik.yaml` re-resolves it; `--locked` fails if the entry is missing or out of sync.
+- A package cannot be required with a branch and a commit or SemVer constraint at the same time, nor with two different branches.
+- Branch names may only contain `A-Z a-z 0-9 . _ / -`, must not start with `-`, and must not contain `..`.
+
+Prefer SemVer tags or commit hashes for published packages; branches are convenient for packages you develop together.
 
 ### Transitive Local Overrides
 
@@ -78,7 +102,7 @@ Because Free Pascal shares a flat global unit namespace per compilation, `nik` r
 
 1. **Locked reuse:** If `nik.lock` already contains a version satisfying all constraints in the graph, `nik` reuses it without querying remote servers.
 2. **Fresh resolution:** For unlocked dependencies, `nik` picks the **lowest SemVer tag** that satisfies every constraint across the dependency graph.
-3. **Explicit upgrade:** Running `nik pkg update` queries remote tags and upgrades `nik.lock` to the **newest compatible SemVer tag** within `nik.yaml` bounds.
+3. **Explicit upgrade:** Running `nik pkg update` queries remote tags and upgrades `nik.lock` to the **newest compatible SemVer tag** within `nik.yaml` bounds (and moves branch dependencies to the current branch head).
 
 ## Commands
 
