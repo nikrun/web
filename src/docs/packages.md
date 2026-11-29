@@ -44,16 +44,58 @@ dependencies:
 | :--- | :--- | :--- | :--- |
 | Local path | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | *(directory)* | Compiled directly from disk; not written to `nik.lock`. |
 | Local archive | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | `.zip`<br>`.tar.gz`<br>`.tgz` | Extracted to the package cache and SHA-256 recorded in `nik.lock`. |
-| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>`<br>`@<branch>` | A branch (e.g. `@main`) is pinned to the commit it resolved to in `nik.lock`; see [Tracking a Branch](#tracking-a-branch). |
+| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>`<br>`@<branch>` | A branch (e.g. `@main`) is pinned to the commit it resolved to in `nik.lock`; see [Branch](#branch). |
 | Remote archive | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `.zip`<br>`.tar.gz`<br>`.tgz` | Downloaded to the package cache and SHA-256 recorded in `nik.lock`. |
 
-> [!TIP]
-> To inspect a Git repository's available SemVer tags, current `HEAD` commit hash, and ready-to-paste `nik.yaml` snippet, run:
-> ```bash
-> nik pkg info https://github.com/nikrun/cli
-> ```
+#### Local path
 
-### Tracking a Branch
+A directory on disk, such as an unpublished library or a sibling project in your workspace. It is compiled directly from its location, so edits take effect immediately. Nothing is cached, and the dependency is not written to `nik.lock`.
+
+```yaml
+dependencies:
+  my-utils: ../my-utils
+```
+
+Use it while developing a package next to the application that uses it. To apply the same idea to a package that other dependencies pull in, see [Transitive Local Overrides](#transitive-local-overrides).
+
+#### Local archive
+
+A `.zip`, `.tar.gz` or `.tgz` file on disk, for example a vendored SDK checked into your repository. `nik` extracts it to the package cache and records its SHA-256 checksum in `nik.lock`.
+
+```yaml
+dependencies:
+  local-bundle: ./vendor/bundle-1.0.0.zip
+```
+
+#### Git repository
+
+A repository URL followed by `@` and a selector that says which revision to use. There are three kinds of selector: a SemVer tag, a commit hash, or a branch name. `nik` resolves the selector to a concrete commit and pins it in `nik.lock`. Use the mapping form with `subpath:` for packages inside a monorepo.
+
+To inspect a Git repository's available SemVer tags, current `HEAD` commit hash, and ready-to-paste `nik.yaml` snippet, run:
+
+```bash
+nik pkg info https://github.com/nikrun/cli
+```
+
+##### SemVer tag
+
+A SemVer constraint such as `@^0.2.0` selects a tagged release (`v1.2.3` or `1.2.3`). `nik` picks the lowest matching tag and `nik pkg update` moves to the newest compatible one. See [Version Constraints](#version-constraints-minimal-version-selection-mvs) for the supported operators. This is the recommended selector for published packages.
+
+```yaml
+dependencies:
+  lsp-protocol: https://github.com/nikrun/lsp-protocol@^0.2.0
+```
+
+##### Commit hash
+
+A commit hash such as `@4f025e77` pins the package to exactly that commit. Use it for repositories without tags or when you need an exact revision.
+
+```yaml
+dependencies:
+  pinned-lib: https://codeberg.org/example/fpc-lib@4f025e77
+```
+
+##### Branch
 
 Anything after `@` that is neither a commit hash nor a SemVer constraint is read as a branch name (`@main`, `@release/1.x`). In the mapping form, use `branch:`:
 
@@ -74,7 +116,16 @@ A branch moves, so reproducibility comes from `nik.lock`, which records the bran
 - A package cannot be required with a branch and a commit or SemVer constraint at the same time, nor with two different branches.
 - Branch names may only contain `A-Z a-z 0-9 . _ / -`, must not start with `-`, and must not contain `..`.
 
-Prefer SemVer tags or commit hashes for published packages; branches are convenient for packages you develop together.
+Branches are convenient for packages you develop together; prefer SemVer tags or commit hashes for published packages.
+
+#### Remote archive
+
+A `.zip`, `.tar.gz` or `.tgz` file served over `https://`, `http://`, `ssh://` or `file:///`. It is downloaded to the package cache and its SHA-256 checksum is recorded in `nik.lock`. Use it for packages distributed as release downloads rather than Git repositories.
+
+```yaml
+dependencies:
+  vendor-sdk: https://packages.example.com/pascal/vendor-sdk-2.1.0.zip
+```
 
 ### Transitive Local Overrides
 
