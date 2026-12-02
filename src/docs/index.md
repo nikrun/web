@@ -9,7 +9,7 @@
 | **`nik` CLI** | [`nikrun/cli`](https://github.com/nikrun/cli) | Standalone native `nik` binary managing SDKs, project scaffolding, builds, packages, and `nik lsp`. |
 | **Free Pascal SDKs** | [`nikrun/sdk`](https://github.com/nikrun/sdk) | Prebuilt, SHA-256-verified Free Pascal archives (`3.2.2` to nightly `3.3.1`) with bundled RTL and package sources. |
 | **Nikrun for VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension (`nikrun.vscode`) with live `nik lsp` diagnostics, status-bar SDK/profile switchers, build tasks, and `nik.yaml` validation. |
-| **GitHub Action** | [`nikrun/github-setup-nik`](https://github.com/nikrun/github-setup-nik) | Official GitHub Action (`uses: nikrun/github-setup-nik@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
+| **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 
 ## Packages
 

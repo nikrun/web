@@ -92,7 +92,7 @@ nik test --json nik.pkg.semver.test            # Run a single unit, class, or te
 See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.
 
 ## GitHub Actions
-Use the official [`nikrun/github-setup-nik`](https://github.com/nikrun/github-setup-nik) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
+Use the official [`nikrun/github-setup`](https://github.com/nikrun/github-setup) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
 
 See [`nikrun/examples`](https://github.com/nikrun/examples) for complete example projects built, tested and run on a 6-target matrix.
 
@@ -118,7 +118,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: nikrun/github-setup-nik@v1
+      - uses: nikrun/github-setup@v1
 
       - name: Build Release
         run: nik build -p release --locked
@@ -136,12 +136,12 @@ To stamp a release with its CI tag, pass it with `--build-version`. The tag beco
 
 ### Caching SDKs & Packages
 
-To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, combine `nikrun/github-setup-nik` with `actions/cache`:
+To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, combine `nikrun/github-setup` with `actions/cache`:
 
 ```yaml
       - uses: actions/checkout@v7
 
-      - uses: nikrun/github-setup-nik@v1
+      - uses: nikrun/github-setup@v1
 
       - name: Cache Nikrun SDKs & Packages
         uses: actions/cache@v4

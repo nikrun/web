@@ -51,7 +51,7 @@ Use environment variables or script flags to select the `insider` channel, insta
 | `NIKRUN_CHANNEL`<br>`-c`<br>`--channel` | All | Release channel: `stable` (default) or `insider`. |
 | `NIKRUN_VERSION`<br>`-v`<br>`--version` | All | Exact version or Git tag to install (e.g. `0.1.0` or `v0.1.0`). |
 | `NIKRUN_HOME` | All | Custom installation root (defaults to `~/.nikrun` or `%USERPROFILE%\.nikrun`). |
-| `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip uninstaller setup, shell profiles, User `PATH`, and Windows Registry changes (useful in CI runners; see [CI/CD & AI Agents](/docs/ci-and-agents) for `nikrun/github-setup-nik`). |
+| `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip uninstaller setup, shell profiles, User `PATH`, and Windows Registry changes (useful in CI runners; see [CI/CD & AI Agents](/docs/ci-and-agents) for `nikrun/github-setup`). |
 | `GITHUB_TOKEN`<br>`GH_TOKEN` | All | Optional GitHub token used to avoid API rate limits in CI runners. |
 
 ::: code-group
