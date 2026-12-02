@@ -94,7 +94,7 @@ See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Test
 ## GitHub Actions
 Use the official [`nikrun/github-setup-nik`](https://github.com/nikrun/github-setup-nik) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
 
-See [`nikrun/github-example`](https://github.com/nikrun/github-example) for a complete, ready-to-fork 6-target starter repository.
+See [`nikrun/examples`](https://github.com/nikrun/examples) for complete example projects built, tested and run on a 6-target matrix.
 
 ```yaml
 name: Build Matrix
