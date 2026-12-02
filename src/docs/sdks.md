@@ -10,7 +10,7 @@ A Nikrun SDK is a self-contained, relocatable Free Pascal toolchain for one comp
 |---|---|---|
 | **Compiler** | `bin/<cpu>-<os>/` | The CPU backend (`ppcx64` or `ppca64`) plus the `fpc` wrapper and `fpcmkcfg`. |
 | **Binutils** | `bin/<cpu>-<os>/` | Assembler and linker the compiler calls. |
-| **`fpc.cfg`** | `bin/<cpu>-<os>/` | Generated, isolated compiler configuration for this SDK. |
+| **Configuration** | `bin/<cpu>-<os>/` | Generated, isolated compiler configuration `fpc.cfg` for this SDK. |
 | **Precompiled units** | `units/<cpu>-<os>/` | `.ppu` and `.o` files for the RTL and standard packages (`rtl`, `fcl-*`, `rtl-generics`, ...). |
 | **Sources** | `source/` | RTL and standard package sources, used by `nik lsp` for code navigation. |
 | **SDK Manifest** | `sdk-manifest.json` | Version, upstream Git commit, target, and relative paths; used by `nik` to verify integrity. |
