@@ -129,4 +129,4 @@ Preflight errors are emitted as JSON on `stdout` with an empty `stderr`. See the
 
 ## VS Code Test Explorer
 
-The Nikrun extension builds the native **Test Explorer** tree from `nik test --list --json` and runs tests with `nik test --json-stream`, so results, failure locations, and captured output appear live in the editor. Use `nik: test` (task group **Test**) or the `Nikrun: Run Tests` commands. See [VS Code & Language Server](/docs/vscode-and-lsp#testing).
+The Nikrun extension builds the native **Test Explorer** tree from `nik test --list --json` and runs tests with `nik test --json-stream`, so results, failure locations, and captured output appear live in the editor. Use `nik: test` (task group **Test**) or the `Nikrun: Run Tests` commands. See [VS Code Extension](/docs/vscode-and-lsp#testing).
