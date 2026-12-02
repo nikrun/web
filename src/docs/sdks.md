@@ -2,6 +2,22 @@
 
 Nikrun distributes prebuilt, portable Free Pascal toolchains (`nikrun/sdk`) that install side by side inside `~/.nikrun/sdks/`. There is no global "active" SDK on your machine—each project specifies its required compiler version in `nik.yaml` under `toolchain.fpc`.
 
+## What's in an SDK?
+
+A Nikrun SDK is a self-contained, relocatable Free Pascal toolchain for one compiler version and one target (CPU and OS). It bundles everything `nik` needs to build, test, and navigate your code, so nothing has to be installed system-wide:
+
+| Component | Location | Purpose |
+|---|---|---|
+| **Compiler** | `bin/<cpu>-<os>/` | The CPU backend (`ppcx64` or `ppca64`) plus the `fpc` wrapper and `fpcmkcfg`. |
+| **Binutils** | `bin/<cpu>-<os>/` | Assembler and linker the compiler calls. |
+| **`fpc.cfg`** | `bin/<cpu>-<os>/` | Generated, isolated compiler configuration for this SDK. |
+| **Precompiled units** | `units/<cpu>-<os>/` | `.ppu` and `.o` files for the RTL and standard packages (`rtl`, `fcl-*`, `rtl-generics`, ...). |
+| **Sources** | `source/` | RTL and standard package sources, used by `nik lsp` for code navigation. |
+| **SDK Manifest** | `sdk-manifest.json` | Version, upstream Git commit, target, and relative paths; used by `nik` to verify integrity. |
+| **Licenses** | `licenses/` | Upstream Free Pascal and binutils license notices. |
+
+The full directory layout is described under [Directory Layout & `sdk-manifest.json`](#directory-layout-sdk-manifest-json).
+
 ## Commands
 
 ```bash
