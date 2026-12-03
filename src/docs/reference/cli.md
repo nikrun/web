@@ -152,6 +152,39 @@ One JSON object per line, in this order:
 
 On a build failure, the stream consists of `build` (`success: false`) followed by `summary` (`success: false`).
 
+## `manifest`
+
+Show the resolved settings of `nik.yaml` for a profile: kind, name, the available profiles, and the Free Pascal version, target, entry and SDK the build would use. `nik.yaml` is read and resolved exactly like in `nik build`, but nothing is compiled and no SDK is downloaded or installed, so editors and scripts can call it at any time instead of parsing `nik.yaml` themselves.
+
+```text
+nik manifest [FLAGS]
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents. |
+| `--json` | `false` | Output machine-readable JSON. |
+
+### `nik manifest --json`
+
+```json
+{"success":true,
+ "manifestPath":"/work/app/nik.yaml","projectDir":"/work/app",
+ "kind":"program","name":"app",
+ "profiles":["debug","release","ci"],
+ "activeProfile":"debug",
+ "resolved":{"fpcVersion":"3.2.4","targetTriplet":"x86_64-linux","hostTriplet":"x86_64-linux",
+             "entryPath":"/work/app/src/app.pas","sdkInstalled":true,
+             "sdkId":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}}
+```
+
+- `profiles` lists `debug` and `release` first, then the other profiles of `nik.yaml` in file order.
+- `targetTriplet` is the target of the installed SDK the build would use, otherwise `toolchain.target` or the host; `hostTriplet` is the target `nik` installs SDKs for on this machine.
+- `fpcVersion`, `entryPath` and `sdkId` are `null` when `nik.yaml` sets no `toolchain.fpc`, when there is no entry (for example a `package`), or when the SDK is not installed (`sdkInstalled: false`).
+
+A missing `nik.yaml`, invalid YAML or an unknown profile ends with exit code `1` and, with `--json`, `{"success":false,"exitCode":1,"error":"..."}` on `stdout`.
+
 ## `pkg`
 Fetch, update, list, and inspect project dependencies declared in `nik.yaml`.
 
