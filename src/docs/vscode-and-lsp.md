@@ -14,7 +14,7 @@ The extension activates automatically when a workspace contains `nik.yaml` / `ni
 - **Code Navigation:** `Go to Definition` and `Go to Declaration` across project units, cached packages, and the bundled SDK `source/rtl` and `source/packages` sources, plus Outline, Breadcrumbs, and workspace-wide symbol search.
 - **Hover, Completion & Signature Help:** Formatted declarations with PasDoc comments, context-aware completion, and parameter hints that respect the `defines`, `mode`, `modeSwitches`, and `includePaths` from `nik.yaml`.
 - **Status-Bar Switchers & Commit-Aware Updates:** Click the FPC version in the status bar to switch `toolchain.fpc` in `nik.yaml`, install prebuilt SDKs, or see and apply commit-level SDK updates (`nik sdk update`). Click the profile item to toggle `debug`, `release`, or custom profiles.
-- **`nik.yaml` Schema Validation:** Bundled JSON Schema validation and autocompletion for `program`, `library`, and `package` manifests, including Git, archive URL, local path, and override dependencies (integrates with the Red Hat YAML extension).
+- **`nik.yaml` Authoring:** `nik lsp` validates `program`, `library`, and `package` manifests with the same reader as `nik build` and offers hover and completion for keys and values, including Git, archive URL, local path, and override dependencies. No YAML extension is needed.
 - **Duplicate-Free Build Tasks:** Built-in `nik: build` and `nik: build --clean` tasks (`Ctrl+Shift+B`). Diagnostics come from the language server only, so the *Problems* panel never shows duplicate markers.
 - **Test Explorer:** Discovers fpcunit tests and runs them with live results (see [Testing](#testing)).
 - **Syntax Highlighting:** Syntax highlighting for Free Pascal & Object Pascal.
