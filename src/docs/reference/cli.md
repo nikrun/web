@@ -302,6 +302,7 @@ nik lsp [FLAGS]
 | `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` using the named profile. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Explicit path to `nik.yaml` or project directory. |
 | `--log-file <PATH>` | — | Append JSON-RPC and server diagnostic logs to `<PATH>`. |
+| `--no-project-check` | `false` | Do not check the whole project (entry, or the test runner of a package) after a file is saved; see [Project Check on Save](/docs/vscode-and-lsp#project-check-on-save). |
 
 ## Exit Codes
 
