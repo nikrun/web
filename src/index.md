@@ -40,8 +40,8 @@ features:
     linkText: VS Code & LSP
   - title: One Native Binary, CI & Agent Ready
     details: Written in pure Object Pascal with zero external runtime dependencies. Provides structured <code>--json</code> diagnostics, worktree-safe caches, and automatic <code>CI</code> detection.
-    link: /docs/ci-and-agents
-    linkText: CI/CD & Agents
+    link: /docs/ci
+    linkText: CI/CD
 ---
 
 ## Quick Install

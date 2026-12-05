@@ -125,7 +125,7 @@ nik test --list --json
 | `--json` | One structured JSON report on `stdout` (summary, per-test status, failures, leaks, build diagnostics). |
 | `--json-stream` | NDJSON events on `stdout` while tests run (`build`, `start`, `output`, `pass`, `fail`, `ignore`, `summary`). Designed for IDE integration. |
 
-Preflight errors are emitted as JSON on `stdout` with an empty `stderr`. See the [CLI reference](/docs/reference/cli#test) for the full schemas and [CI/CD & AI Agents](/docs/ci-and-agents#testing-nik-test) for pipeline usage.
+Preflight errors are emitted as JSON on `stdout` with an empty `stderr`. See the [CLI reference](/docs/reference/cli#test) for the full schemas and [CI/CD](/docs/ci#testing-in-ci) and [AI Agents](/docs/ai-agents#testing-json-output) for pipeline and automation usage.
 
 ## VS Code Test Explorer
 

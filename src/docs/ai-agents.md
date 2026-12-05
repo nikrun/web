@@ -1,0 +1,124 @@
+# AI Agents
+
+`nik` is designed as a dual-use CLI for both interactive terminals and autonomous AI coding agents, pairing structured `--json` output with LLM-ready documentation.
+
+## LLM-Ready Documentation
+
+Nikrun publishes machine-readable Markdown endpoints on [nikrun.dev](https://nikrun.dev) so AI agents and doc indexers can read current documentation without scraping HTML:
+
+- **`https://nikrun.dev/llms.txt`** — Curated Markdown index of every documentation page with concise summaries (following the [llmstxt.org](https://llmstxt.org) convention).
+- **`https://nikrun.dev/llms-full.txt`** — The complete Nikrun documentation concatenated into a single clean Markdown document.
+- **Per-page Markdown (`https://nikrun.dev/docs/<page>.md`)** — Every documentation page is served as clean Markdown without HTML chrome (for example, `https://nikrun.dev/docs/reference/manifest.md` or `https://nikrun.dev/docs/reference/cli.md`).
+
+## Headless & Isolation Guarantees
+
+When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_COLOR` is non-empty, `nik` automatically:
+
+- Disables cursor-rewriting progress spinners and ANSI color escapes.
+- Never blocks on interactive prompts (`nik run <url>` fails closed without a TTY unless `--trust` is passed).
+- Isolates compiled unit outputs in `.nik/cache/<sdkId>-<profile>` so parallel Git worktrees and concurrent coding agents never collide.
+- Emits **compact single-line JSON** on redirected `stdout` for minimal token overhead (while formatting 2-space indented JSON in interactive terminals), and emits preflight/argument errors as JSON on `stdout` with an empty `stderr`.
+
+## JSON Output (`--json`)
+
+Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
+
+- `nik manifest --json` *(read-only resolved project facts without compiling or downloading)*
+- `nik build --json`
+- `nik test --json`, `nik test --list --json`, `nik test --json-stream`
+- `nik init --json`
+- `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
+- `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
+- `nik version --json`
+
+### `nik build` Schema
+
+`nik build --json` parses raw Free Pascal (`ppc* -vq`) output into structured compiler diagnostics with exact file paths, line numbers, columns, numeric FPC message codes, and severities (`fatal`, `error`, `warning`, `note`, `hint`):
+
+```json
+{
+  "success": false,
+  "exitCode": 1,
+  "durationMs": 42,
+  "project": {
+    "kind": "program",
+    "name": "my-app",
+    "version": "0.1.0",
+    "profile": "debug",
+    "manifestPath": "/work/my-app/nik.yaml",
+    "projectDir": "/work/my-app",
+    "entryPath": "/work/my-app/src/main.pas"
+  },
+  "toolchain": {
+    "sdkId": "nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
+    "fpcVersion": "3.2.4",
+    "targetTriplet": "x86_64-linux",
+    "installPath": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
+    "sdkInstalled": false,
+    "compilerBinary": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/ppcx64",
+    "fpcCfg": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/fpc.cfg"
+  },
+  "output": {
+    "binaryPath": "/work/my-app/.nik/bin/my-app",
+    "cacheDir": "/work/my-app/.nik/cache/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux-debug",
+    "sizeBytes": 0,
+    "linesCompiled": 18
+  },
+  "counts": {
+    "errors": 1,
+    "warnings": 0,
+    "notes": 0,
+    "hints": 0
+  },
+  "diagnostics": [
+    {
+      "file": "/work/my-app/src/main.pas",
+      "line": 12,
+      "column": 3,
+      "severity": "error",
+      "code": 5000,
+      "message": "Identifier not found \"UnknownProc\""
+    }
+  ]
+}
+```
+
+### Testing JSON Output
+
+`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned SDK, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
+
+```bash
+nik test --locked --json                       # One structured report on stdout
+nik test --list --json                         # Discover tests without compiling (no SDK needed)
+nik test --json-stream                         # NDJSON events while tests run
+nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
+```
+
+- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, and per-test `status` with `failure.message`, `failure.file`, and `failure.line`, so agents can jump straight to the failing assertion.
+- **`--json-stream`** emits one JSON object per line (`build`, `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
+- Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
+
+See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.
+
+## Recommended Agent Workflow
+
+1. **Inspect the project without side effects:** Run `nik manifest --json` (or `nik manifest --json -p release`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, and whether the pinned SDK is already installed.
+2. **Build with `nik`, never raw `fpc`:** Run `nik build --json` so `nik` provisions the exact pinned SDK, applies `nik.yaml` overlays, and returns structured diagnostics.
+3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
+4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
+5. **Ground Free Pascal APIs in real SDK sources:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1`. Read `toolchain.installPath` from `nik build --json` or `nik sdk info <ver> --json` and verify exact unit interfaces under `<installPath>/source/rtl/` and `<installPath>/source/packages/`.
+
+### Project `AGENTS.md` Snippet
+
+Drop this compact block into a repository's `AGENTS.md` so coding agents immediately follow Nikrun conventions:
+
+```markdown
+## Build & Test (Nikrun)
+This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
+- Inspect project configuration (no build/download): `nik manifest --json`
+- Build: `nik build --json` (release: `nik build -p release --json`)
+- List and run tests: `nik test --list --json` and `nik test --json`
+- Never invoke `fpc` or `lazbuild` directly; edit `dependencies` in `nik.yaml` and run `nik pkg fetch --json`.
+- Verify Free Pascal RTL/FCL signatures in `<sdkInstallPath>/source/rtl` and `source/packages` (from `nik sdk info <ver> --json`).
+- Documentation index for LLMs: https://nikrun.dev/llms.txt
+```
