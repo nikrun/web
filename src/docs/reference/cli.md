@@ -152,6 +152,38 @@ One JSON object per line, in this order:
 
 On a build failure, the stream consists of `build` (`success: false`) followed by `summary` (`success: false`).
 
+## `clean`
+
+Remove checkout-local build and language-server caches under `.nik/cache`. By default, removes all unlocked cache slots (like `cargo clean`); pass `--stale` to remove only orphaned SDK caches and unused slots older than `--max-age`.
+
+```text
+nik clean [FLAGS]
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents. |
+| `--stale` | `false` | Remove only orphaned SDK caches (SDK no longer installed in `~/.nikrun/sdks`) and unused slots older than `--max-age`. |
+| `--max-age <DAYS>` | `14` *(or `$NIKRUN_CACHE_MAX_AGE_DAYS`)* | Unused age threshold in days for `--stale` (requires `--stale`; `0` disables age-based pruning while still removing orphaned SDK caches). |
+| `--dry-run` | `false` | Show what would be removed and how much space would be freed without deleting anything. |
+| `--json` | `false` | Output machine-readable JSON. |
+
+Active builds, tests, and running `nik lsp` sessions hold per-slot locks and are safely skipped (reported under `skipped`).
+
+### `nik clean --json`
+
+```json
+{"success":true,"projectDir":"/work/my-app","cacheDir":"/work/my-app/.nik/cache",
+ "mode":"stale","dryRun":false,"maxAgeDays":14,"freedBytes":98432100,
+ "removed":[{"path":"/work/my-app/.nik/cache/nikrun-fpc-sdk-3.3.1-old/debug/cli-build",
+             "relativePath":"nikrun-fpc-sdk-3.3.1-old/debug/cli-build",
+             "sdkId":"nikrun-fpc-sdk-3.3.1-old","profile":"debug","slot":"cli-build",
+             "reason":"orphaned-sdk","sizeBytes":98432100}],
+ "skipped":[]}
+```
+
+**Exit codes:** `0` success · `1` error (such as missing `nik.yaml`) · `2` usage error (such as `--max-age` without `--stale` or a negative value).
+
 ## `manifest`
 
 Show the resolved settings of `nik.yaml` for a profile: kind, name, the available profiles, and the Free Pascal version, target, entry and SDK the build would use. `nik.yaml` is read and resolved exactly like in `nik build`, but nothing is compiled and no SDK is downloaded or installed, so editors and scripts can call it at any time instead of parsing `nik.yaml` themselves.

@@ -41,7 +41,7 @@ nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight fro
 
 Free Pascal never scatters `.ppu`, `.o`, or `.or` files into your `src/` or `packages/` folders when invoked through `nik`.
 
-All intermediate compilation artifacts are written to a project-local **Build Cache** directory scoped by the exact SDK identifier and profile name:
+All intermediate compilation artifacts are written to a project-local **Build Cache** directory scoped by SDK identifier, profile name, and role (`cli-build`, `cli-test`, `lsp-build`, `lsp-test`):
 
 ```text
 <project>/
@@ -49,16 +49,28 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
     ├── bin/
     │   └── my-app(.exe)
     └── cache/
-        ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug/
-        ├── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-debug-gen/    # generated unit nikmanifest (+ Windows resource)
-        └── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64-release/
+        └── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64/
+            ├── debug/
+            │   ├── cli-build/
+            │   │   ├── units/         # compiled .ppu, .o, and fingerprint
+            │   │   └── gen/           # generated unit nikmanifest (+ Windows resource)
+            │   ├── cli-test/
+            │   │   ├── units/         # test units and compiled test runner binary
+            │   │   ├── gen/           # generated test nikmanifest (+ Windows resource)
+            │   │   └── runner/        # generated fpcunit runner sources
+            │   ├── lsp-build/         # nik lsp main check units, overlay/, codetools/, project/
+            │   └── lsp-test/          # nik lsp test check units, overlay/, codetools/, runner/
+            └── release/
+                └── cli-build/
+                    └── ...
 ```
 
-The `-gen` directories hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and, with a `windows:` section, the compiled resource). They are never part of your source tree, `--clean` leaves them alone, and they are rewritten only when their content changes.
+The `gen/` directories inside each slot hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and, with a `windows:` section, the compiled resource). They are never part of your source tree, and they are rewritten only when their content changes or when `--clean` is passed.
 
-Because the build cache is isolated per directory, SDK, and profile:
+Because the build cache is isolated per directory, SDK, profile, and role:
 
 - Switching between `debug`, `release`, and `3.3.1` profiles never invalidates or corrupts previously compiled units.
+- Background `nik lsp` checks never collide with or poison terminal `nik build` and `nik test` runs.
 - Separate Git worktrees never collide.
 - Downloaded packages in `~/.nikrun/cache/pkg/` remain strictly read-only—their `.ppu` files are compiled into the consuming project's `.nik/cache/` directory.
 
@@ -67,6 +79,22 @@ Because the build cache is isolated per directory, SDK, and profile:
 On its own, the Free Pascal compiler only compares `.pas` source timestamps against existing `.ppu` files—so editing `defines`, dialect switches, optimization levels, or search paths in `nik.yaml` without touching source files could otherwise leave stale `.ppu` units in place.
 
 `nik` tracks `nik.yaml` alongside all effective compiler flags for each cache directory and automatically refreshes that profile's cached units whenever your build configuration changes. You never need to run `--clean` after editing `nik.yaml`; pass `--clean` only when you explicitly want to force a full rebuild from scratch (`-B`).
+
+### Automatic Pruning & `nik clean`
+
+To prevent old SDK snapshots and unused build profiles from accumulating in `.nik/cache/`, `nik` runs a best-effort stale prune at most once every 24 hours after successful project builds (`nik build`) and test builds (`nik test`):
+
+- Removes caches belonging to SDKs that are no longer installed in `~/.nikrun/sdks/`.
+- Removes slots unused for more than **14 days** (configurable via [`NIKRUN_CACHE_MAX_AGE_DAYS`](/docs/reference/environment#cli); set to `0` to disable age-based pruning while still removing orphaned SDK caches).
+- Skips any slot currently locked by another build, test run, or active `nik lsp` session.
+
+You can also clean `.nik/cache/` manually at any time with [`nik clean`](/docs/reference/cli#clean):
+
+```bash
+nik clean                  # Remove all unlocked cache slots (like cargo clean)
+nik clean --stale          # Remove only orphaned SDK caches and expired slots
+nik clean --dry-run        # Preview removable slots and freed space without deleting
+```
 
 ## Locked & Offline Mode
 

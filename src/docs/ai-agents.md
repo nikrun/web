@@ -26,7 +26,7 @@ When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_C
 
 - Disables cursor-rewriting progress spinners and ANSI color escapes.
 - Never blocks on interactive prompts (`nik run <url>` fails closed without a TTY unless `--trust` is passed).
-- Isolates compiled unit outputs in `.nik/cache/<sdkId>-<profile>` so parallel Git worktrees and concurrent coding agents never collide.
+- Isolates compiled unit outputs in `.nik/cache/<sdkId>/<profile>/<slot>` so parallel Git worktrees and concurrent coding agents never collide.
 - Emits **compact single-line JSON** on redirected `stdout` for minimal token overhead (while formatting 2-space indented JSON in interactive terminals), and emits preflight/argument errors as JSON on `stdout` with an empty `stderr`.
 
 ## JSON Output (`--json`)
@@ -36,6 +36,7 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 - `nik manifest --json` *(read-only resolved project facts without compiling or downloading)*
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
+- `nik clean --json`, `nik clean --stale --dry-run --json`
 - `nik init --json`
 - `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
 - `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
@@ -70,7 +71,7 @@ Every inspection, build, and test command supports `--json`, emitting determinis
   },
   "output": {
     "binaryPath": "/work/my-app/.nik/bin/my-app",
-    "cacheDir": "/work/my-app/.nik/cache/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux-debug",
+    "cacheDir": "/work/my-app/.nik/cache/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/debug/cli-build/units",
     "sizeBytes": 0,
     "linesCompiled": 18
   },

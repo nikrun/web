@@ -10,6 +10,7 @@ Complete reference of filesystem locations and environment variables used by Nik
 | :--- | :--- | :--- | :--- |
 | `NIKRUN_HOME` | `--nikrun-home <DIR>` | `~/.nikrun` (`%USERPROFILE%\.nikrun`) | Root directory for `bin/`, `sdks/`, `cache/`, and `template.yaml`. |
 | `NIKRUN_SDK_INDEX_URL` | `--index-url <URL>` | `https://github.com/nikrun/sdk/releases/download/latest/index.json` | Remote URL or local file path for the SDK Index (`index.json`). |
+| `NIKRUN_CACHE_MAX_AGE_DAYS` | `--max-age <DAYS>` *(for `nik clean --stale`)* | `14` | Unused age threshold in days for automatic cache pruning and `nik clean --stale` (`0` disables age-based pruning while still removing orphaned SDK caches). |
 | `NO_COLOR` | `--no-color` | *(unset)* | Disables ANSI colors and terminal styling when set to any non-empty value. |
 | `CI` | *(auto-detected)* | *(unset)* | Switches `nik` to non-interactive headless output when set. `nik run <url>` also treats it as "no terminal" and requires `--trust` for untrusted sources. |
 
@@ -56,6 +57,11 @@ Default root:
 └── .nik/                            # Project-local working directory (gitignored)
     ├── bin/                         # Default compiled output binaries
     └── cache/
-        ├── <sdkId>-<profile>/       # Build Cache (.ppu, .o, link.res)
-        └── <sdkId>-<profile>-lsp/   # nik lsp check cache & unsaved buffer overlay
+        ├── <sdkId>/
+        │   └── <profile>/
+        │       ├── cli-build/       # Build cache (units/, gen/)
+        │       ├── cli-test/        # Test cache (units/, gen/, runner/)
+        │       ├── lsp-build/       # nik lsp main check cache (units/, gen/, project/, overlay/, codetools/)
+        │       └── lsp-test/        # nik lsp test check cache
+        └── lsp-fallback/            # nik lsp CodeTools cache without nik.yaml
 ```

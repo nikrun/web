@@ -10,7 +10,7 @@ When `stdout` is redirected, `CI` is set, or `NO_COLOR` is non-empty, `nik` auto
 
 - Disables cursor-rewriting progress spinners and ANSI color escapes.
 - Never blocks on interactive prompts.
-- Isolates compiled units in `.nik/cache/<sdkId>-<profile>` so parallel runners or concurrent jobs never collide.
+- Isolates compiled units in `.nik/cache/<sdkId>/<profile>/<slot>` so parallel runners or concurrent jobs never collide.
 
 Pass `--locked` (`nik build --locked`, `nik test --locked`) in CI so builds fail fast if `nik.lock` is missing or out of sync with `nik.yaml`.
 

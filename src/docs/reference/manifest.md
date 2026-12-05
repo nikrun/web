@@ -174,7 +174,7 @@ begin
 end.
 ```
 
-- The unit lives in the build cache (`.nik/cache/<sdkId>-<profile>-gen/`), never in your source tree, and is rewritten only when its content changes. Do not edit or commit it.
+- The unit lives in the build cache (`.nik/cache/<sdkId>/<profile>/cli-build/gen/`, or `cli-test/gen/` for tests), never in your source tree, and is rewritten only when its content changes. Do not edit or commit it.
 - It is not generated for `package` projects, so packages that are compiled into several programs cannot collide.
 - On Windows, the same `uses nikmanifest;` line also links the [`windows`](#windows) resource.
 - `nik lsp` generates the unit as well, so `uses nikmanifest;` resolves in the editor.
@@ -207,7 +207,7 @@ When a dependency in `dependencies:` is written as a YAML mapping instead of a c
 The optional `test:` overlay configures **how tests are built**; it never defines what runs. `nik test` uses [auto-discovery](/docs/testing#test-unit-convention): every unit named `*_test.pas`, `*_test.pp`, `*.test.pas`, or `*.test.pp` in the directory of `entry` and in the resolved `build.unitPaths` / `test.build.unitPaths` is a test unit.
 
 > [!WARNING]
-> `test.entry` and `test.output` do **not** exist. `nik` generates the test runner and writes it to `.nik/cache/<sdkId>-<profile>-test/`; remove these keys from existing manifests.
+> `test.entry` and `test.output` do **not** exist. `nik` generates the test runner and writes it to `.nik/cache/<sdkId>/<profile>/cli-test/`; remove these keys from existing manifests.
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
