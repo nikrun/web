@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { generateLlmsArtifacts } from '../scripts/generate-llms.mjs'
 
 const siteTitle = 'Nikrun — Modern Toolchain for Free Pascal'
 const siteDescription =
@@ -148,5 +149,17 @@ export default defineConfig({
     search: {
       provider: 'local'
     }
+  },
+
+  buildEnd(siteConfig) {
+    const sidebarConfig = siteConfig.userConfig.themeConfig?.sidebar
+    const docsSidebar =
+      sidebarConfig && !Array.isArray(sidebarConfig) ? sidebarConfig['/docs/'] : []
+    generateLlmsArtifacts({
+      srcDir: siteConfig.srcDir,
+      outDir: siteConfig.outDir,
+      siteUrl,
+      sidebar: Array.isArray(docsSidebar) ? docsSidebar : []
+    })
   }
 })
