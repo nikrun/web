@@ -10,6 +10,16 @@ Nikrun publishes machine-readable Markdown endpoints on [nikrun.dev](https://nik
 - **`https://nikrun.dev/llms-full.txt`** — The complete Nikrun documentation concatenated into a single clean Markdown document.
 - **Per-page Markdown (`https://nikrun.dev/docs/<page>.md`)** — Every documentation page is served as clean Markdown without HTML chrome (for example, `https://nikrun.dev/docs/reference/manifest.md` or `https://nikrun.dev/docs/reference/cli.md`).
 
+## Official Agent Skill
+
+Install the official Nikrun Agent Skill ([`nikrun/skills`](https://github.com/nikrun/skills)) so coding agents immediately follow Nikrun conventions (`--json`, declarative `nik.yaml` dependencies, no direct `fpc` calls, and Free Pascal RTL grounding) even offline:
+
+```bash
+npx skills add nikrun/skills
+```
+
+You can also copy [`skills/nikrun/`](https://github.com/nikrun/skills/tree/main/skills/nikrun) manually into your agent or repository skills directory (for example `.agents/skills/nikrun/` or `.claude/skills/nikrun/`).
+
 ## Headless & Isolation Guarantees
 
 When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_COLOR` is non-empty, `nik` automatically:
