@@ -12,6 +12,7 @@
     "prebuild": "npm run sync-brand",
     "build": "vitepress build",
     "preview": "vitepress preview",
+    "scenes": "node ../scene-runner/bin/scene-runner.mjs ./scenes",
     "clean": "node -e \"const fs=require('fs'); for (const d of ['.vitepress/dist', '.vitepress/cache']) if(fs.existsSync(d)) fs.rmSync(d, {recursive:true, force:true});\""
   },
   "devDependencies": {

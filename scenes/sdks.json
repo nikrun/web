@@ -1,0 +1,34 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "sdks",
+  "description": "Installing a portable Free Pascal SDK with nik sdk install 3.2.4",
+  "isolatedNikrunHome": "../.tmp-nikrun",
+  "sidebar": false,
+  "crop": {
+    "region": "terminal",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openTerminal", "maximized": true, "waitMs": 800 },
+    { "action": "recordStart", "fps": 15 },
+    { "action": "wait", "ms": 350 },
+    {
+      "action": "runCommand",
+      "command": "nik sdk install 3.2.4",
+      "clearBefore": false,
+      "typeDelayMs": 45,
+      "waitForText": "Generated isolated fpc.cfg",
+      "timeoutMs": 180000,
+      "waitMs": 1200
+    },
+    {
+      "action": "recordStop",
+      "formats": ["mp4", "webm"],
+      "poster": true,
+      "posterFrame": "last",
+      "maxDurationSec": 9,
+      "holdLastMs": 1500
+    }
+  ]
+}

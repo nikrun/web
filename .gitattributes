@@ -1,3 +1,8 @@
 # Ensure shell scripts always keep LF line endings on Windows checkouts
 *.sh text eol=lf
 *.ps1 text eol=crlf
+
+# Binary media assets
+*.png binary
+*.mp4 binary
+*.webm binary

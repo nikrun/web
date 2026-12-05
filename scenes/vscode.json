@@ -1,0 +1,19 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode",
+  "description": "VS Code with nik lsp hover and Go to Definition on Free Pascal code",
+  "workspace": "../../example/hello",
+  "crop": {
+    "region": "workbench",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openFile", "path": "src/Main.pas", "line": 17 },
+    { "action": "waitForLsp", "timeoutMs": 10000, "settleMs": 1200 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "hoverSymbol", "text": "CreateFor", "holdMs": 1400 },
+    { "action": "gotoDefinition", "text": "CreateFor", "holdMs": 1800 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1000 }
+  ]
+}

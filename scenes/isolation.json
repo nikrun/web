@@ -1,0 +1,51 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "isolation",
+  "description": "Installing Nikrun CLI in user scope and scaffolding a Free Pascal project",
+  "isolatedNikrunHome": "../.tmp-nikrun",
+  "env": {
+    "NIKRUN_NO_MODIFY_PATH": "1"
+  },
+  "sidebar": false,
+  "crop": {
+    "region": "terminal",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openTerminal", "maximized": true, "waitMs": 800 },
+    {
+      "action": "runCommand",
+      "command": "Set-Location $env:NIKRUN_HOME; Clear-Host",
+      "clearBefore": false,
+      "typeDelayMs": 5,
+      "waitMs": 400
+    },
+    { "action": "recordStart", "fps": 15 },
+    { "action": "wait", "ms": 350 },
+    {
+      "action": "runCommand",
+      "command": "irm https://nikrun.dev/install.ps1 | iex",
+      "clearBefore": false,
+      "typeDelayMs": 40,
+      "waitForText": "installed to",
+      "timeoutMs": 90000,
+      "waitMs": 800
+    },
+    {
+      "action": "runCommand",
+      "command": "nik init my-app --fpc 3.2.4",
+      "clearBefore": false,
+      "typeDelayMs": 45,
+      "waitMs": 1400
+    },
+    {
+      "action": "recordStop",
+      "formats": ["mp4", "webm"],
+      "poster": true,
+      "posterFrame": "last",
+      "maxDurationSec": 9,
+      "holdLastMs": 1500
+    }
+  ]
+}

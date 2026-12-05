@@ -2,6 +2,8 @@
 
 Nikrun uses a decentralized, source-first package model that requires no central package registry. Dependencies are declared directly in `nik.yaml` and can reference local directories, Git repositories, or static archive URLs. Resolved versions and SHA-256 checksums are pinned in `nik.lock` for reproducible builds across machines and CI.
 
+<NikDocMedia id="packages" />
+
 ## Declaration
 
 Add packages under `dependencies:` (or platform/profile-specific `dependencies:` sections) in `nik.yaml`:

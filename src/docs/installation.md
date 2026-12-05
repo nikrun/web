@@ -2,6 +2,8 @@
 
 Nikrun installs strictly into your user directory (`~/.nikrun` on Linux/macOS, `%USERPROFILE%\.nikrun` on Windows). It requires no administrator or `root` privileges and never modifies system-wide Free Pascal configurations.
 
+<NikDocMedia id="isolation" />
+
 Releases are published in two channels—available both through the terminal installer and as downloadable archives on [GitHub Releases](https://github.com/nikrun/cli/releases):
 
 - **`stable`** *(default)* — Regular versioned releases recommended for everyday use.

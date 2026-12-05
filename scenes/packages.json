@@ -1,0 +1,15 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "packages",
+  "description": "Cryptographic nik.lock dependency lockfile in VS Code",
+  "workspace": "../../cli",
+  "crop": {
+    "region": "workbench",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openFile", "path": "nik.lock", "line": 1, "waitMs": 600 },
+    { "action": "screenshot" }
+  ]
+}

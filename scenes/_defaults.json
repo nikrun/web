@@ -1,0 +1,28 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/home-shots",
+  "extensionDevPath": "../../vscode",
+  "themes": ["dark", "light"],
+  "window": {
+    "width": 1120,
+    "height": 720
+  },
+  "crop": {
+    "region": "workbench",
+    "width": 854,
+    "height": 354
+  },
+  "extraCrops": [
+    {
+      "outputDir": "../src/public/docs-shots",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "settings": {
+    "editor.fontSize": 13,
+    "editor.lineHeight": 20,
+    "terminal.integrated.fontSize": 13
+  }
+}

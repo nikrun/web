@@ -2,6 +2,8 @@
 
 Every Nikrun project is configured by a single **Project Manifest** named `nik.yaml` (or `nik.yml`) in the project root. `nik` never modifies `nik.yaml` behind your back—it is strictly owned by you and committed to version control.
 
+<NikDocMedia id="builds" />
+
 ## Types
 
 A `nik.yaml` file declares `schemaVersion: 1` and **exactly one** top-level project type:

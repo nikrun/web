@@ -2,6 +2,8 @@
 
 Nikrun distributes prebuilt, portable Free Pascal toolchains (`nikrun/sdk`) that install side by side inside `~/.nikrun/sdks/`. There is no global "active" SDK on your machine—each project specifies its required compiler version in `nik.yaml` under `toolchain.fpc`.
 
+<NikDocMedia id="sdks" />
+
 ## What's in an SDK?
 
 A Nikrun SDK is a self-contained, relocatable Free Pascal toolchain for one compiler version and one target (CPU and OS). It bundles everything `nik` needs to build, test, and navigate your code, so nothing has to be installed system-wide:

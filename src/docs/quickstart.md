@@ -1,8 +1,30 @@
 # Quickstart
 
-Go from a fresh `nik` installation to a compiled native Object Pascal executable in four commands.
+Go from zero to a compiled native Free Pascal & Object Pascal executable in a few commands.
 
-## 1. Install a Free Pascal SDK
+## 1. Install the `nik` CLI
+
+Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun` on Linux/macOS, `%USERPROFILE%\.nikrun` on Windows) with no administrator or `root` privileges:
+
+::: code-group
+
+```powershell [Windows]
+irm https://nikrun.dev/install.ps1 | iex
+```
+
+```bash [Linux]
+curl -fsSL https://nikrun.dev/install.sh | bash
+```
+
+```bash [macOS]
+curl -fsSL https://nikrun.dev/install.sh | bash
+```
+
+:::
+
+*(Open a new terminal session if `nik` is not yet on your session `PATH`. See [Installation](/docs/installation) for `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation.)*
+
+## 2. Install a Free Pascal SDK
 
 Download and verify Free Pascal `3.2.4` into `~/.nikrun/sdks/`:
 
@@ -12,7 +34,7 @@ nik sdk install 3.2.4
 
 *(Optional: if you skip this step, `nik build` automatically downloads and SHA-256-verifies the Free Pascal SDK version pinned in `nik.yaml`. Installing an SDK upfront ensures `nik init` picks that version by default—and lets you install trunk `3.3.1` alongside it via `nik sdk install 3.3.1`.)*
 
-## 2. Initialize a Project
+## 3. Initialize a Project
 
 Scaffold a new executable project directory:
 
@@ -50,7 +72,7 @@ program:
     unitPaths: [src]
 ```
 
-## 3. Build the Project
+## 4. Build the Project
 
 Compile using the default `debug` profile:
 
@@ -88,6 +110,6 @@ To build and start the program in one step, use `nik run` (arguments for your pr
 nik run
 ```
 
-## 4. Open in VS Code
+## 5. Open in VS Code
 
 Install the official **Nikrun — Free Pascal & Object Pascal** extension in VS Code and open the `hello-nikrun` folder. `nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, and status-bar switchers for SDK versions and profiles with zero extra configuration.

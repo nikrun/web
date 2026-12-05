@@ -1,0 +1,16 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "builds",
+  "description": "Declarative nik.yaml project manifest in VS Code",
+  "workspace": "../../example/hello",
+  "crop": {
+    "region": "workbench",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openFile", "path": "nik.yaml", "line": 1, "waitMs": 600 },
+    { "action": "waitForLsp", "timeoutMs": 6000, "settleMs": 600 },
+    { "action": "screenshot" }
+  ]
+}

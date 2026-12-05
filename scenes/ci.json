@@ -1,0 +1,17 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "ci",
+  "description": "Native nik build and nik test output in terminal",
+  "workspace": "../../example/hello",
+  "sidebar": false,
+  "crop": {
+    "region": "terminal",
+    "width": 854,
+    "height": 354
+  },
+  "steps": [
+    { "action": "openTerminal", "maximized": true },
+    { "action": "runCommand", "command": "nik build; nik test", "waitMs": 3500 },
+    { "action": "screenshot" }
+  ]
+}

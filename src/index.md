@@ -18,8 +18,8 @@ hero:
       link: https://github.com/nikrun
 
 features:
-  - title: User-Scope Isolation
-    details: Installs strictly into <code>~/.nikrun</code> with no administrator or root privileges, never altering global system <code>PATH</code> settings or <code>/etc/fpc.cfg</code> files.
+  - title: Free Pascal Setup in Seconds
+    details: Install <code>nik</code> with a single command strictly in user scope (<code>~/.nikrun</code>) — no admin privileges, no global <code>PATH</code> or <code>/etc/fpc.cfg</code> edits. Go from zero to your first Free Pascal project in seconds.
     link: /docs/installation
     linkText: Installation
   - title: Multi-Version & Multi-Arch SDKs

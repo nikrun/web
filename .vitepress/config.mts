@@ -79,6 +79,12 @@ export default defineConfig({
           replacement: fileURLToPath(
             new URL('./theme/components/NikFooter.vue', import.meta.url)
           )
+        },
+        {
+          find: /^.*\/VPHomeFeatures\.vue$/,
+          replacement: fileURLToPath(
+            new URL('./theme/components/NikHomeFeatures.vue', import.meta.url)
+          )
         }
       ]
     }

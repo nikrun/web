@@ -12,6 +12,9 @@ src/public/favicon.ico
 src/public/apple-touch-icon.png
 src/public/og-image.png
 
+# Temporary capture NIKRUN_HOME created by scene-runner
+.tmp-nikrun/
+
 # OS & Editor files
 .DS_Store
 Thumbs.db

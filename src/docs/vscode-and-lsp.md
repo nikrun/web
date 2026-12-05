@@ -2,6 +2,8 @@
 
 **Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, code navigation, SDK and profile switching, build tasks, a Test Explorer, and `nik.yaml` schema validation, with no path setup.
 
+<NikDocMedia id="vscode" />
+
 ## Install
 
 Install the extension from the VS Code Marketplace. It requires `nik` in `~/.nikrun/bin` or on `PATH`.

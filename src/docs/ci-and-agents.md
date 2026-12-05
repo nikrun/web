@@ -2,6 +2,8 @@
 
 `nik` is designed for both interactive terminals and automated environments such as CI pipelines and AI coding agents.
 
+<NikDocMedia id="ci" />
+
 ## Headless Behavior
 
 When `stdout` is redirected, `CI` is set, or `NO_COLOR` is non-empty, `nik` automatically:
