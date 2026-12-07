@@ -332,7 +332,7 @@ nik lsp [FLAGS]
 | `--stdio` | `true` | Communicate over standard input/output (`Content-Length` framed JSON-RPC 2.0). |
 | `--socket <PORT>` | — | Listen for a single LSP client connection on `127.0.0.1:<PORT>`. |
 | `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` using the named profile. |
-| `-m`, `--manifest <PATH>` | `./nik.yaml` | Explicit path to `nik.yaml` or project directory. |
+| `-m`, `--manifest <PATH>` | *(workspace folder)* | Explicit path to `nik.yaml` or project directory. Without it, `nik lsp` uses the `nik.yaml` in the workspace folder the editor opened; see [Other Editors](/docs/vscode-and-lsp#other-editors). |
 | `--log-file <PATH>` | — | Append JSON-RPC and server diagnostic logs to `<PATH>`. |
 | `--no-project-check` | `false` | Do not check the whole project (entry, or the test runner of a package) after a file is saved; see [Project Check on Save](/docs/vscode-and-lsp#project-check-on-save). |
 

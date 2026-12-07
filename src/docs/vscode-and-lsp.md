@@ -112,4 +112,4 @@ nik lsp --stdio --profile debug
 nik lsp --socket 10090 --log-file .nik/lsp.log
 ```
 
-Set the workspace root to the directory containing `nik.yaml`.
+Set the workspace root to the directory containing `nik.yaml`. `nik lsp` takes the project from `--manifest` or from the `nik.yaml` in the workspace folder the editor sends (`workspaceFolders`, `rootUri`), never from a parent folder or its own working directory; without a `nik.yaml` there, it runs without a project. Most clients find that folder through a root marker, for example `root_markers = { 'nik.yaml' }` in Neovim or `roots = ["nik.yaml"]` in Helix.
