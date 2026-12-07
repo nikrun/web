@@ -184,12 +184,16 @@ Active builds, tests, and running `nik lsp` sessions hold per-slot locks and are
 
 **Exit codes:** `0` success · `1` error (such as missing `nik.yaml`) · `2` usage error (such as `--max-age` without `--stale` or a negative value).
 
-## `manifest`
+## `inspect`
+
+Read-only inspection of `nik.yaml` and project configuration without compiling or downloading SDKs.
+
+### `manifest`
 
 Show the resolved settings of `nik.yaml` for a profile: kind, name, the available profiles, and the Free Pascal version, target, entry and SDK the build would use. `nik.yaml` is read and resolved exactly like in `nik build`, but nothing is compiled and no SDK is downloaded or installed, so editors and scripts can call it at any time instead of parsing `nik.yaml` themselves.
 
 ```text
-nik manifest [FLAGS]
+nik inspect manifest [FLAGS]
 ```
 
 | Flag | Default | Description |
@@ -198,7 +202,7 @@ nik manifest [FLAGS]
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents. |
 | `--json` | `false` | Output machine-readable JSON. |
 
-### `nik manifest --json`
+#### `nik inspect manifest --json`
 
 ```json
 {"success":true,

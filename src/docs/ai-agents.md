@@ -33,7 +33,7 @@ When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_C
 
 Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
 
-- `nik manifest --json` *(read-only resolved project facts without compiling or downloading)*
+- `nik inspect manifest --json` *(read-only resolved project facts without compiling or downloading)*
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
@@ -113,7 +113,7 @@ See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Test
 
 ## Recommended Agent Workflow
 
-1. **Inspect the project without side effects:** Run `nik manifest --json` (or `nik manifest --json -p release`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, and whether the pinned SDK is already installed.
+1. **Inspect the project without side effects:** Run `nik inspect manifest --json` (or `nik inspect manifest --json -p release`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, and whether the pinned SDK is already installed.
 2. **Build with `nik`, never raw `fpc`:** Run `nik build --json` so `nik` provisions the exact pinned SDK, applies `nik.yaml` overlays, and returns structured diagnostics.
 3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
 4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
@@ -126,7 +126,7 @@ Drop this compact block into a repository's `AGENTS.md` so coding agents immedia
 ```markdown
 ## Build & Test (Nikrun)
 This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
-- Inspect project configuration (no build/download): `nik manifest --json`
+- Inspect project configuration (no build/download): `nik inspect manifest --json`
 - Build: `nik build --json` (release: `nik build -p release --json`)
 - List and run tests: `nik test --list --json` and `nik test --json`
 - Never invoke `fpc` or `lazbuild` directly; edit `dependencies` in `nik.yaml` and run `nik pkg fetch --json`.
