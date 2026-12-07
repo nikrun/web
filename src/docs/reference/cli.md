@@ -186,7 +186,7 @@ Active builds, tests, and running `nik lsp` sessions hold per-slot locks and are
 
 ## `inspect`
 
-Read-only inspection of `nik.yaml` and project configuration without compiling or downloading SDKs.
+Read-only inspection of `nik.yaml`, manifest schemas, and Free Pascal & Object Pascal source code without compiling or downloading SDKs or packages.
 
 ### `manifest`
 
@@ -220,6 +220,135 @@ nik inspect manifest [FLAGS]
 - `fpcVersion`, `entryPath` and `sdkId` are `null` when `nik.yaml` sets no `toolchain.fpc`, when there is no entry (for example a `package`), or when the SDK is not installed (`sdkInstalled: false`).
 
 A missing `nik.yaml`, invalid YAML or an unknown profile ends with exit code `1` and, with `--json`, `{"success":false,"exitCode":1,"error":"..."}` on `stdout`.
+
+### `schema`
+
+Print the canonical `nik.yaml` manifest schema directly from `nik`'s schema table, including types, defaults, compiler flag mappings, additive list keys, package restrictions, and allowed enum values. Works without an existing `nik.yaml` and never touches disk or network.
+
+```text
+nik inspect schema [FLAGS]
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `-s`, `--section <NAME>` | *(all sections)* | Show only the named schema section (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). |
+| `--json` | `false` | Output machine-readable JSON. |
+
+#### `nik inspect schema --json`
+
+```json
+{"success":true,"schemaVersion":1,
+ "sections":[{"name":"build","description":"Compiler dialect, search paths, defines, checks, warnings and optimization",
+              "keys":[{"name":"mode","kind":"enum","type":"enum","summary":"Syntax dialect (`-M`).",
+                       "default":"objfpc","fpcFlag":"-M<mode>","additive":false,
+                       "values":[{"value":"objfpc","description":"Modern Object Pascal with OOP/class semantics (recommended)."},
+                                 {"value":"fpc","description":"Classic Free Pascal dialect."}]}]}]}
+```
+
+Unknown section names fail with exit code `1` (and structured JSON on `stdout` with `--json`).
+
+### `outline`
+
+Parse a Free Pascal source file using `nik.yaml` defines and search paths (without compiling) and emit its `uses` clauses and hierarchical symbol tree with 1-based line and column ranges. Works both inside a `nik.yaml` workspace (applying profile `defines` even if the pinned SDK is not installed yet) and on standalone files.
+
+```text
+nik inspect outline <FILE> [FLAGS]
+```
+
+| Argument / Flag | Default | Description |
+| :--- | :--- | :--- |
+| `<FILE>` | *(required)* | Pascal source file to inspect (`.pas`, `.pp`, `.dpr`, `.lpr`, `.inc`). |
+| `--interface-only` | `false` | Include only symbols declared in the `interface` section and `uses.interface`. |
+| `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
+| `-m`, `--manifest <PATH>` | *(nearest upwards)* | Explicit `nik.yaml` or project directory (defaults to searching upwards from `<FILE>`). |
+| `--test` | `false` | Include the `test` overlay (`test.build.defines`, `test.build.unitPaths`). |
+| `--json` | `false` | Output machine-readable JSON. |
+
+#### `nik inspect outline --json`
+
+```json
+{"success":true,"schemaVersion":1,
+ "file":"/work/app/src/Demo.Sample.pas","moduleKind":"unit","moduleName":"Demo.Sample",
+ "manifestPath":"/work/app/nik.yaml","profile":"debug","interfaceOnly":true,"workspaceReady":true,
+ "uses":{"interface":["SysUtils"],"implementation":[]},
+ "symbols":[{"name":"TGadget","kind":"class","detail":"class","section":"interface",
+             "range":{"start":{"line":7,"column":3},"end":{"line":12,"column":7}},
+             "selection":{"line":7,"column":3},
+             "children":[{"name":"Compute","kind":"method","detail":"Integer","section":"interface",
+                          "range":{"start":{"line":11,"column":5},"end":{"line":11,"column":43}},
+                          "selection":{"line":11,"column":14},"children":[]}]}]}
+```
+
+### `unit`
+
+Deterministically resolve a Pascal unit name across **project → dependencies → pinned SDK** (`source/rtl`, `source/packages`) and inspect its `uses` clause, `interface` source slice, and optional parsed interface symbols—without manually searching directories or reading thousands of lines of `implementation` code.
+
+```text
+nik inspect unit <UNIT> [FLAGS]
+```
+
+| Argument / Flag | Default | Description |
+| :--- | :--- | :--- |
+| `<UNIT>` | *(required)* | Pascal unit name (e.g. `SysUtils`, `fpjson`, `nik.pkg.semver`). File paths are rejected with a hint to use `nik inspect outline`. |
+| `--outline` | `false` | Include parsed `interface` symbols in the output. |
+| `--no-source` | `false` | Omit verbatim `interface` source code and return metadata/outline only (`interface.source` becomes `null` in JSON). |
+| `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory (searches upwards from the current directory when omitted; falls back to standalone host SDK lookup if no `nik.yaml` exists). |
+| `--test` | `false` | Include `test.build.unitPaths`, discovered test roots, and `test.dependencies`. |
+| `--json` | `false` | Output machine-readable JSON. |
+
+Resolution order and `origin` values:
+1. `project` — Project `unitPaths` and `entry` directory (plus test directories with `--test`).
+2. `dependency` — Offline-resolved local/cached packages from `dependencies` (`packageName` names the owning package).
+3. `sdk-rtl` / `sdk-packages` — Pinned/installed Free Pascal SDK (`source/rtl` and `source/packages`), never downloading an SDK.
+
+#### `nik inspect unit --json`
+
+```json
+{"success":true,"schemaVersion":1,"unit":"fpJson","origin":"sdk-packages","packageName":null,
+ "file":"/home/runner/.nikrun/sdks/.../source/packages/fcl-json/src/fpjson.pp",
+ "manifestPath":"/work/app/nik.yaml","profile":"debug",
+ "uses":["contnrs","classes","SysUtils","variants"],
+ "interface":{"startLine":22,"endLine":837,"source":null},
+ "symbols":[]}
+```
+
+### `symbol`
+
+Search Pascal symbols across project code, dependencies, or the pinned Free Pascal SDK (`source/rtl` and `source/packages`) without compiling, returning 1-based declaration coordinates (including `$I` include files such as RTL `datih.inc`), full Pascal signatures, and extracted PasDoc comments.
+
+```text
+nik inspect symbol <QUERY> [FLAGS]
+```
+
+| Argument / Flag | Default | Description |
+| :--- | :--- | :--- |
+| `<QUERY>` | *(required)* | Symbol name, `TClass.Method`, `Unit.Symbol`, or `Unit.TClass.Method`. |
+| `-u`, `--unit <NAME>` | *(none)* | Search only inside the named Pascal unit. |
+| `-s`, `--scope <NAME>` | `project` | Search scope when no unit is specified: `project`, `deps`, `sdk`, or `all`. |
+| `--exact` | `false` | Match symbol/container names exactly (case-insensitive) instead of substring matching. |
+| `-n`, `--limit <COUNT>` | `25` | Maximum number of matches returned before truncating (`truncated: true`). |
+| `--all-sections` | `false` | Include `implementation`-section symbols in addition to `interface` symbols. |
+| `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
+| `--test` | `false` | Include `test.build.unitPaths` and `test.dependencies` when resolving. |
+| `--json` | `false` | Output machine-readable JSON. |
+
+- Qualified queries whose prefix resolves to a unit (such as `fpjson.TJSONObject` or `SysUtils.FormatDateTime`) automatically switch to single-unit inspection (`scope: "unit:<UnitName>"`).
+- Zero matches exit with code `0` and `"matches": []`. Invalid `--scope`, invalid `--limit`, or an unknown explicit `--unit` exits with code `1`.
+
+#### `nik inspect symbol --json`
+
+```json
+{"success":true,"schemaVersion":1,"query":"FormatDateTime","scope":"sdk","exact":true,
+ "limit":25,"truncated":false,"manifestPath":"/work/app/nik.yaml","profile":"debug",
+ "matches":[{"name":"FormatDateTime","container":null,"unit":"SysUtils","origin":"sdk-rtl",
+             "packageName":null,"kind":"function","section":"interface",
+             "file":"/home/runner/.nikrun/sdks/.../source/rtl/objpas/sysutils/datih.inc",
+             "line":164,"column":10,
+             "signature":"function FormatDateTime(const FormatStr: string; DateTime: TDateTime; Options: TFormatDateTimeOptions = []): string;",
+             "doc":null}]}
+```
 
 ## `pkg`
 Fetch, update, list, and inspect project dependencies declared in `nik.yaml`.

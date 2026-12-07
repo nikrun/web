@@ -33,7 +33,7 @@ When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_C
 
 Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
 
-- `nik inspect manifest --json` *(read-only resolved project facts without compiling or downloading)*
+- `nik inspect manifest --json`, `nik inspect schema --json`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project, schema, and AST/SDK code inspection without compiling or downloading)*
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
@@ -41,6 +41,21 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 - `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
 - `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
 - `nik version --json`
+
+### Read-Only Code & Schema Inspection (`nik inspect`)
+
+`nik inspect` exposes `nik`'s manifest schema and `nik lsp` AST/SDK code intelligence directly as stateless one-shot CLI commands—no compilation, no `nik.lock` edits, and no SDK downloads:
+
+```bash
+nik inspect manifest --json                               # Resolved kind, profiles, SDK & entry
+nik inspect schema --section build --json                 # Exact nik.yaml schema keys, defaults & enums
+nik inspect outline src/app.pas --interface-only --json   # Hierarchical symbols & uses without implementation noise
+nik inspect unit fpjson --no-source --outline --json      # Resolve unit (project -> deps -> SDK) & parse interface
+nik inspect symbol TJSONObject.FindPath --unit fpjson --json
+nik inspect symbol FormatDateTime --scope sdk --exact --json
+```
+
+See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
 ### `nik build` Schema
 
@@ -113,11 +128,11 @@ See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Test
 
 ## Recommended Agent Workflow
 
-1. **Inspect the project without side effects:** Run `nik inspect manifest --json` (or `nik inspect manifest --json -p release`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, and whether the pinned SDK is already installed.
+1. **Inspect the project & schema without side effects:** Run `nik inspect manifest --json` (or `nik inspect manifest --json -p release`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, and whether the pinned SDK is already installed. Query `nik inspect schema [--section <name>] --json` whenever you need exact `nik.yaml` keys, defaults, or enum values.
 2. **Build with `nik`, never raw `fpc`:** Run `nik build --json` so `nik` provisions the exact pinned SDK, applies `nik.yaml` overlays, and returns structured diagnostics.
 3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
 4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
-5. **Ground Free Pascal APIs in real SDK sources:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1`. Read `toolchain.installPath` from `nik build --json` or `nik sdk info <ver> --json` and verify exact unit interfaces under `<installPath>/source/rtl/` and `<installPath>/source/packages/`.
+5. **Ground Free Pascal APIs with `nik inspect`:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1` or reading entire implementation files just to find a signature. Use `nik inspect outline <file> --interface-only --json` for large files, `nik inspect unit <Unit> --no-source --outline --json` (or without `--no-source` for the verbatim `interface` slice), and `nik inspect symbol <Query> --unit <Unit> --json` / `--scope sdk --exact --json` to retrieve exact signatures and PasDoc comments from the project, dependencies, and pinned SDK (`source/rtl` and `source/packages`).
 
 ### Project `AGENTS.md` Snippet
 
@@ -126,10 +141,10 @@ Drop this compact block into a repository's `AGENTS.md` so coding agents immedia
 ```markdown
 ## Build & Test (Nikrun)
 This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
-- Inspect project configuration (no build/download): `nik inspect manifest --json`
+- Inspect project & schema (no build/download): `nik inspect manifest --json` and `nik inspect schema --json`
+- Inspect code & Free Pascal APIs: `nik inspect outline <file> --interface-only --json`, `nik inspect unit <Unit> --json`, `nik inspect symbol <Query> --scope sdk --json`
 - Build: `nik build --json` (release: `nik build -p release --json`)
 - List and run tests: `nik test --list --json` and `nik test --json`
 - Never invoke `fpc` or `lazbuild` directly; edit `dependencies` in `nik.yaml` and run `nik pkg fetch --json`.
-- Verify Free Pascal RTL/FCL signatures in `<sdkInstallPath>/source/rtl` and `source/packages` (from `nik sdk info <ver> --json`).
 - Documentation index for LLMs: https://nikrun.dev/llms.txt
 ```

@@ -4,7 +4,7 @@ import path from 'node:path'
 const DEFAULT_SITE_URL = 'https://nikrun.dev'
 const SITE_TITLE = 'Nikrun'
 const SITE_SUMMARY =
-  'Modern, zero-config toolchain for Free Pascal & Object Pascal: standalone `nik` CLI, portable multi-arch SDKs in `~/.nikrun`, declarative `nik.yaml` builds, decentralized `nik.lock` packages, auto-discovered `nik test`, and built-in `nik lsp` / `nik dap`.'
+  'Modern, zero-config toolchain for Free Pascal & Object Pascal: standalone `nik` CLI, portable multi-arch SDKs in `~/.nikrun`, declarative `nik.yaml` builds, decentralized `nik.lock` packages, auto-discovered `nik test`, read-only `nik inspect` code intelligence, and built-in `nik lsp` / `nik dap`.'
 
 function normalizeLineEndings(text) {
   return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
