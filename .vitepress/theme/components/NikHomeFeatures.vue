@@ -351,15 +351,15 @@ onUnmounted(() => {
   transform: scale(1.02);
 }
 
-.nik-card-shot.is-dark {
-  display: none;
-}
-
-.dark .nik-card-shot.is-light {
+.nik-card-shot.is-light {
   display: none;
 }
 
 .dark .nik-card-shot.is-dark {
+  display: none;
+}
+
+.dark .nik-card-shot.is-light {
   display: block;
 }
 
