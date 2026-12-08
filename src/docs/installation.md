@@ -88,7 +88,7 @@ curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.1.0 --bin-only
 
 If you prefer to download and configure the binary yourself without running a script:
 
-1. Choose a `stable` release or `insider` pre-release on [`github.com/nikrun/cli/releases`](https://github.com/nikrun/cli/releases) and download `nik-<version>-<cpu>-<os>.zip` along with `manifest.json`.
+1. Choose a `stable` release or `insider` pre-release on [`github.com/nikrun/cli/releases`](https://github.com/nikrun/cli/releases) and download `nikrun-cli-<version>-<cpu>-<os>.zip` along with `manifest.json`.
 2. Verify the archive's SHA-256 checksum against `manifest.json`.
 3. Extract `nik` (`nik.exe` on Windows) into `~/.nikrun/bin` (or `%USERPROFILE%\.nikrun\bin`) and add that directory to your user `PATH`.
 

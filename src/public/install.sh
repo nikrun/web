@@ -162,7 +162,7 @@ if not rel or not rel.get("tag_name"):
 
 tag = rel["tag_name"]
 assets = rel.get("assets") or []
-zip_name = f"nik-{tag}-{triplet}.zip"
+zip_name = f"nikrun-cli-{tag}-{triplet}.zip"
 dl_url = ""
 manifest_url = ""
 
@@ -184,7 +184,7 @@ print(manifest_url)
     fi
 else
     # POSIX grep/sed fallback when python3 is unavailable
-    DOWNLOAD_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -o "https://github.com/$REPO/releases/download/[^\"]*nik-[^\"]*-${TRIPLET}\\.zip" | head -n 1 || true)"
+    DOWNLOAD_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -o "https://github.com/$REPO/releases/download/[^\"]*/nikrun-cli-[^\"]*-${TRIPLET}\\.zip" | head -n 1 || true)"
     MANIFEST_ASSET_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -o "https://github.com/$REPO/releases/download/[^\"]*/manifest\\.json" | head -n 1 || true)"
     if [ -n "$DOWNLOAD_URL" ]; then
         RELEASE_TAG="$(printf '%s' "$DOWNLOAD_URL" | sed -E 's#.*/download/([^/]+)/.*#\1#')"
@@ -204,7 +204,7 @@ if [ -n "$MANIFEST_ASSET_URL" ]; then
             EXPECTED_SHA256="$(printf '%s' "$MANIFEST_JSON" | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
-dl = (data.get("nik") or {}).get("downloads") or {}
+dl = (data.get("nikrun-cli") or {}).get("downloads") or {}
 info = dl.get(sys.argv[1]) or {}
 if isinstance(info, dict):
     print((info.get("sha256") or "").strip().lower())

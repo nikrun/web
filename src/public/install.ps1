@@ -86,21 +86,26 @@ $Assets = @($Release.assets)
 
 # 3. Resolve platform archive URL & expected SHA-256 from release manifest.json
 $ExpectedSha256 = $null
-$AssetName = "nik-$ReleaseTag-$Triplet.zip"
+$AssetName = "nikrun-cli-$ReleaseTag-$Triplet.zip"
 $DownloadUrl = $null
 
 $ManifestAsset = $Assets | Where-Object { $_.name -eq "manifest.json" } | Select-Object -First 1
 if ($ManifestAsset) {
     $Manifest = Invoke-RestMethod -Uri $ManifestAsset.browser_download_url -Headers $Headers -UseBasicParsing
-    $NikNode = $Manifest.nik
-    if ($NikNode -and $NikNode.downloads) {
-        $TargetInfo = $NikNode.downloads.$Triplet
+    $ProductProp = $Manifest.PSObject.Properties["nikrun-cli"]
+    $ProductNode = if ($ProductProp) { $ProductProp.Value } else { $null }
+    $DownloadsProp = if ($ProductNode) { $ProductNode.PSObject.Properties["downloads"] } else { $null }
+    if ($DownloadsProp -and $DownloadsProp.Value) {
+        $TargetProp = $DownloadsProp.Value.PSObject.Properties[$Triplet]
+        $TargetInfo = if ($TargetProp) { $TargetProp.Value } else { $null }
         if ($TargetInfo) {
             if ($TargetInfo -is [string]) {
                 $AssetName = $TargetInfo
             } else {
-                if ($TargetInfo.url) { $AssetName = $TargetInfo.url }
-                if ($TargetInfo.sha256) { $ExpectedSha256 = "$($TargetInfo.sha256)".Trim().ToLowerInvariant() }
+                $UrlProp = $TargetInfo.PSObject.Properties["url"]
+                $ShaProp = $TargetInfo.PSObject.Properties["sha256"]
+                if ($UrlProp -and $UrlProp.Value) { $AssetName = "$($UrlProp.Value)" }
+                if ($ShaProp -and $ShaProp.Value) { $ExpectedSha256 = "$($ShaProp.Value)".Trim().ToLowerInvariant() }
             }
         }
     }
