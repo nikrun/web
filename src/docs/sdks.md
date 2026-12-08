@@ -45,9 +45,9 @@ nik sdk install ./nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64.zip
 
 [`nikrun/sdk`](https://github.com/nikrun/sdk) builds portable SDK archives automatically from upstream Free Pascal release, maintenance, and development branches whenever new commits land.
 
-For rolling branches such as `3.2.5` (`fixes_3_2`) and nightly `3.3.1` (`main`), the Free Pascal version number stays constant while upstream Git commits advance. Nikrun tracks the exact upstream `gitCommit` inside every `sdk-manifest.json`:
+For rolling branches such as `3.2.5` (`fixes_3_2`) and nightly `3.3.1` (`main`), the Free Pascal version number stays constant while upstream Git commits advance. Nikrun tracks the exact upstream `git.commit` inside every `sdk-manifest.json`:
 
-- `nik sdk list --remote` (and the VS Code status-bar SDK picker) compares your locally installed `gitCommit` against the remote `index.json` and highlights available commit updates.
+- `nik sdk list --remote` (and the VS Code status-bar SDK picker) compares your locally installed `git.commit` against the remote `index.json` and highlights available commit updates.
 - `nik sdk update` (or `nik sdk update 3.3.1`) downloads and SHA-256-verifies newer remote builds for your installed versions and removes the superseded commit folder automatically.
 
 For the current list of published Free Pascal versions, upstream Git commits, and OS/CPU targets:
@@ -60,7 +60,7 @@ For the current list of published Free Pascal versions, upstream Git commits, an
 
 ## Directory Layout & `sdk-manifest.json`
 
-Every extracted SDK under `~/.nikrun/sdks/<sdkId>/` shares an identical layout across Windows, Linux, and macOS:
+Every extracted SDK under `~/.nikrun/sdks/<id>/` shares an identical layout across Windows, Linux, and macOS:
 
 ```text
 ~/.nikrun/sdks/nikrun-fpc-sdk-<version>-<commitShortSha>-<cpu>-<os>/
@@ -78,4 +78,4 @@ Unlike the developer-authored **Project Manifest** (`nik.yaml`), the **SDK Manif
 ## Isolated `fpc.cfg` & Direct `ppc*` Invocation
 
 1. **Per-SDK `fpc.cfg`:** During `nik sdk install`, `nik` generates a self-contained `fpc.cfg` inside `bin/<cpu>-<os>/` (automatically resolving Xcode SDK sysroots via `xcrun` on macOS and multiarch library paths on Linux).
-2. **Direct compiler execution:** In Free Pascal, `fpc` is only a thin wrapper executable that looks up a CPU backend (`ppcx64` or `ppca64`) on `PATH`. `nik build` and `nik lsp` bypass `fpc` and invoke `paths.ppcBinary` directly with `-n @<sdk>/bin/<cpu>-<os>/fpc.cfg`. Global `/etc/fpc.cfg` or `~/.fpc.cfg` files are always ignored (`-n`).
+2. **Direct compiler execution:** In Free Pascal, `fpc` is only a thin wrapper executable that looks up a CPU backend (`ppcx64` or `ppca64`) on `PATH`. `nik build` and `nik lsp` bypass `fpc` and invoke `paths.ppc` directly with `-n @<sdk>/bin/<cpu>-<os>/fpc.cfg`. Global `/etc/fpc.cfg` or `~/.fpc.cfg` files are always ignored (`-n`).

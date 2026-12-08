@@ -248,24 +248,26 @@ Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik
 
 ## 3. SDK Manifest (`sdk-manifest.json`)
 
-Located at the root of every installed Free Pascal SDK (`~/.nikrun/sdks/<sdkId>/sdk-manifest.json`).
+Located at the root of every installed Free Pascal SDK (`~/.nikrun/sdks/<id>/sdk-manifest.json`).
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `schemaVersion` | `integer` | SDK manifest schema version (`1`). |
-| `sdkId` | `string` | Unique SDK folder identifier (`nikrun-fpc-sdk-<ver>-<shortSha>-<cpu>-<os>`). |
-| `fpcVersion` | `string` | Exact compiler version extracted from `compiler/version.pas`. |
-| `gitRepo` | `string` | Upstream Free Pascal Git repository URL used for the build. |
-| `gitRef` | `string` | Tracked Git branch or tag (`release_3_2_4-branch`, `fixes_3_2`, `main`, …). |
-| `gitCommit` | `string` | Exact 40-character upstream Git commit SHA. |
-| `targetOs` | `string` | Target OS (`win64`, `linux`, `darwin`). |
-| `targetCpu` | `string` | Target CPU (`x86_64`, `aarch64`). |
-| `targetTriplet` | `string` | `<targetCpu>-<targetOs>`. |
+| `id` | `string` | Unique SDK folder identifier (`nikrun-fpc-sdk-<ver>-<shortSha>-<cpu>-<os>`). |
+| `fpc.version` | `string` | Exact compiler version extracted from `compiler/version.pas`. |
+| `git.repo` | `string` | Upstream Free Pascal Git repository URL used for the build. |
+| `git.ref` | `string` | Tracked Git branch or tag (`release_3_2_4-branch`, `fixes_3_2`, `main`, …). |
+| `git.commit` | `string` | Exact 40-character upstream Git commit SHA. |
+| `git.commitShort` | `string` | 8-character short commit SHA. |
+| `git.commitDate` | `string` | ISO-8601 UTC timestamp of the upstream Git commit. |
+| `target.os` | `string` | Target OS (`win64`, `linux`, `darwin`). |
+| `target.cpu` | `string` | Target CPU (`x86_64`, `aarch64`). |
+| `target.triplet` | `string` | `<target.cpu>-<target.os>`. |
 | `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
-| `paths.binDir` | `string` | Relative path to toolchain binaries and generated `fpc.cfg`. |
-| `paths.ppcBinary` | `string` | Relative path to the direct CPU compiler backend (`ppcx64` / `ppca64`). |
-| `paths.fpcBinary` | `string` | Relative path to the upstream `fpc` wrapper binary. |
-| `paths.fpcmkcfgBinary` | `string` | Relative path to `fpcmkcfg`. |
-| `paths.unitsDir` | `string` | Relative path to precompiled `.ppu` units (`units/<cpu>-<os>`). |
-| `paths.rtlSourceDir` | `string` | Relative path to bundled RTL sources (`source/rtl`). |
-| `paths.packagesSourceDir` | `string` | Relative path to bundled standard package sources (`source/packages`). |
+| `paths.bin` | `string` | Relative path to toolchain binaries and generated `fpc.cfg`. |
+| `paths.ppc` | `string` | Relative path to the direct CPU compiler backend (`ppcx64` / `ppca64`). |
+| `paths.fpc` | `string` | Relative path to the upstream `fpc` wrapper binary. |
+| `paths.fpcmkcfg` | `string` | Relative path to `fpcmkcfg`. |
+| `paths.units` | `string` | Relative path to precompiled `.ppu` units (`units/<cpu>-<os>`). |
+| `paths.rtlSource` | `string` | Relative path to bundled RTL sources (`source/rtl`). |
+| `paths.packagesSource` | `string` | Relative path to bundled standard package sources (`source/packages`). |

@@ -428,7 +428,7 @@ nik sdk install <VERSION|PATH> [FLAGS]
 
 ### `update`
 
-Compares the upstream `gitCommit` of installed SDKs against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
+Compares the upstream `git.commit` of installed SDKs against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
 
 ```text
 nik sdk update [<VERSION>] [FLAGS]
