@@ -192,9 +192,10 @@ When a dependency in `dependencies:` is written as a YAML mapping instead of a c
 | :--- | :--- | :--- |
 | `url` | `string` | Git repository URL or remote `.zip`/`.tar.gz`/`.tgz` archive URL. |
 | `path` | `string` | Local directory or archive path. When combined with `url`, overrides `url` across the entire dependency graph with the local path. |
-| `version` | `string` | SemVer constraint for Git tags (e.g. `^0.2.0`, `~1.4.0`, `>=1.0.0 <2.0.0`). Mutually exclusive with `rev` and `branch`. |
-| `rev` | `string` | Exact Git commit SHA (7–40 hex characters). Mutually exclusive with `version` and `branch`. |
-| `branch` | `string` | Git branch to track (e.g. `main`). `nik.lock` pins the commit it resolved to; `nik pkg update` advances it. Mutually exclusive with `version` and `rev`. |
+| `version` | `string` | SemVer constraint for Git tags (e.g. `^0.2.0`, `~1.4.0`, `>=1.0.0 <2.0.0`). Mutually exclusive with `rev`, `branch`, and `tag`. |
+| `rev` | `string` | Exact Git commit SHA (7–40 hex characters). Mutually exclusive with `version`, `branch`, and `tag`. |
+| `branch` | `string` | Git branch to track (e.g. `main`). `nik.lock` pins the commit it resolved to; `nik pkg update` advances it. Mutually exclusive with `version`, `rev`, and `tag`. |
+| `tag` | `string` | Git tag to pin (e.g. `2.4-stable`). Resolves `refs/tags/<tag>` without SemVer/MVS comparison and pins the commit in `nik.lock`. Mutually exclusive with `version`, `rev`, and `branch`. |
 | `subpath` | `string` | Relative subdirectory inside a multi-package repository or archive. |
 | `sha256` | `string` | Expected 64-character hex SHA-256 checksum for archive dependencies. |
 | `unitPaths` | `string[]` | Explicit unit search paths (relative to package root) for legacy packages that do not ship `nik.yaml`. |
@@ -240,6 +241,7 @@ Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik
 | `packages[].subpath` | `string` | Optional subdirectory within the repository or archive. |
 | `packages[].version` | `string` | Resolved SemVer version (when resolved from a SemVer tag). |
 | `packages[].branch` | `string` | Tracked Git branch the `rev` was resolved from (only for branch dependencies). |
+| `packages[].tag` | `string` | Git tag the `rev` was resolved from (only for `tag:` dependencies). |
 | `packages[].rev` | `string` | Full 40-character Git commit SHA (for `kind: git`). |
 | `packages[].integrity` | `string` | Cross-platform file-tree hash `sha256-<64hex>` (for `kind: git`). |
 | `packages[].sha256` | `string` | Raw archive SHA-256 hex digest (for `archive` and `local-archive`). |

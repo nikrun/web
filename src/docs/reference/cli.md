@@ -366,7 +366,7 @@ Download and verify all dependencies declared across `nik.yaml` (`dependencies`,
 
 ### `update`
 
-Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags within `nik.yaml` constraints, and move branch dependencies (`@<branch>`) to the current branch head.
+Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags within `nik.yaml` constraints, move branch dependencies (`@<branch>` / `branch:`) to the current branch head, and re-check tag dependencies (`@<tag>` / `tag:`).
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -388,7 +388,7 @@ List resolved direct and transitive dependencies, resolved versions/commits, and
 
 ### `info`
 
-Query a remote Git repository URL for SemVer tags, `HEAD` commit hash, and a ready-to-paste `nik.yaml` dependency entry.
+Query a remote Git repository URL for SemVer tags, non-SemVer tags (`otherTags` in `--json`), `HEAD` commit hash, and a ready-to-paste `nik.yaml` dependency entry.
 
 ```text
 nik pkg info <URL> [--json]

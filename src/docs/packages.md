@@ -13,10 +13,11 @@ dependencies:
   # 1. Local directory (unpublished library or workspace sibling)
   my-utils: ../my-utils
 
-  # 2. Git repository URL + '@<semver>', '@<commit>' or '@<branch>'
+  # 2. Git repository URL + '@<semver>', '@<commit>', '@<branch>' or '@<tag>'
   lsp-protocol: https://github.com/nikrun/lsp-protocol@^0.2.0
   pinned-lib: https://codeberg.org/example/fpc-lib@4f025e77
   tracked-lib: https://github.com/nikrun/pascaline@main
+  tagged-lib: https://github.com/example/mylib@2.4-stable
 
   # 3. Direct archive (.zip / .tar.gz / .tgz) — remote URL or local file
   vendor-sdk: https://packages.example.com/pascal/vendor-sdk-2.1.0.zip
@@ -33,6 +34,12 @@ dependencies:
     version: ^0.1.0
     subpath: lsp-protocol
 
+  mormot2:
+    url: https://github.com/synopse/mORMot2
+    tag: 2.4-stable
+    unitPaths: [src/core, src/net]
+    includePaths: [src]
+
   dev-override:
     url: https://github.com/nikrun/lsp-protocol
     path: ../lsp-protocol
@@ -46,7 +53,7 @@ dependencies:
 | :--- | :--- | :--- | :--- |
 | Local path | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | *(directory)* | Compiled directly from disk; not written to `nik.lock`. |
 | Local archive | `./`<br>`../`<br>`/`<br>`\`<br>`<Drive>:` | `.zip`<br>`.tar.gz`<br>`.tgz` | Extracted to the package cache and SHA-256 recorded in `nik.lock`. |
-| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>`<br>`@<branch>` | A branch (e.g. `@main`) is pinned to the commit it resolved to in `nik.lock`; see [Branch](#branch). |
+| Git repository | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `@<semver>`<br>`@<commit>`<br>`@<branch>`<br>`@<tag>` | Any branch or tag is pinned to its resolved commit in `nik.lock`; see [Branch](#branch) and [Tag](#tag). |
 | Remote archive | `https://`<br>`http://`<br>`ssh://`<br>`file:///` | `.zip`<br>`.tar.gz`<br>`.tgz` | Downloaded to the package cache and SHA-256 recorded in `nik.lock`. |
 
 #### Local path
@@ -71,9 +78,9 @@ dependencies:
 
 #### Git repository
 
-A repository URL followed by `@` and a selector that says which revision to use. There are three kinds of selector: a SemVer tag, a commit hash, or a branch name. `nik` resolves the selector to a concrete commit and pins it in `nik.lock`. Use the mapping form with `subpath:` for packages inside a monorepo.
+A repository URL followed by `@` and a selector that says which revision to use: a SemVer tag (`@^0.2.0`), a commit hash (`@4f025e77`), a branch (`@main`), or a non-SemVer tag (`@2.4-stable`). `nik` resolves the selector to a concrete commit and pins it in `nik.lock`. Use the mapping form (`version:`, `rev:`, `branch:`, `tag:`) when you also need `subpath:`, `unitPaths:`, or disambiguation between a branch and tag of the same name.
 
-To inspect a Git repository's available SemVer tags, current `HEAD` commit hash, and ready-to-paste `nik.yaml` snippet, run:
+To inspect a Git repository's available SemVer tags, non-SemVer tags, current `HEAD` commit hash, and ready-to-paste `nik.yaml` snippet, run:
 
 ```bash
 nik pkg info https://github.com/nikrun/cli
@@ -99,7 +106,7 @@ dependencies:
 
 ##### Branch
 
-Anything after `@` that is neither a commit hash nor a SemVer constraint is read as a branch name (`@main`, `@release/1.x`). In the mapping form, use `branch:`:
+Anything after `@` that is neither a commit hash nor a SemVer constraint is resolved against both branches (`refs/heads/*`) and tags (`refs/tags/*`), and recorded unambiguously in `nik.lock` as `branch:` or `tag:`. When a repository has both a branch and a tag with the same name, `nik` refuses to guess and asks for explicit `branch:` or `tag:` in the mapping form:
 
 ```yaml
 dependencies:
@@ -119,6 +126,27 @@ A branch moves, so reproducibility comes from `nik.lock`, which records the bran
 - Branch names may only contain `A-Z a-z 0-9 . _ / -`, must not start with `-`, and must not contain `..`.
 
 Branches are convenient for packages you develop together; prefer SemVer tags or commit hashes for published packages.
+
+##### Tag
+
+For repositories that publish non-SemVer release tags (such as `2.4-stable` or `2.3.stable`), or when you want to pin a specific tag without SemVer/MVS range comparison, pass `@<tag>` in the URL or `tag:` in the mapping form:
+
+```yaml
+dependencies:
+  my-lib: https://github.com/example/my-lib@2.4-stable
+
+  mormot2:
+    url: https://github.com/synopse/mORMot2
+    tag: 2.4-stable
+    unitPaths: [src/core, src/net]
+    includePaths: [src]
+```
+
+- `nik` resolves `refs/tags/<name>` directly (peeling annotated tags to their underlying commit) and pins `tag:`, `rev:`, and `integrity:` in `nik.lock`.
+- `nik build` and `nik pkg fetch` keep using the locked commit; `nik pkg update` re-checks the remote tag and updates `rev:` if the tag moved upstream.
+- Changing `@<tag>` or `tag:` in `nik.yaml` re-resolves it; `--locked` fails if the lock entry is missing or out of sync.
+- `tag:` is mutually exclusive with `version`, `rev`, and `branch`, and cannot be combined with a different `tag:` for the same package.
+- Tag names follow the same safe character rules as `branch` (`A-Z a-z 0-9 . _ / -`, no leading `-`, no `..`).
 
 #### Remote archive
 
@@ -155,7 +183,7 @@ Because Free Pascal shares a flat global unit namespace per compilation, `nik` r
 
 1. **Locked reuse:** If `nik.lock` already contains a version satisfying all constraints in the graph, `nik` reuses it without querying remote servers.
 2. **Fresh resolution:** For unlocked dependencies, `nik` picks the **lowest SemVer tag** that satisfies every constraint across the dependency graph.
-3. **Explicit upgrade:** Running `nik pkg update` queries remote tags and upgrades `nik.lock` to the **newest compatible SemVer tag** within `nik.yaml` bounds (and moves branch dependencies to the current branch head).
+3. **Explicit upgrade:** Running `nik pkg update` queries remote tags and upgrades `nik.lock` to the **newest compatible SemVer tag** within `nik.yaml` bounds (and moves `branch:` dependencies to the current branch head, or re-checks `tag:` dependencies in case a tag moved).
 
 ## Commands
 
@@ -167,7 +195,7 @@ nik pkg fetch --locked           # CI check: verify nik.lock and populate cache 
 nik pkg update                   # Upgrade all SemVer packages in nik.lock to newest compatible tags
 nik pkg update lsp-protocol      # Upgrade a single package in nik.lock
 nik pkg list                     # List resolved direct & transitive dependencies
-nik pkg info <git-url>           # Show remote SemVer tags and HEAD commit
+nik pkg info <git-url>           # Show remote SemVer & non-SemVer tags and HEAD commit
 ```
 
 ## Cache & `nik.lock`
