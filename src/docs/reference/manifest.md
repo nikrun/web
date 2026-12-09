@@ -226,7 +226,7 @@ test:
       path: ../test-helpers
 ```
 
-`nik lsp` analyzes test units in a separate test context built from the same overlay (see [VS Code & Language Server](/docs/vscode-and-lsp#test-context-in-nik-lsp)).
+`nik lsp` analyzes test units in a separate test context built from the same overlay (see [`nik lsp` Test Context](/docs/reference/cli#test-context)).
 
 ## 2. Lockfile (`nik.lock`)
 Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik pkg update`.

@@ -129,7 +129,7 @@ export default defineConfig({
         {
           text: 'Editor & Automation',
           items: [
-            { text: 'VS Code Extension', link: '/docs/vscode-and-lsp' },
+            { text: 'VS Code Extension', link: '/docs/vscode' },
             { text: 'CI/CD', link: '/docs/ci' },
             { text: 'AI Agents', link: '/docs/ai-agents' }
           ]

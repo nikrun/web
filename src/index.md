@@ -34,10 +34,10 @@ features:
     details: Resolve Git repository, archive URL, and local path dependencies via Minimal Version Selection with cryptographic SHA-256 lockfiles (<code>nik.lock</code>) and immutable caching.
     link: /docs/packages
     linkText: Package Management
-  - title: Language Server & VS Code
-    details: Built-in Language Server (<code>nik lsp</code>) reading <code>nik.yaml</code> and bundled RTL sources directly for live diagnostics on unsaved buffers, Go to Definition, and status-bar switchers.
-    link: /docs/vscode-and-lsp
-    linkText: VS Code & LSP
+  - title: VS Code Extension & Language Server
+    details: Live Free Pascal diagnostics, RTL navigation, <code>F5</code> debugging, Test Explorer, Language Status switchers, and <code>nik.yaml</code> validation powered by <code>nik</code>.
+    link: /docs/vscode
+    linkText: VS Code Extension
   - title: One Native Binary, CI & Agent Ready
     details: Written in pure Object Pascal with zero external runtime dependencies. Provides structured <code>--json</code> diagnostics, worktree-safe caches, and automatic <code>CI</code> detection.
     link: /docs/ci

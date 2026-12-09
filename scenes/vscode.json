@@ -1,8 +1,9 @@
 {
   "$schema": "../../scene-runner/schema/scene.schema.json",
   "id": "vscode",
-  "description": "VS Code with nik lsp hover and Go to Definition on Free Pascal code",
+  "description": "VS Code editing and code intelligence: syntax highlighting, hover, completion, signature help, Go to Definition, and inactive region dimming",
   "workspace": "../../example/hello",
+  "sidebarWidth": 185,
   "crop": {
     "region": "workbench",
     "width": 854,
@@ -10,10 +11,26 @@
   },
   "steps": [
     { "action": "openFile", "path": "src/Main.pas", "line": 17 },
-    { "action": "waitForLsp", "timeoutMs": 10000, "settleMs": 1200 },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1800 },
     { "action": "recordStart", "fps": 20 },
-    { "action": "hoverSymbol", "text": "CreateFor", "holdMs": 1400 },
-    { "action": "gotoDefinition", "text": "CreateFor", "holdMs": 1800 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1000 }
+    { "action": "wait", "ms": 1400 },
+    { "action": "hoverSymbol", "text": "CreateFor", "holdMs": 2400 },
+    { "action": "pressKey", "key": "End", "waitMs": 200 },
+    { "action": "pressKey", "key": "Enter", "waitMs": 250 },
+    { "action": "typeText", "text": "Banner.", "delayMs": 85 },
+    { "action": "wait", "ms": 2400 },
+    { "action": "pressKey", "key": "Escape", "waitMs": 250 },
+    { "action": "pressKey", "key": "Control+Shift+K", "waitMs": 450 },
+    { "action": "pressKey", "key": "ArrowUp", "waitMs": 150 },
+    { "action": "pressKey", "key": "End", "waitMs": 150 },
+    { "action": "pressKey", "key": "Enter", "waitMs": 250 },
+    { "action": "typeText", "text": "TBuildBanner.CreateFor(", "delayMs": 70 },
+    { "action": "wait", "ms": 350 },
+    { "action": "pressKey", "key": "Control+Shift+Space", "waitMs": 2400 },
+    { "action": "pressKey", "key": "Escape", "waitMs": 250 },
+    { "action": "pressKey", "key": "Control+Shift+K", "waitMs": 600 },
+    { "action": "gotoDefinition", "text": "CreateFor", "holdMs": 2400 },
+    { "action": "gotoLine", "line": 49, "waitMs": 2800 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1500 }
   ]
 }

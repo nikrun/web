@@ -8,6 +8,8 @@ export type DocMediaId =
   | 'builds'
   | 'packages'
   | 'vscode'
+  | 'vscode-debugging'
+  | 'vscode-testing'
   | 'ci'
 
 const props = defineProps<{
@@ -69,7 +71,7 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
   },
   vscode: {
     type: 'video',
-    defaultAlt: 'Live nik lsp hover diagnostics and Go to Definition in VS Code',
+    defaultAlt: 'Object Pascal syntax highlighting, hover, completion, signature help, Go to Definition, and inactive region dimming in VS Code',
     light: {
       mp4: '/docs-shots/vscode-light.mp4',
       webm: '/docs-shots/vscode-light.webm',
@@ -79,6 +81,34 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
       mp4: '/docs-shots/vscode-dark.mp4',
       webm: '/docs-shots/vscode-dark.webm',
       poster: '/docs-shots/vscode-dark-poster.png'
+    }
+  },
+  'vscode-debugging': {
+    type: 'video',
+    defaultAlt: 'Zero-config F5 Free Pascal debugging in VS Code with breakpoints, stepping, call stack, and record variable expansion',
+    light: {
+      mp4: '/docs-shots/vscode-debugging-light.mp4',
+      webm: '/docs-shots/vscode-debugging-light.webm',
+      poster: '/docs-shots/vscode-debugging-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-debugging-dark.mp4',
+      webm: '/docs-shots/vscode-debugging-dark.webm',
+      poster: '/docs-shots/vscode-debugging-dark-poster.png'
+    }
+  },
+  'vscode-testing': {
+    type: 'video',
+    defaultAlt: 'Native VS Code Test Explorer discovering and running Free Pascal fpcunit tests live via nik test',
+    light: {
+      mp4: '/docs-shots/vscode-testing-light.mp4',
+      webm: '/docs-shots/vscode-testing-light.webm',
+      poster: '/docs-shots/vscode-testing-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-testing-dark.mp4',
+      webm: '/docs-shots/vscode-testing-dark.webm',
+      poster: '/docs-shots/vscode-testing-dark-poster.png'
     }
   },
   ci: {

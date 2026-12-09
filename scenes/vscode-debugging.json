@@ -1,0 +1,34 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-debugging",
+  "description": "Zero-config F5 Free Pascal debugging in VS Code: breakpoint, stepping over inactive branches, two-frame call stack, and expanding Result in Variables",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/docs-shots",
+  "sidebarWidth": 250,
+  "crop": {
+    "region": "workbench",
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "settings": {
+    "nikrun.dap.console": "internalConsole",
+    "debug.internalConsoleOptions": "neverOpen",
+    "debug.openDebug": "openOnSessionStart"
+  },
+  "steps": [
+    { "action": "openFile", "path": "src/Greeter.pas", "line": 43 },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1500 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 1200 },
+    { "action": "pressKey", "key": "F9", "waitMs": 1600 },
+    { "action": "pressKey", "key": "F5" },
+    { "action": "waitForSelector", "selector": ".debug-top-stack-frame-line", "timeoutMs": 30000, "settleMs": 2400 },
+    { "action": "pressKey", "key": "F10", "waitMs": 1800 },
+    { "action": "pressKey", "key": "F10", "waitMs": 2000 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "Result", "subSelector": ".monaco-tl-twistie", "waitMs": 3200 },
+    { "action": "hoverSymbol", "text": "Result", "occurrence": 1, "holdMs": 2200 },
+    { "action": "pressKey", "key": "F5", "waitMs": 1400 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1200 }
+  ]
+}

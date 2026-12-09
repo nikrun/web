@@ -1,0 +1,42 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-testing",
+  "description": "VS Code Test Explorer discovering fpcunit tests, running all tests live, showing an inline red failure marker in code, and re-running after fixing",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/docs-shots",
+  "sidebarWidth": 265,
+  "crop": {
+    "region": "workbench",
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "settings": {
+    "testing.automaticallyOpenTestResults": "neverOpen",
+    "testing.automaticallyOpenPeekView": "failureInVisibleDocument"
+  },
+  "steps": [
+    { "action": "openFile", "path": "src/Greeter.Test.pas", "line": 21 },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1500 },
+    { "action": "commandPalette", "command": "Testing: Focus on Test Explorer View", "waitMs": 1200 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row", "timeoutMs": 15000, "settleMs": 600 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "Greeter.Test", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 400 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "TGreeterTests", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 600 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 1600 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label='Run Tests']", "waitMs": 300 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-passed-icon", "timeoutMs": 30000, "settleMs": 2200 },
+    { "action": "clickSymbol", "text": "Nikrun", "occurrence": 1, "clickCount": 2, "waitMs": 350 },
+    { "action": "typeText", "text": "Pascal", "delayMs": 95 },
+    { "action": "pressKey", "key": "Control+S", "waitMs": 500 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label='Run Tests']", "waitMs": 300 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "timeoutMs": 30000, "settleMs": 3800 },
+    { "action": "pressKey", "key": "Escape", "waitMs": 350 },
+    { "action": "clickSymbol", "text": "Pascal", "occurrence": 1, "clickCount": 2, "waitMs": 350 },
+    { "action": "typeText", "text": "Nikrun", "delayMs": 90 },
+    { "action": "pressKey", "key": "Control+S", "waitMs": 500 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label='Run Tests']", "waitMs": 300 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "state": "hidden", "timeoutMs": 30000, "settleMs": 2400 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1400 }
+  ]
+}

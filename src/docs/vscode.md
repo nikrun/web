@@ -1,0 +1,155 @@
+# VS Code Extension
+
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, code navigation, `F5` debugging, instant builds, a Test Explorer, Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
+
+## Install
+
+Install the extension from the VS Code Marketplace. It requires `nik` in `~/.nikrun/bin` or on `PATH`.
+
+The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`).
+
+To start a new project directly from VS Code, run `Nikrun: Initialize Project (nik init)` from the Command Palette (or use the Language Status prompt when no `nik.yaml` is present).
+
+## How It Works
+
+The extension itself contains no Pascal parser, compiler logic, or manifest reader. It delegates everything to the single `nik` CLI binary for the active project and profile: editor intelligence via [`nik lsp`](/docs/reference/cli#lsp), debugging via `nik dap`, builds and tests via [`nik build`](/docs/reference/cli#build) and [`nik test`](/docs/reference/cli#test), and project metadata via [`nik inspect manifest`](/docs/reference/cli#manifest).
+
+Because every feature reads `nik.yaml`, `nik.lock`, and `sdk-manifest.json` through the same `nik` binary, the editor, debugger, Test Explorer, and terminal builds always share the exact same view of units, packages, defines, and SDKs.
+
+## Features
+
+### Editing & Code Intelligence
+
+- **Syntax highlighting, folding & file icons:** dedicated Object Pascal grammar for `.pas`, `.pp`, `.lpr`, `.dpr`, and `.inc` (supporting `&`-escaped identifiers, dotted unit/member names, compiler directives, and attributes), light/dark file icons, code folding (`begin`/`end`, `try`/`except`/`finally`, `class`/`record`, `{$REGION}`), auto-closing pairs, and indentation rules.
+- **Live compiler diagnostics:** real `ppc* -Cn` errors, warnings, notes, and hints as you type, including unsaved buffers and Project Check on Save.
+- **Code navigation:** `Go to Definition` and `Go to Declaration` across project units, cached packages, and bundled SDK `source/rtl` and `source/packages` sources, plus Outline, Breadcrumbs, and workspace-wide symbol search.
+- **Hover, Completion & Signature Help:** formatted declarations with PasDoc comments and context-aware completion respecting `nik.yaml` defines, mode, mode switches, and include paths.
+- **Inactive Regions Dimming:** dims inactive `{$IFDEF}`, `{$IF}`, and `{$ELSE}` blocks resolved for the active `nik.yaml` profile (`nikrun.inactiveRegions.enabled` / `nikrun.inactiveRegions.opacity`).
+
+<NikDocMedia id="vscode" />
+
+### `nik.yaml` Authoring & Manifest Sync
+
+- **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required.
+- **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, context-aware completion (keys, enums, paths, local and online FPC versions), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
+- **Live sync:** watches `nik.yaml` and `nik.lock` so dependency and flag changes take effect immediately without silent background downloads.
+
+### Debugging
+
+- **Zero-config `F5`:** press `F5` without a `launch.json` to build the active `nik.yaml` profile (`nik build`) and launch under `nik dap`.
+- **Full Pascal debugging:** source breakpoints (with conditions and hit counts), call stacks, locals and variable expansion (records, classes, static and dynamic arrays, sets, pointers), watch expressions, stepping, and breaking on raised Pascal exceptions.
+- **Configurable launches:** optional `launch.json` (`type: "nik"`) with built-in snippets (*Launch Project*, *Launch Executable*), `args`, `cwd`, `env`, `stopOnEntry`, `buildBeforeLaunch`, and console mode (`externalTerminal` or `internalConsole`).
+- **macOS note:** under the LLDB backend, the Debug Console does not capture program stdout or accept stdin; breakpoints, stepping, variables, watches, and exceptions work.
+
+<NikDocMedia id="vscode-debugging" />
+
+#### `launch.json` Configuration
+
+For custom arguments, environment variables, profiles, or console settings, add a `.vscode/launch.json` file (all fields except `type`, `request`, and `name` are optional):
+
+```jsonc
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "nik",
+      "request": "launch",
+      "name": "Debug MyApp (--verbose)",
+      "profile": "debug",
+      "manifest": "${workspaceFolder}/nik.yaml",
+      // Optional: omit to launch the binary resolved from nik.yaml
+      // "program": "${workspaceFolder}/.nik/bin/myapp",
+      "cwd": "${workspaceFolder}",
+      "args": ["--verbose", "--port", "8080"],
+      "env": {
+        "APP_ENV": "dev"
+      },
+      "stopOnEntry": false,
+      "buildBeforeLaunch": true,
+      "console": "externalTerminal"
+    }
+  ]
+}
+```
+
+| Parameter | Default | Description |
+| :--- | :--- | :--- |
+| `profile` | Active `nikrun.profile` (`"debug"`) | Named `nik.yaml` profile to build and debug. |
+| `manifest` | Active project's `nik.yaml` | Path to `nik.yaml` or a project directory (relative to `${workspaceFolder}` or absolute). |
+| `program` | *(resolved from `nik.yaml`)* | Optional path to a compiled executable; when omitted, `nik build` / `nik dap` resolves the binary from `nik.yaml`. |
+| `cwd` | `${workspaceFolder}` *(or project dir)* | Working directory of the debugged program. |
+| `args` | `[]` | Command-line arguments passed to the debugged program. |
+| `env` | `{}` | Additional environment variables passed to the debugged program. |
+| `stopOnEntry` | `false` | Pause automatically at the program entry point after launching. |
+| `buildBeforeLaunch` | `true` *(unless `program` or `preLaunchTask` is set)* | Run `nik build` automatically before starting the debug session. |
+| `console` | `nikrun.dap.console` (`"externalTerminal"`) | `"externalTerminal"` (own terminal window, required for interactive terminal apps) or `"internalConsole"` (VS Code Debug Console). |
+
+### Testing
+
+- **Native Test Explorer:** builds the `Unit → Class → Method` tree from `nik test --list --json` and runs tests live via `nik test --json-stream` with inline failure locations, captured output, build diagnostics, and `heaptrc` leak reports.
+- **Debug Tests:** debug individual or selected tests directly from the Test Explorer — builds with `nik test --no-run` and starts under `nik dap` so breakpoints pause in both tests and production code (on macOS, debugged test results do not yet appear in the Test Explorer due to the LLDB output limitation).
+- **Auto-refresh & tasks:** automatically refreshes the tree when project Pascal sources or `nik.yaml` change (`nikrun.test.autoRefresh`), and provides the `nik` test task (`command: "test"`, optional `filter`) in the **Test** task group.
+
+<NikDocMedia id="vscode-testing" />
+
+See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:` overlay.
+
+### Builds & Tasks
+
+- **Instant `Ctrl+Shift+B` (`Cmd+Shift+B`):** builds immediately with the active `nik.yaml` profile (`nik build --profile <activeProfile>`) without a task-picker dialog; a custom default build task in `tasks.json` always takes precedence.
+- **Duplicate-free *Problems* panel:** diagnostics come from live editor analysis rather than build task output, so stale or duplicate compiler markers never accumulate.
+- **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
+
+### Language Status, Profiles & SDKs
+
+- **Native `{}` Language Status:** integrates into VS Code's Language Status menu (shown only when editing Object Pascal files, `nik.yaml`, or `nik.lock`) rather than cluttering the global status bar.
+- **SDK status & updates:** displays the resolved FPC version, target, and SDK build for the active profile, prompts to install missing SDKs (`nik sdk install`), and supports commit-aware updates (`nik sdk update`).
+- **Unified profile switching:** switches between `debug`, `release`, and custom `nik.yaml` profiles for code intelligence, builds, tests, and debugging together, flagging removed or invalid profiles instead of silently replacing them.
+
+### Subfolder Projects & Multi-Root Workspaces
+
+- **Automatic discovery:** finds every `nik.yaml` / `nik.yml` across subfolders (e.g. `example/hello/nik.yaml`) and multi-root workspace folders, skipping `.nik`, `.git`, and `node_modules`.
+- **Editor-driven active project:** automatically switches the active project for code intelligence, builds, tests, debugging, and Language Status based on the open file (reloading the workspace context only when crossing project boundaries).
+- **Manual switching:** pick a project explicitly via `Nikrun: Select Project` or the Language Status menu when multiple manifests exist.
+
+### Security & Diagnostics
+
+- **Workspace Trust & safe CLI resolution:** disabled in untrusted workspaces (`untrustedWorkspaces: false`); resolves `nik` strictly from `nikrun.cliPath`, `~/.nikrun/bin` (`$NIKRUN_HOME/bin`), or `PATH` — never from inside workspace folders.
+- **Resilience & logging:** automatic recovery if the background analyzer exits unexpectedly, a dedicated output channel, and optional trace/log files (`nikrun.lsp.logFile`, `nikrun.dap.logFile`, `nikrun.trace.server`).
+
+## Commands
+
+Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
+
+| Command | Action |
+| :--- | :--- |
+| `Nikrun: Initialize Project (nik init)` | Scaffolds `nik.yaml` (`program`, `library`, or `package`) in the open workspace folder. |
+| `Nikrun: Open nik.yaml` | Opens the active project's `nik.yaml` manifest. |
+| `Nikrun: Select Project` | Switches the active Nikrun project when multiple manifests exist in the workspace. |
+| `Nikrun: Select Active Profile` | Switches the active `nik.yaml` profile for `nik lsp`, `nik build`, `nik test`, and `nik dap`. |
+| `Nikrun: Install Free Pascal SDK (nik sdk install)` | Installs a prebuilt Free Pascal SDK into `~/.nikrun`. |
+| `Nikrun: Update Installed SDKs (nik sdk update)` | Updates locally installed SDKs to the newest remote builds. |
+| `Nikrun: Build Project (nik build)` | Compiles the active project using the active profile. |
+| `Nikrun: Clean & Rebuild Project (nik build --clean)` | Cleans the profile's build cache and forces a full rebuild. |
+| `Nikrun: Run Tests (nik test)` | Runs all discovered tests with the active profile. |
+| `Nikrun: Clean & Run Tests (nik test --clean)` | Cleans the test build cache and runs all tests. |
+| `Nikrun: Refresh Tests` | Re-discovers tests for the Test Explorer. |
+| `Nikrun: Restart Language Server (nik lsp)` | Restarts the `nik lsp` background process. |
+| `Nikrun: Show Language Server Output` | Opens the Nikrun Language Server output channel. |
+
+## Settings
+
+| Setting | Default | Description |
+| :--- | :--- | :--- |
+| `nikrun.cliPath` | `""` | Explicit path to `nik` (`nik.exe`). When empty, resolves `~/.nikrun/bin/nik` (or `$NIKRUN_HOME/bin/nik`) and `PATH` automatically. |
+| `nikrun.nikrunHome` | `""` | Overrides `--nikrun-home` / `NIKRUN_HOME` (defaults to `~/.nikrun`). |
+| `nikrun.profile` | `"debug"` | Active `nik.yaml` profile passed to `nik lsp`, `nik build`, `nik test`, and `nik dap`. |
+| `nikrun.lsp.enabled` | `true` | Enables or disables the `nik lsp` Language Server. |
+| `nikrun.lsp.checkProjectOnSave` | `true` | Checks the whole project after each save (see [Project Check on Save](/docs/reference/cli#project-check-on-save)); `false` starts `nik lsp --no-project-check`. |
+| `nikrun.lsp.logFile` | `""` | File path passed to `nik lsp --log-file` for JSON-RPC debugging. |
+| `nikrun.dap.console` | `"externalTerminal"` | Default console mode when launching under `nik dap` (`"externalTerminal"` or `"internalConsole"`; Debug Tests always use `"internalConsole"`). |
+| `nikrun.dap.logFile` | `""` | File path passed to `nik dap --log-file` for Debug Adapter Protocol trace logging. |
+| `nikrun.inactiveRegions.enabled` | `true` | Dims inactive conditional compilation blocks (`{$IFDEF}`, `{$IF}`, `{$ELSE}`) resolved by `nik lsp`. |
+| `nikrun.inactiveRegions.opacity` | `0.5` | Opacity (`0.1`–`1`) applied to inactive conditional compilation blocks. |
+| `nikrun.test.autoRefresh` | `true` | Automatically refreshes the Test Explorer when project Pascal sources or `nik.yaml` change. |
+| `nikrun.trace.server` | `"off"` | Traces JSON-RPC traffic between VS Code and `nik lsp` (`"off"`, `"messages"`, `"verbose"`). |
