@@ -33,6 +33,7 @@
   --vp-code-font-size: 0.875em;
   --vp-code-line-height: 1.45;
   --vp-code-bg: #f1f5f9;
+  --nik-table-code-bg: rgba(15, 23, 42, 0.06);
   --vp-code-color: var(--vp-c-text-1);
   --vp-code-block-color: var(--vp-c-text-1);
   --vp-code-block-bg: #f1f5f9;
@@ -77,6 +78,7 @@
   --vp-c-gutter: #1e2736;
 
   --vp-code-bg: #161e2b;
+  --nik-table-code-bg: rgba(148, 163, 184, 0.14);
   --vp-code-color: var(--vp-c-text-1);
   --vp-code-block-color: var(--vp-c-text-1);
   --vp-code-block-bg: #161e2b;
@@ -153,6 +155,17 @@ body {
   border-radius: var(--nik-code-radius);
   padding: 2px var(--nik-code-px);
   font-size: var(--vp-code-font-size);
+}
+
+.vp-doc :not(pre) > code {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  overflow-wrap: break-word;
+}
+
+.vp-doc .nik-code-nowrap,
+.vp-doc .nik-nowrap {
+  white-space: nowrap;
 }
 
 .vp-doc div[class*='language-'],
@@ -328,15 +341,27 @@ body {
    Borderless, Flush-Aligned Tables
    ========================================================================== */
 
-.vp-doc table {
+.vp-doc .nik-table-wrap {
   margin: 16px calc(var(--nik-code-px) * -1);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (min-width: 640px) {
-  .vp-doc table {
-    display: table;
-    width: calc(100% + var(--nik-code-px) * 2);
-  }
+.vp-doc .nik-table-wrap:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+  border-radius: var(--nik-code-radius);
+}
+
+.vp-doc .nik-table-wrap > table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.vp-doc tbody tr:nth-child(2n) {
+  background-color: var(--vp-c-bg-alt);
 }
 
 .vp-doc th,
@@ -352,6 +377,15 @@ body {
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  vertical-align: bottom;
+}
+
+.vp-doc th.nik-th-nowrap {
+  white-space: nowrap;
+}
+
+.vp-doc th.nik-col-prose {
+  min-width: 16rem;
 }
 
 .vp-doc th code {
@@ -364,6 +398,10 @@ body {
 
 .vp-doc td {
   font-size: 14.5px;
+}
+
+.vp-doc .nik-table-wrap table td code {
+  background-color: var(--nik-table-code-bg);
 }
 
 .vp-doc :is(th, td):first-child {

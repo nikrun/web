@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { generateLlmsArtifacts } from '../scripts/generate-llms.mjs'
+import { enhanceMarkdownTables } from './markdown-tables.mts'
 
 const siteTitle = 'Nikrun — Modern Toolchain for Free Pascal'
 const siteDescription =
@@ -50,6 +51,7 @@ export default defineConfig({
       dark: 'github-dark'
     },
     config(md) {
+      enhanceMarkdownTables(md)
       const origCodeGroupOpen = md.renderer.rules['container_code-group_open']
       if (origCodeGroupOpen) {
         md.renderer.rules['container_code-group_open'] = (tokens, idx, options, env, self) =>
