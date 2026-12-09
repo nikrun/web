@@ -39,6 +39,7 @@ if [ "$CHANNEL" != "stable" ] && [ "$CHANNEL" != "insider" ]; then
 fi
 
 REPO="nikrun/cli"
+RELEASE_BASE_URL="https://github.com/$REPO/releases/download"
 SITE_BASE_URL="https://nikrun.dev"
 RAW_FALLBACK_BASE_URL="https://raw.githubusercontent.com/nikrun/web/main/src/public"
 
@@ -72,21 +73,12 @@ esac
 TRIPLET="${TARGET_CPU}-${TARGET_OS}"
 
 # HTTP helper supporting curl or wget
-AUTH_TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
 fetch_url() {
     local url="$1"
     if command -v curl >/dev/null 2>&1; then
-        if [ -n "$AUTH_TOKEN" ]; then
-            curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: nikrun-installer" -H "Authorization: Bearer $AUTH_TOKEN" "$url"
-        else
-            curl -fsSL -H "Accept: application/vnd.github+json" -H "User-Agent: nikrun-installer" "$url"
-        fi
+        curl -fsSL -H "User-Agent: nikrun-installer" "$url"
     elif command -v wget >/dev/null 2>&1; then
-        if [ -n "$AUTH_TOKEN" ]; then
-            wget -qO- --header="Accept: application/vnd.github+json" --header="User-Agent: nikrun-installer" --header="Authorization: Bearer $AUTH_TOKEN" "$url"
-        else
-            wget -qO- --header="Accept: application/vnd.github+json" --header="User-Agent: nikrun-installer" "$url"
-        fi
+        wget -qO- --header="User-Agent: nikrun-installer" "$url"
     else
         echo "Error: Either 'curl' or 'wget' is required." >&2
         exit 1
@@ -97,125 +89,274 @@ download_file() {
     local url="$1"
     local dest="$2"
     if command -v curl >/dev/null 2>&1; then
-        curl -fsSL "$url" -o "$dest"
+        curl -fsSL -H "User-Agent: nikrun-installer" "$url" -o "$dest"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "$dest" --header="User-Agent: nikrun-installer" "$url"
     else
-        wget -qO "$dest" "$url"
+        echo "Error: Either 'curl' or 'wget' is required." >&2
+        exit 1
     fi
 }
 
-# 2. Query GitHub Releases API for nikrun/cli
+# 2. Resolve target release tag from the static channel index (no GitHub REST API calls)
 echo "Resolving Nikrun CLI release ($CHANNEL channel, $TRIPLET)..."
 
-RELEASE_JSON=""
-IS_LIST=0
-if [ -n "$VERSION" ]; then
-    RELEASE_JSON="$(fetch_url "https://api.github.com/repos/$REPO/releases/tags/$VERSION" 2>/dev/null || true)"
-    if [ -z "$RELEASE_JSON" ]; then
-        RELEASE_JSON="$(fetch_url "https://api.github.com/repos/$REPO/releases?per_page=100")"
-        IS_LIST=1
-    fi
-elif [ "$CHANNEL" = "stable" ]; then
-    RELEASE_JSON="$(fetch_url "https://api.github.com/repos/$REPO/releases/latest")"
-else
-    RELEASE_JSON="$(fetch_url "https://api.github.com/repos/$REPO/releases?per_page=50")"
-    IS_LIST=1
-fi
-
-RELEASE_TAG=""
-DOWNLOAD_URL=""
-MANIFEST_ASSET_URL=""
-EXPECTED_SHA256=""
-
-if command -v python3 >/dev/null 2>&1; then
-    PARSED="$(printf '%s' "$RELEASE_JSON" | python3 -c '
-import json, sys
-
-data = json.load(sys.stdin)
-is_list = sys.argv[1] == "1"
-channel = sys.argv[2]
-version = sys.argv[3].strip()
-triplet = sys.argv[4]
-
-rel = None
-if is_list:
-    norm = "v" + version.lstrip("v") if version else ""
-    for candidate in data:
-        if candidate.get("draft"):
-            continue
-        tag = candidate.get("tag_name", "")
-        if version:
-            if tag == version or tag == norm or tag.startswith(norm + "-"):
-                rel = candidate
-                break
-        else:
-            if channel == "insider" and candidate.get("prerelease"):
-                rel = candidate
-                break
-            if channel == "stable" and not candidate.get("prerelease"):
-                rel = candidate
-                break
-else:
-    rel = data
-
-if not rel or not rel.get("tag_name"):
-    sys.exit(1)
-
-tag = rel["tag_name"]
-assets = rel.get("assets") or []
-zip_name = f"nikrun-cli-{tag}-{triplet}.zip"
-dl_url = ""
-manifest_url = ""
-
-for a in assets:
-    if a.get("name") == "manifest.json":
-        manifest_url = a.get("browser_download_url", "")
-    if a.get("name") == zip_name:
-        dl_url = a.get("browser_download_url", "")
-
-print(tag)
-print(dl_url)
-print(manifest_url)
-' "$IS_LIST" "$CHANNEL" "$VERSION" "$TRIPLET" || true)"
-
-    if [ -n "$PARSED" ]; then
-        RELEASE_TAG="$(printf '%s\n' "$PARSED" | sed -n '1p')"
-        DOWNLOAD_URL="$(printf '%s\n' "$PARSED" | sed -n '2p')"
-        MANIFEST_ASSET_URL="$(printf '%s\n' "$PARSED" | sed -n '3p')"
-    fi
-else
-    # POSIX grep/sed fallback when python3 is unavailable
-    DOWNLOAD_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -o "https://github.com/$REPO/releases/download/[^\"]*/nikrun-cli-[^\"]*-${TRIPLET}\\.zip" | head -n 1 || true)"
-    MANIFEST_ASSET_URL="$(printf '%s\n' "$RELEASE_JSON" | grep -o "https://github.com/$REPO/releases/download/[^\"]*/manifest\\.json" | head -n 1 || true)"
-    if [ -n "$DOWNLOAD_URL" ]; then
-        RELEASE_TAG="$(printf '%s' "$DOWNLOAD_URL" | sed -E 's#.*/download/([^/]+)/.*#\1#')"
-    fi
-fi
-
-if [ -z "$RELEASE_TAG" ] || [ -z "$DOWNLOAD_URL" ]; then
-    echo "Error: Could not find a matching Nikrun CLI archive for '$TRIPLET' ($CHANNEL channel)." >&2
+INDEX_JSON="$(fetch_url "${RELEASE_BASE_URL}/channels/index.json" 2>/dev/null || true)"
+if [ -z "$INDEX_JSON" ]; then
+    echo "Error: Failed to fetch Nikrun CLI channel index from ${RELEASE_BASE_URL}/channels/index.json." >&2
     exit 1
 fi
 
-# Fetch manifest.json to verify SHA-256 checksum
-if [ -n "$MANIFEST_ASSET_URL" ]; then
-    MANIFEST_JSON="$(fetch_url "$MANIFEST_ASSET_URL" 2>/dev/null || true)"
-    if [ -n "$MANIFEST_JSON" ]; then
-        if command -v python3 >/dev/null 2>&1; then
-            EXPECTED_SHA256="$(printf '%s' "$MANIFEST_JSON" | python3 -c '
+TRIMMED_VER="$(printf '%s' "$VERSION" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+RELEASE_TAG=""
+
+if command -v python3 >/dev/null 2>&1; then
+    RELEASE_TAG="$(printf '%s' "$INDEX_JSON" | python3 -c '
+import json, sys
+
+data = json.load(sys.stdin)
+channel = sys.argv[1]
+version = sys.argv[2].strip()
+
+if version:
+    clean = version[1:] if version.startswith("v") else version
+    norm = "v" + clean
+    releases = data.get("releases") or []
+
+    # Priority 1: exact tag match across all channels
+    for rel in releases:
+        if rel.get("tag") == version:
+            print(rel["tag"])
+            sys.exit(0)
+
+    # Priority 2: version/prefix match in the selected channel
+    for rel in releases:
+        tag = rel.get("tag", "")
+        if rel.get("channel") == channel and (
+            tag == norm or rel.get("version") == clean or tag.startswith(norm + "-")
+        ):
+            print(tag)
+            sys.exit(0)
+
+    # Priority 3: version/prefix match across any channel
+    for rel in releases:
+        tag = rel.get("tag", "")
+        if tag == norm or rel.get("version") == clean or tag.startswith(norm + "-"):
+            print(tag)
+            sys.exit(0)
+else:
+    tag = (data.get("channels") or {}).get(channel) or ""
+    if tag:
+        print(tag)
+' "$CHANNEL" "$TRIMMED_VER" 2>/dev/null || true)"
+else
+    # Pure POSIX awk fallback when python3 is unavailable (compatible with GNU, mawk, BusyBox, and BSD awk)
+    RELEASE_TAG="$(printf '%s' "$INDEX_JSON" | awk -v channel="$CHANNEL" -v version="$TRIMMED_VER" '
+    function json_str(s, key,    pat, p, rest, q) {
+        pat = "\"" key "\""
+        p = index(s, pat)
+        while (p > 0) {
+            rest = substr(s, p + length(pat))
+            sub(/^[ \t\r\n]*/, "", rest)
+            if (substr(rest, 1, 1) == ":") {
+                rest = substr(rest, 2)
+                sub(/^[ \t\r\n]*/, "", rest)
+                if (substr(rest, 1, 1) == "\"") {
+                    rest = substr(rest, 2)
+                    q = index(rest, "\"")
+                    if (q > 0) return substr(rest, 1, q - 1)
+                }
+                return ""
+            }
+            s = rest
+            p = index(s, pat)
+        }
+        return ""
+    }
+    function extract_block(s, key, open_ch, close_ch,    pat, p, rest, b_start, b_end) {
+        pat = "\"" key "\""
+        p = index(s, pat)
+        while (p > 0) {
+            rest = substr(s, p + length(pat))
+            sub(/^[ \t\r\n]*/, "", rest)
+            if (substr(rest, 1, 1) == ":") {
+                rest = substr(rest, 2)
+                b_start = index(rest, open_ch)
+                if (b_start > 0) {
+                    rest = substr(rest, b_start + 1)
+                    b_end = index(rest, close_ch)
+                    if (b_end > 0) return substr(rest, 1, b_end - 1)
+                }
+                return ""
+            }
+            s = rest
+            p = index(s, pat)
+        }
+        return ""
+    }
+    {
+        doc = doc " " $0
+    }
+    END {
+        gsub(/[\r\n]/, " ", doc)
+        if (version == "") {
+            ch_block = extract_block(doc, "channels", "{", "}")
+            if (ch_block != "") {
+                tag = json_str(ch_block, channel)
+                if (tag != "") print tag
+            }
+            exit 0
+        }
+
+        clean = version
+        if (substr(clean, 1, 1) == "v") clean = substr(clean, 2)
+        norm = "v" clean
+
+        rel_block = extract_block(doc, "releases", "[", "]")
+        n = split(rel_block, objs, "}")
+        exact = ""; pref = ""; any = ""
+        for (i = 1; i <= n; i++) {
+            obj = objs[i]
+            tag = json_str(obj, "tag")
+            if (tag == "") continue
+            ver = json_str(obj, "version")
+            ch = json_str(obj, "channel")
+            if (tag == version) {
+                exact = tag
+                break
+            }
+            is_match = (tag == norm || ver == clean || index(tag, norm "-") == 1)
+            if (is_match) {
+                if (ch == channel && pref == "") pref = tag
+                if (any == "") any = tag
+            }
+        }
+        if (exact != "") print exact
+        else if (pref != "") print pref
+        else if (any != "") print any
+    }
+    ' 2>/dev/null || true)"
+fi
+
+if [ -z "$RELEASE_TAG" ] && [ -n "$TRIMMED_VER" ]; then
+    case "$TRIMMED_VER" in
+        */*|*\\*) ;;
+        *) RELEASE_TAG="$TRIMMED_VER" ;;
+    esac
+fi
+
+if [ -z "$RELEASE_TAG" ]; then
+    if [ -n "$TRIMMED_VER" ]; then
+        echo "Error: Release version '$VERSION' was not found in github.com/$REPO/releases." >&2
+    else
+        echo "Error: No release found for '$CHANNEL' channel in github.com/$REPO/releases." >&2
+    fi
+    exit 1
+fi
+
+# 3. Fetch per-release manifest.json for archive URL & mandatory SHA-256 checksum
+MANIFEST_JSON="$(fetch_url "${RELEASE_BASE_URL}/${RELEASE_TAG}/manifest.json" 2>/dev/null || true)"
+if [ -z "$MANIFEST_JSON" ]; then
+    if [ -n "$TRIMMED_VER" ]; then
+        echo "Error: Release version '$VERSION' was not found in github.com/$REPO/releases." >&2
+    else
+        echo "Error: Failed to download manifest.json for release '$RELEASE_TAG'." >&2
+    fi
+    exit 1
+fi
+
+ASSET_NAME="nikrun-cli-${RELEASE_TAG}-${TRIPLET}.zip"
+EXPECTED_SHA256=""
+
+if command -v python3 >/dev/null 2>&1; then
+    PARSED_MANIFEST="$(printf '%s' "$MANIFEST_JSON" | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
 dl = (data.get("nikrun-cli") or {}).get("downloads") or {}
-info = dl.get(sys.argv[1]) or {}
+info = dl.get(sys.argv[1])
 if isinstance(info, dict):
+    print((info.get("url") or "").strip())
     print((info.get("sha256") or "").strip().lower())
 ' "$TRIPLET" 2>/dev/null || true)"
-        else
-            EXPECTED_SHA256="$(printf '%s' "$MANIFEST_JSON" | tr -d '\n\r ' | sed -n "s/.*\"${TRIPLET}\":{[^}]*\"sha256\":\"\\([0-9a-fA-F]\\{64\\}\\)\".*/\\1/p" | tr '[:upper:]' '[:lower:]')"
+    if [ -n "$PARSED_MANIFEST" ]; then
+        PARSED_URL="$(printf '%s\n' "$PARSED_MANIFEST" | sed -n '1p')"
+        EXPECTED_SHA256="$(printf '%s\n' "$PARSED_MANIFEST" | sed -n '2p')"
+        if [ -n "$PARSED_URL" ]; then
+            ASSET_NAME="$PARSED_URL"
+        fi
+    fi
+else
+    PARSED_MANIFEST="$(printf '%s' "$MANIFEST_JSON" | awk -v triplet="$TRIPLET" '
+    function json_str(s, key,    pat, p, rest, q) {
+        pat = "\"" key "\""
+        p = index(s, pat)
+        while (p > 0) {
+            rest = substr(s, p + length(pat))
+            sub(/^[ \t\r\n]*/, "", rest)
+            if (substr(rest, 1, 1) == ":") {
+                rest = substr(rest, 2)
+                sub(/^[ \t\r\n]*/, "", rest)
+                if (substr(rest, 1, 1) == "\"") {
+                    rest = substr(rest, 2)
+                    q = index(rest, "\"")
+                    if (q > 0) return substr(rest, 1, q - 1)
+                }
+                return ""
+            }
+            s = rest
+            p = index(s, pat)
+        }
+        return ""
+    }
+    {
+        doc = doc " " $0
+    }
+    END {
+        gsub(/[\r\n]/, " ", doc)
+        pat = "\"" triplet "\""
+        p = index(doc, pat)
+        while (p > 0) {
+            rest = substr(doc, p + length(pat))
+            sub(/^[ \t\r\n]*/, "", rest)
+            if (substr(rest, 1, 1) == ":") {
+                rest = substr(rest, 2)
+                b_start = index(rest, "{")
+                if (b_start > 0) {
+                    rest = substr(rest, b_start + 1)
+                    b_end = index(rest, "}")
+                    if (b_end > 0) {
+                        obj = substr(rest, 1, b_end - 1)
+                        print json_str(obj, "url")
+                        print tolower(json_str(obj, "sha256"))
+                    }
+                }
+                exit 0
+            }
+            doc = rest
+            p = index(doc, pat)
+        }
+    }
+    ' 2>/dev/null || true)"
+    if [ -n "$PARSED_MANIFEST" ]; then
+        PARSED_URL="$(printf '%s\n' "$PARSED_MANIFEST" | sed -n '1p')"
+        EXPECTED_SHA256="$(printf '%s\n' "$PARSED_MANIFEST" | sed -n '2p')"
+        if [ -n "$PARSED_URL" ]; then
+            ASSET_NAME="$PARSED_URL"
         fi
     fi
 fi
 
-# 3. Download, verify SHA-256, and extract in temporary workspace
+if ! printf '%s' "$EXPECTED_SHA256" | grep -Eq '^[0-9a-f]{64}$'; then
+    echo "Error: Missing or invalid SHA-256 checksum for target '$TRIPLET' in release '$RELEASE_TAG' manifest.json." >&2
+    exit 1
+fi
+
+case "$ASSET_NAME" in
+    http://*|https://*) DOWNLOAD_URL="$ASSET_NAME" ;;
+    *) DOWNLOAD_URL="${RELEASE_BASE_URL}/${RELEASE_TAG}/${ASSET_NAME}" ;;
+esac
+
+# 4. Download, verify SHA-256, and extract in temporary workspace
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
@@ -226,24 +367,23 @@ mkdir -p "$EXTRACT_DIR"
 echo "Downloading Nikrun CLI $RELEASE_TAG ($TRIPLET)..."
 download_file "$DOWNLOAD_URL" "$TMP_ZIP"
 
-if [ -n "$EXPECTED_SHA256" ]; then
-    ACTUAL_SHA256=""
-    if command -v sha256sum >/dev/null 2>&1; then
-        ACTUAL_SHA256="$(sha256sum "$TMP_ZIP" | awk '{print tolower($1)}')"
-    elif command -v shasum >/dev/null 2>&1; then
-        ACTUAL_SHA256="$(shasum -a 256 "$TMP_ZIP" | awk '{print tolower($1)}')"
-    elif command -v openssl >/dev/null 2>&1; then
-        ACTUAL_SHA256="$(openssl dgst -sha256 "$TMP_ZIP" | awk '{print tolower($NF)}')"
-    fi
-
-    if [ -n "$ACTUAL_SHA256" ]; then
-        if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
-            echo "Error: SHA-256 checksum mismatch! Expected $EXPECTED_SHA256, got $ACTUAL_SHA256." >&2
-            exit 1
-        fi
-        echo "Verified SHA-256 checksum (${ACTUAL_SHA256:0:12}...)."
-    fi
+ACTUAL_SHA256=""
+if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL_SHA256="$(sha256sum "$TMP_ZIP" | awk '{print tolower($1)}')"
+elif command -v shasum >/dev/null 2>&1; then
+    ACTUAL_SHA256="$(shasum -a 256 "$TMP_ZIP" | awk '{print tolower($1)}')"
+elif command -v openssl >/dev/null 2>&1; then
+    ACTUAL_SHA256="$(openssl dgst -sha256 "$TMP_ZIP" | awk '{print tolower($NF)}')"
+else
+    echo "Error: One of 'sha256sum', 'shasum', or 'openssl' is required to verify SHA-256 checksums." >&2
+    exit 1
 fi
+
+if [ -z "$ACTUAL_SHA256" ] || [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+    echo "Error: SHA-256 checksum mismatch! Expected $EXPECTED_SHA256, got $ACTUAL_SHA256." >&2
+    exit 1
+fi
+echo "Verified SHA-256 checksum (${ACTUAL_SHA256:0:12}...)."
 
 if command -v unzip >/dev/null 2>&1; then
     unzip -q "$TMP_ZIP" -d "$EXTRACT_DIR"
@@ -262,7 +402,7 @@ if [ -z "$EXTRACTED_BIN" ]; then
     exit 1
 fi
 
-# 4. Install to ~/.nikrun/bin (or $NIKRUN_HOME/bin)
+# 5. Install to ~/.nikrun/bin (or $NIKRUN_HOME/bin)
 NIKRUN_HOME_DIR="${NIKRUN_HOME:-$HOME/.nikrun}"
 INSTALL_DIR="$NIKRUN_HOME_DIR/bin"
 mkdir -p "$INSTALL_DIR"
@@ -287,7 +427,7 @@ if [ "$BIN_ONLY" -eq 0 ]; then
     fi
 fi
 
-# 5. Idempotent user shell PATH configuration
+# 6. Idempotent user shell PATH configuration
 PATH_EXPORT_PATH="$INSTALL_DIR"
 if [ "$NIKRUN_HOME_DIR" = "$HOME/.nikrun" ]; then
     PATH_EXPORT_PATH="\$HOME/.nikrun/bin"

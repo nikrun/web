@@ -21,7 +21,6 @@ Complete reference of filesystem locations and environment variables used by Nik
 | `NIKRUN_CHANNEL` | `-c`, `--channel` / `-Channel` | `stable` | Release channel to install (`stable` or `insider`). |
 | `NIKRUN_VERSION` | `-v`, `--version` / `-Version` | *(latest)* | Specific `nik` CLI version or tag to install. |
 | `NIKRUN_BIN_ONLY` | `--bin-only` / `-BinOnly` | *(unset)* | Extract only `nik` (`nik.exe`) into `bin/`, skipping uninstaller, `PATH`, shell profile, and Registry setup. |
-| `GITHUB_TOKEN` / `GH_TOKEN` | — | *(unset)* | Optional GitHub API bearer token to avoid anonymous rate limits in CI. |
 
 ## User Directory (`NIKRUN_HOME`)
 

@@ -101,7 +101,6 @@ To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, comb
 | **Input** | `channel` | Release channel to install (`stable` default or `insider`). |
 | **Input** | `version` | Specific `nik` CLI version or Git tag (e.g. `0.2.0` or `v0.2.0`). |
 | **Input** | `nikrun-home` | Custom `NIKRUN_HOME` root directory (exported to `GITHUB_ENV` when set). |
-| **Input** | `github-token` | GitHub token for release API lookups (defaults to <code v-pre>${{ github.token }}</code>). |
 | **Output** | `version` | Resolved `nik` CLI version tag reported by `nik --version`. |
 | **Output** | `nik-path` | Absolute path to the installed `nik` (`nik.exe` on Windows) binary. |
 | **Output** | `nikrun-home` | Resolved `NIKRUN_HOME` root directory. |

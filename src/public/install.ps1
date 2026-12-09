@@ -13,6 +13,7 @@ try {
 } catch {}
 
 $Repo = "nikrun/cli"
+$ReleaseBaseUrl = "https://github.com/$Repo/releases/download"
 $SiteBaseUrl = "https://nikrun.dev"
 $RawFallbackBaseUrl = "https://raw.githubusercontent.com/nikrun/web/main/src/public"
 
@@ -34,95 +35,115 @@ if (-not $IsArm64) {
 $Cpu = if ($IsArm64) { "aarch64" } else { "x86_64" }
 $Triplet = "$Cpu-win64"
 
-# 2. Query GitHub Releases API for nikrun/cli
+# 2. Resolve target release tag from the static channel index (no GitHub REST API calls)
 $Headers = @{
-    "Accept"     = "application/vnd.github+json"
     "User-Agent" = "nikrun-installer"
-}
-$AuthToken = if ($env:GITHUB_TOKEN) { $env:GITHUB_TOKEN } elseif ($env:GH_TOKEN) { $env:GH_TOKEN } else { "" }
-if ($AuthToken) {
-    $Headers["Authorization"] = "Bearer $AuthToken"
 }
 
 Write-Host "Resolving Nikrun CLI release ($Channel channel, $Triplet)..."
-$Release = $null
+$ReleaseTag = $null
 
 try {
+    $Index = Invoke-RestMethod -Uri "$ReleaseBaseUrl/channels/index.json" -Headers $Headers -UseBasicParsing
+
     if (-not [string]::IsNullOrWhiteSpace($Version)) {
         $TrimmedVer = $Version.Trim()
-        try {
-            $Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/tags/$TrimmedVer" -Headers $Headers -UseBasicParsing
-        } catch {
-            $NormalizedPrefix = "v" + ($TrimmedVer -replace '^v', '')
-            $AllReleases = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=100" -Headers $Headers -UseBasicParsing
-            $Release = $AllReleases | Where-Object {
-                (-not $_.draft) -and (
-                    $_.tag_name -eq $TrimmedVer -or
-                    $_.tag_name -eq $NormalizedPrefix -or
-                    $_.tag_name.StartsWith("$NormalizedPrefix-")
+        $CleanVer = $TrimmedVer -replace '^v', ''
+        $NormPrefix = "v$CleanVer"
+
+        $ReleasesProp = $Index.PSObject.Properties["releases"]
+        $AllReleases = if ($ReleasesProp -and $null -ne $ReleasesProp.Value) { @($ReleasesProp.Value) } else { @() }
+
+        # Priority 1: exact tag match across all channels
+        $MatchedRelease = $AllReleases | Where-Object { $_.tag -eq $TrimmedVer } | Select-Object -First 1
+
+        # Priority 2: version/prefix match in the selected channel
+        if (-not $MatchedRelease) {
+            $MatchedRelease = $AllReleases | Where-Object {
+                $_.channel -eq $Channel -and (
+                    $_.tag -eq $NormPrefix -or
+                    $_.version -eq $CleanVer -or
+                    ([string]$_.tag).StartsWith("$NormPrefix-")
                 )
             } | Select-Object -First 1
         }
 
-        if (-not $Release) {
+        # Priority 3: version/prefix match across any channel
+        if (-not $MatchedRelease) {
+            $MatchedRelease = $AllReleases | Where-Object {
+                $_.tag -eq $NormPrefix -or
+                $_.version -eq $CleanVer -or
+                ([string]$_.tag).StartsWith("$NormPrefix-")
+            } | Select-Object -First 1
+        }
+
+        if ($MatchedRelease) {
+            $ReleaseTag = [string]$MatchedRelease.tag
+        } elseif ($TrimmedVer -notmatch '[/\\]') {
+            # Allow direct resolution of an exact tag that is not listed in index.json
+            $ReleaseTag = $TrimmedVer
+        } else {
             throw "Release version '$Version' was not found in github.com/$Repo/releases."
         }
-    } elseif ($Channel -eq "stable") {
-        $Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers $Headers -UseBasicParsing
     } else {
-        $AllReleases = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=50" -Headers $Headers -UseBasicParsing
-        $Release = $AllReleases | Where-Object { (-not $_.draft) -and $_.prerelease } | Select-Object -First 1
-        if (-not $Release) {
-            throw "No insider prerelease found in github.com/$Repo/releases."
+        $ChannelsProp = $Index.PSObject.Properties["channels"]
+        $ChannelsNode = if ($ChannelsProp) { $ChannelsProp.Value } else { $null }
+        $ChannelProp = if ($ChannelsNode) { $ChannelsNode.PSObject.Properties[$Channel] } else { $null }
+        if ($ChannelProp -and -not [string]::IsNullOrWhiteSpace([string]$ChannelProp.Value)) {
+            $ReleaseTag = ([string]$ChannelProp.Value).Trim()
+        }
+        if (-not $ReleaseTag) {
+            throw "No release found for '$Channel' channel in github.com/$Repo/releases."
         }
     }
 } catch {
-    Write-Error "Failed to query Nikrun CLI releases from GitHub: $($_.Exception.Message)"
+    Write-Error "Failed to resolve Nikrun CLI release: $($_.Exception.Message)"
     exit 1
 }
-
-$ReleaseTag = $Release.tag_name
-$Assets = @($Release.assets)
 
 # 3. Resolve platform archive URL & expected SHA-256 from release manifest.json
 $ExpectedSha256 = $null
 $AssetName = "nikrun-cli-$ReleaseTag-$Triplet.zip"
 $DownloadUrl = $null
 
-$ManifestAsset = $Assets | Where-Object { $_.name -eq "manifest.json" } | Select-Object -First 1
-if ($ManifestAsset) {
-    $Manifest = Invoke-RestMethod -Uri $ManifestAsset.browser_download_url -Headers $Headers -UseBasicParsing
-    $ProductProp = $Manifest.PSObject.Properties["nikrun-cli"]
-    $ProductNode = if ($ProductProp) { $ProductProp.Value } else { $null }
-    $DownloadsProp = if ($ProductNode) { $ProductNode.PSObject.Properties["downloads"] } else { $null }
-    if ($DownloadsProp -and $DownloadsProp.Value) {
-        $TargetProp = $DownloadsProp.Value.PSObject.Properties[$Triplet]
-        $TargetInfo = if ($TargetProp) { $TargetProp.Value } else { $null }
-        if ($TargetInfo) {
-            if ($TargetInfo -is [string]) {
-                $AssetName = $TargetInfo
-            } else {
-                $UrlProp = $TargetInfo.PSObject.Properties["url"]
-                $ShaProp = $TargetInfo.PSObject.Properties["sha256"]
-                if ($UrlProp -and $UrlProp.Value) { $AssetName = "$($UrlProp.Value)" }
-                if ($ShaProp -and $ShaProp.Value) { $ExpectedSha256 = "$($ShaProp.Value)".Trim().ToLowerInvariant() }
-            }
+try {
+    $Manifest = Invoke-RestMethod -Uri "$ReleaseBaseUrl/$ReleaseTag/manifest.json" -Headers $Headers -UseBasicParsing
+} catch {
+    if (-not [string]::IsNullOrWhiteSpace($Version)) {
+        Write-Error "Release version '$Version' was not found in github.com/$Repo/releases."
+    } else {
+        Write-Error "Failed to download manifest.json for release '$ReleaseTag': $($_.Exception.Message)"
+    }
+    exit 1
+}
+
+$ProductProp = $Manifest.PSObject.Properties["nikrun-cli"]
+$ProductNode = if ($ProductProp) { $ProductProp.Value } else { $null }
+$DownloadsProp = if ($ProductNode) { $ProductNode.PSObject.Properties["downloads"] } else { $null }
+if ($DownloadsProp -and $DownloadsProp.Value) {
+    $TargetProp = $DownloadsProp.Value.PSObject.Properties[$Triplet]
+    $TargetInfo = if ($TargetProp) { $TargetProp.Value } else { $null }
+    if ($TargetInfo -and -not ($TargetInfo -is [string])) {
+        $UrlProp = $TargetInfo.PSObject.Properties["url"]
+        $ShaProp = $TargetInfo.PSObject.Properties["sha256"]
+        if ($UrlProp -and -not [string]::IsNullOrWhiteSpace([string]$UrlProp.Value)) {
+            $AssetName = ([string]$UrlProp.Value).Trim()
+        }
+        if ($ShaProp -and -not [string]::IsNullOrWhiteSpace([string]$ShaProp.Value)) {
+            $ExpectedSha256 = ([string]$ShaProp.Value).Trim().ToLowerInvariant()
         }
     }
+}
+
+if ([string]::IsNullOrWhiteSpace($ExpectedSha256) -or $ExpectedSha256 -notmatch '^[0-9a-f]{64}$') {
+    Write-Error "Missing or invalid SHA-256 checksum for target '$Triplet' in release '$ReleaseTag' manifest.json."
+    exit 1
 }
 
 if ($AssetName -match '^https?://') {
     $DownloadUrl = $AssetName
 } else {
-    $MatchedAsset = $Assets | Where-Object { $_.name -eq $AssetName } | Select-Object -First 1
-    if ($MatchedAsset) {
-        $DownloadUrl = $MatchedAsset.browser_download_url
-    }
-}
-
-if (-not $DownloadUrl) {
-    Write-Error "No CLI archive found for target '$Triplet' in release '$ReleaseTag'."
-    exit 1
+    $DownloadUrl = "$ReleaseBaseUrl/$ReleaseTag/$AssetName"
 }
 
 # 4. Resolve Nikrun Home (~/.nikrun or $env:NIKRUN_HOME, matching nik.paths.pas)
@@ -144,15 +165,13 @@ try {
     $ExtractDir = Join-Path $TempWorkDir "extracted"
 
     Write-Host "Downloading Nikrun CLI $ReleaseTag ($Triplet)..."
-    Invoke-WebRequest -Uri $DownloadUrl -OutFile $TempZip -UseBasicParsing
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $TempZip -Headers $Headers -UseBasicParsing
 
-    if ($ExpectedSha256) {
-        $ActualSha256 = (Get-FileHash -Path $TempZip -Algorithm SHA256).Hash.ToLowerInvariant()
-        if ($ActualSha256 -ne $ExpectedSha256) {
-            throw "SHA-256 checksum mismatch! Expected $ExpectedSha256, got $ActualSha256."
-        }
-        Write-Host "Verified SHA-256 checksum ($($ActualSha256.Substring(0, 12))...)."
+    $ActualSha256 = (Get-FileHash -Path $TempZip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($ActualSha256 -ne $ExpectedSha256) {
+        throw "SHA-256 checksum mismatch! Expected $ExpectedSha256, got $ActualSha256."
     }
+    Write-Host "Verified SHA-256 checksum ($($ActualSha256.Substring(0, 12))...)."
 
     Expand-Archive -Path $TempZip -DestinationPath $ExtractDir -Force
     $ExtractedExe = Get-ChildItem -Path $ExtractDir -Filter "nik.exe" -Recurse | Select-Object -First 1
