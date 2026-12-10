@@ -1,0 +1,31 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-profiles",
+  "description": "VS Code Language Status ({}) showing FPC toolchain and active profile, switching between debug and release profiles with live inactive-region updates in Greeter.pas",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/docs-shots",
+  "sidebarWidth": 185,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
+  "crop": {
+    "region": "workbench",
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "steps": [
+    { "action": "openFile", "path": "src/Greeter.pas", "line": 53 },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1800 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 1600 },
+    { "action": "hoverElement", "selector": "[id='status.languageStatus']", "moveSteps": 16, "holdMs": 2600 },
+    { "action": "clickElement", "selector": ".workbench-hover a, .monaco-hover a", "text": "Switch Profile", "waitMs": 1400 },
+    { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "release", "waitMs": 3200 },
+    { "action": "hoverElement", "selector": "[id='status.languageStatus']", "moveSteps": 16, "holdMs": 2400 },
+    { "action": "clickElement", "selector": ".workbench-hover a, .monaco-hover a", "text": "Switch Profile", "waitMs": 1000 },
+    { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "debug", "waitMs": 2800 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1500 }
+  ]
+}

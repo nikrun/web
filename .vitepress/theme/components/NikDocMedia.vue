@@ -10,6 +10,7 @@ export type DocMediaId =
   | 'vscode'
   | 'vscode-debugging'
   | 'vscode-testing'
+  | 'vscode-profiles'
   | 'ci'
 
 const props = defineProps<{
@@ -109,6 +110,20 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
       mp4: '/docs-shots/vscode-testing-dark.mp4',
       webm: '/docs-shots/vscode-testing-dark.webm',
       poster: '/docs-shots/vscode-testing-dark-poster.png'
+    }
+  },
+  'vscode-profiles': {
+    type: 'video',
+    defaultAlt: 'Switching active nik.yaml profiles via VS Code Language Status with live inactive-region updates',
+    light: {
+      mp4: '/docs-shots/vscode-profiles-light.mp4',
+      webm: '/docs-shots/vscode-profiles-light.webm',
+      poster: '/docs-shots/vscode-profiles-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-profiles-dark.mp4',
+      webm: '/docs-shots/vscode-profiles-dark.webm',
+      poster: '/docs-shots/vscode-profiles-dark-poster.png'
     }
   },
   ci: {

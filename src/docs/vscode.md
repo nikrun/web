@@ -106,6 +106,8 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 - **SDK status & updates:** displays the resolved FPC version, target, and SDK build for the active profile, prompts to install missing SDKs (`nik sdk install`), and supports commit-aware updates (`nik sdk update`).
 - **Unified profile switching:** switches between `debug`, `release`, and custom `nik.yaml` profiles for code intelligence, builds, tests, and debugging together, flagging removed or invalid profiles instead of silently replacing them.
 
+<NikDocMedia id="vscode-profiles" />
+
 ### Subfolder Projects & Multi-Root Workspaces
 
 - **Automatic discovery:** finds every `nik.yaml` / `nik.yml` across subfolders (e.g. `example/hello/nik.yaml`) and multi-root workspace folders, skipping `.nik`, `.git`, and `node_modules`.
