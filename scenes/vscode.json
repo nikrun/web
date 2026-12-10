@@ -9,6 +9,13 @@
     "width": 854,
     "height": 354
   },
+  "overlay": {
+    "cursor": true,
+    "keys": {
+      "enabled": true,
+      "shortcutsOnly": true
+    }
+  },
   "steps": [
     { "action": "openFile", "path": "src/Main.pas", "line": 17 },
     { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1800 },

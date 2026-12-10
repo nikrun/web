@@ -15,6 +15,10 @@
     "height": 540
   },
   "extraCrops": [],
+  "overlay": {
+    "cursor": true,
+    "keys": false
+  },
   "steps": [
     { "action": "openFile", "path": "src/Greeter.pas", "line": 53 },
     { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1800 },

@@ -11,6 +11,10 @@
     "height": 540
   },
   "extraCrops": [],
+  "overlay": {
+    "cursor": true,
+    "keys": true
+  },
   "settings": {
     "testing.automaticallyOpenTestResults": "neverOpen",
     "testing.automaticallyOpenPeekView": "failureInVisibleDocument"
