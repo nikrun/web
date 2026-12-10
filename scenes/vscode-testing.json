@@ -4,7 +4,11 @@
   "description": "VS Code Test Explorer discovering fpcunit tests, running all tests live, showing an inline red failure marker in code, and re-running after fixing",
   "workspace": "../../example/hello",
   "outputDir": "../src/public/docs-shots",
-  "sidebarWidth": 265,
+  "sidebarWidth": 235,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
   "crop": {
     "region": "workbench",
     "width": 960,

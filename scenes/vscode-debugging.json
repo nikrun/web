@@ -4,7 +4,11 @@
   "description": "Zero-config F5 Free Pascal debugging in VS Code: breakpoint, stepping over inactive branches, two-frame call stack, and expanding Result in Variables",
   "workspace": "../../example/hello",
   "outputDir": "../src/public/docs-shots",
-  "sidebarWidth": 250,
+  "sidebarWidth": 230,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
   "crop": {
     "region": "workbench",
     "width": 960,

@@ -4,6 +4,10 @@
   "description": "VS Code editing and code intelligence: syntax highlighting, hover, completion, signature help, Go to Definition, and inactive region dimming",
   "workspace": "../../example/hello",
   "sidebarWidth": 185,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
   "crop": {
     "region": "workbench",
     "width": 854,
