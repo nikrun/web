@@ -16,6 +16,9 @@ src/public/og-image.png
 src/docs/reference/changelog.md
 src/docs/reference/changelog-insider.md
 
+# Fetched nik.yaml JSON Schema from GitHub releases (scripts/fetch-schema.mjs)
+src/public/schemas/
+
 # Temporary capture NIKRUN_HOME created by scene-runner
 .tmp-nikrun/
 

@@ -8,10 +8,11 @@
   "scripts": {
     "sync-brand": "node scripts/sync-brand.mjs",
     "generate-changelog": "node scripts/generate-changelog.mjs",
+    "fetch-schema": "node scripts/fetch-schema.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "predev": "npm run sync-brand && npm run generate-changelog",
+    "predev": "npm run sync-brand && npm run generate-changelog && npm run fetch-schema",
     "dev": "vitepress dev",
-    "prebuild": "npm run sync-brand && npm run generate-changelog",
+    "prebuild": "npm run sync-brand && npm run generate-changelog && npm run fetch-schema",
     "build": "vitepress build",
     "preview": "vitepress preview",
     "scenes": "node ../scene-runner/bin/scene-runner.mjs ./scenes",

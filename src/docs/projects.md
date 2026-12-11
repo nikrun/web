@@ -23,6 +23,7 @@ nik init my-utils --pkg          # Reusable unit collection (package)
 ## Example `nik.yaml`
 
 ```yaml
+# yaml-language-server: $schema=https://nikrun.dev/schemas/nik-v1.schema.json
 schemaVersion: 1
 
 program:
@@ -168,5 +169,7 @@ template:
 ```
 
 `nik init` copies these values into the new project's `nik.yaml` once at creation time. Existing projects never read `~/.nikrun/template.yaml`, keeping builds reproducible across machines.
+
+`nik init` also writes `# yaml-language-server: $schema=https://nikrun.dev/schemas/nik-v1.schema.json` on line 1 of `nik.yaml`, enabling autocomplete, hover docs, and schema validation in any editor with YAML language support (even without the Nikrun VS Code extension).
 
 For every supported key and compiler flag mapping, see the [`nik.yaml` Reference](./reference/manifest).

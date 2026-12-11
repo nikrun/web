@@ -6,6 +6,9 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 
 ## 1. Project Manifest (`nik.yaml`)
 
+> [!TIP]
+> The official Draft-07 JSON Schema is published at `https://nikrun.dev/schemas/nik-v1.schema.json` and written automatically by `nik init` as `# yaml-language-server: $schema=https://nikrun.dev/schemas/nik-v1.schema.json` on line 1. You can also export it locally at any time with `nik inspect schema --json-schema`.
+
 ### Document Root
 
 | Key | Type | Required | Description |
