@@ -21,8 +21,11 @@ Nikrun uses a fixed set of terms across the `nik` CLI, VS Code extension, and do
 
 | Term | File / Location | Meaning |
 | :--- | :--- | :--- |
-| **SDK** | `~/.nikrun/sdks/<sdkId>/` | A self-contained Free Pascal toolchain archive (`ppc*` compiler, platform binutils, `.ppu` units, and `source/`). |
-| **SDK Manifest** | `sdk-manifest.json` | Machine-readable metadata inside each installed SDK (FPC version, Git commit, target triplet, and binary paths). |
+| **SDK** | `~/.nikrun/sdks/<sdkId>/` | A self-contained Host Free Pascal toolchain archive (`ppc*` compiler, optional companion `ppcross*` cross-compilers, platform binutils, `.ppu` units, and `source/`). |
+| **SDK Manifest** | `sdk-manifest.json` | Machine-readable metadata inside each installed Host SDK (FPC version, Git commit, host triplet, companion cross-compilers, and binary paths). |
+| **Target Units Pack** | `~/.nikrun/targets/<id>/` | Host-independent precompiled RTL and standard package `.ppu` units used when cross-compiling with `--target`. |
+| **Cross-Tools Pack** | `~/.nikrun/tools/<id>/` | Host-specific GNU cross-binutils (`as` / `ld`) for cross-compiling to Linux targets. |
+| **Target Sysroot Pack** | `~/.nikrun/sysroots/<id>/` | Host-independent minimal Linux C runtime sysroot (`glibc-2.31` baseline) for Linux cross-linking. |
 | **SDK Index** | `index.json` | Remote catalog published by `nikrun/sdk` listing available SDK archives and SHA-256 checksums. |
 | **Project Manifest** | `nik.yaml` | Developer-maintained file in the project root declaring the project type, compiler version, build settings, dependencies, and profiles. |
 | **Project Type** | `program` \| `library` \| `package` | Top-level key in `nik.yaml` defining whether the project builds an executable, a shared library, or a source unit package. |
@@ -58,3 +61,4 @@ Nikrun builds directly on the upstream Free Pascal compiler while targeting a di
 
 - [Installation](./installation) — Install the `nik` CLI on Windows, Linux, or macOS.
 - [Quickstart](./quickstart) — Install a Free Pascal SDK and compile your first project in 60 seconds.
+- [Cross-Compiling](./cross-compiling) — Build for Windows and Linux across host platforms with `--target`.

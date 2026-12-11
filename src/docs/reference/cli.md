@@ -49,6 +49,8 @@ nik build [FLAGS] [SOURCE]
 | :--- | :--- | :--- |
 | `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`), or an `https://` Git URL (repository, `…/blob/<ref>/<file>`, `…/tree/<ref>/<dir>`, or `…repo@<ref>`). Files and URLs are written to `./.nik/bin/<name>`. See [Running](/docs/running) for details. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
+| `--target <TRIPLET>` | *(`toolchain.target` or `native`)* | Override target platform triplet (`native`, `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`; see [Cross-Compiling](/docs/cross-compiling)). |
+| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed sysroot pack)* | Target sysroot directory override for Linux cross-linking. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
 | `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version` for this build, for example a CI tag such as `v0.2.0-build.16-channel.stable`. It feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the Windows `VERSIONINFO` (see [`windows`](/docs/reference/manifest#windows)). |
@@ -71,6 +73,8 @@ nik run [FLAGS] [SOURCE] [-- PROGRAM_ARGS...]
 | `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file, or an `https://` Git URL. |
 | `-- PROGRAM_ARGS...` | | Everything after `--` is passed unchanged to your program. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
+| `--target <TRIPLET>` | *(`toolchain.target` or `native`)* | Target platform triplet. Fails fast if the built binary cannot run on the host machine. |
+| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed sysroot pack)* | Target sysroot directory override for Linux cross-linking. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. Cannot be combined with `[SOURCE]`. |
 | `--trust` | `false` | Run an untrusted URL source without asking (required without a terminal or when `CI` is set). The tree hash is stored in `~/.nikrun/trust.json`. |
 | `-q`, `--quiet` | `false` | `nik run`: write nothing to stdout, so it carries only your program's output (for MCP servers and other stdio protocols). Diagnostics, errors, downloads and the trust prompt go to stderr. See [Running](/docs/running#programs-that-talk-on-stdout-quiet). |
@@ -396,34 +400,39 @@ nik pkg info <URL> [--json]
 
 ## `sdk`
 
-Discover, install, update, inspect, and remove portable Free Pascal SDKs under `~/.nikrun/sdks/`.
+Discover, install, update, inspect, and remove portable Free Pascal SDKs (`~/.nikrun/sdks/`) as well as Target Units Packs (`targets/`), Cross-Tools Packs (`tools/`), and Target Sysroot Packs (`sysroots/`).
 
 ### `list`
 
-Lists locally installed SDKs with commit hashes, per-SDK disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states).
+Lists locally installed Host SDKs, Target Units Packs, Cross-Tools Packs, and Target Sysroot Packs with commit hashes, per-pack disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states).
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDKs. |
-| `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`). |
-| `--os <OS>` | *(all)* | Filter by target OS (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | *(all)* | Filter by target CPU (`x86_64`, `aarch64`). |
+| `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed packs. |
+| `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`), tools version, or sysroot baseline. |
+| `--os <OS>` | *(all)* | Filter by host/target OS (`win64`, `linux`, `darwin`). |
+| `--arch <CPU>` | *(all)* | Filter by host/target CPU (`x86_64`, `aarch64`). |
+| `--target <TRIPLET>` | *(all)* | Filter cross-compilation packs by `<cpu>-<os>` triplet. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
+| `--no-check` | `false` | Do not compare installed SDKs against the locally cached SDK index. |
 | `--json` | `false` | Output machine-readable JSON. |
 
 ### `install`
 
 ```text
-nik sdk install <VERSION|PATH> [FLAGS]
+nik sdk install [<VERSION|PATH>] [FLAGS]
 ```
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
-| `<VERSION\|PATH>` | *(required)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local SDK `.zip` / directory. |
-| `-f`, `--force` | `false` | Reinstall even if the matching SDK is already installed. |
+| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local SDK, Target Pack, Cross-Tools, or Sysroot `.zip` / directory (auto-detected from its manifest). |
+| `-f`, `--force` | `false` | Reinstall even if the matching pack is already installed. |
 | `--skip-verify` | `false` | Skip SHA-256 checksum verification. |
-| `--os <OS>` | Host OS | Override target OS (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | Host CPU | Override target CPU (`x86_64`, `aarch64`). |
+| `--os <OS>` | Host OS | Target OS to use when resolving a standalone SDK (`win64`, `linux`, `darwin`). |
+| `--arch <CPU>` | Host CPU | Target CPU to use when resolving a standalone SDK (`x86_64`, `aarch64`). |
+| `--target <TRIPLET>` | *(none)* | Install Host SDK plus Target Units Pack (and Cross-Tools / Target Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, or `--sysroot`. |
+| `--tools <OS>` | *(none)* | Install GNU Cross-Tools Pack for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--sysroot`. |
+| `--sysroot <TRIPLET>` | *(none)* | Install Target Sysroot Pack for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--tools`. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
 
 ### `update`
@@ -445,11 +454,13 @@ nik sdk update [<VERSION>] [FLAGS]
 
 ### `info` & `uninstall`
 
-`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed SDK from `~/.nikrun/sdks/`.
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed SDK, Target Units Pack (`--target`), Cross-Tools Pack (`--tools`), or Target Sysroot Pack (`--sysroot`) from `~/.nikrun/`.
 
 ```text
 nik sdk info <VERSION> [--os <OS>] [--arch <CPU>] [--json]
-nik sdk uninstall <VERSION> [--os <OS>] [--arch <CPU>]
+nik sdk uninstall <VERSION> [--os <OS>] [--arch <CPU>] [--target <TRIPLET>] [--json]
+nik sdk uninstall --tools <OS> [--os <OS>] [--arch <CPU>] [--json]
+nik sdk uninstall --sysroot <TRIPLET> [--json]
 ```
 
 ## `lsp`

@@ -412,6 +412,20 @@ body {
   padding-right: var(--nik-code-px);
 }
 
+.nik-platform-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.nik-os-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--vp-c-text-2);
+}
+
 /* ==========================================================================
    Documentation Layout — Full Browser Width & Uniform 48px Content Margins
    ========================================================================== */

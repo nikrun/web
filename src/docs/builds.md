@@ -10,6 +10,8 @@
 ```bash
 nik build                        # Build with the default 'debug' profile
 nik build -p release             # Build with the 'release' profile
+nik build --target x86_64-win64  # Cross-compile for Windows x64
+nik build --target x86_64-linux  # Cross-compile for Linux x86_64
 nik build --clean                # Delete the active profile's build cache and force rebuild (-B)
 nik build --build-version v1.2.3 # Use another version than nik.yaml's for this build (CI tags)
 nik build --verbose              # Print the exact ppc* command line and all notes/hints
@@ -18,11 +20,11 @@ nik build tools/gen.pas          # Build a single Pascal file (binary in ./bin)
 nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight from a web URL
 ```
 
-`nik build` takes an optional **source**: a project directory or `nik.yaml`, a single Pascal file, or an `https://` URL of a Git repository (or of a file or directory inside it). To build and start a program in one step, use [`nik run`](/docs/running), which accepts the same sources.
+`nik build` takes an optional **source**: a project directory or `nik.yaml`, a single Pascal file, or an `https://` URL of a Git repository (or of a file or directory inside it). To build and start a program in one step, use [`nik run`](/docs/running), which accepts the same sources. To target another CPU or operating system, pass `--target <cpu>-<os>` (or set `toolchain.target` in `nik.yaml`); see [Cross-Compiling](/docs/cross-compiling).
 
 ## Output Binaries
 
-`nik` automatically appends the native platform extension (and `lib` prefix on Unix shared libraries) when `output` in `nik.yaml` omits a file extension:
+`nik` automatically appends the native target extension (and `lib` prefix on Unix shared libraries) when `output` in `nik.yaml` omits a file extension. When cross-compiling without an explicit `output`, binaries are isolated under `.nik/bin/<targetTriplet>/`:
 
 | Project Type | output in nik.yaml | Windows (win64) | Linux (linux) | macOS (darwin) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -65,11 +67,11 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
                     └── ...
 ```
 
-The `gen/` directories inside each slot hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and, with a `windows:` section, the compiled resource). They are never part of your source tree, and they are rewritten only when their content changes or when `--clean` is passed.
+The `gen/` directories inside each slot hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest), `fpc-cross-<targetTriplet>.cfg` for cross-builds, and, with a `windows:` section, the compiled resource). They are never part of your source tree, and they are rewritten only when their content changes or when `--clean` is passed.
 
-Because the build cache is isolated per directory, SDK, profile, and role:
+Because the build cache is isolated per directory, SDK, profile (cross-builds append `-<targetTriplet>`), and role:
 
-- Switching between `debug`, `release`, and `3.3.1` profiles never invalidates or corrupts previously compiled units.
+- Switching between `debug`, `release`, `3.3.1`, and `--target` cross-builds never invalidates or corrupts previously compiled units.
 - Background `nik lsp` checks never collide with or poison terminal `nik build` and `nik test` runs.
 - Separate Git worktrees never collide.
 - Downloaded packages in `~/.nikrun/cache/pkg/` remain strictly read-only—their `.ppu` files are compiled into the consuming project's `.nik/cache/` directory.

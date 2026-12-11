@@ -71,9 +71,23 @@ To stamp a release with its CI tag, pass it with `--build-version`. The tag beco
         run: nik build -p release --locked --build-version "v1.4.2-build.${{ github.run_number }}-channel.stable"
 ```
 
+### Cross-Compiling from a Single Runner
+
+If you want one CI runner to produce release binaries for multiple platforms without booting extra OS runners, pass `--target <cpu>-<os>` to `nik build` (see [Cross-Compiling](/docs/cross-compiling)):
+
+```yaml
+      - name: Cross-Compile Release Binaries
+        run: |
+          nik build -p release --locked --target x86_64-win64
+          nik build -p release --locked --target x86_64-linux
+          nik build -p release --locked --target aarch64-linux
+```
+
+`nik` automatically installs the required Target Units Packs (`~/.nikrun/targets`), Cross-Tools Packs (`~/.nikrun/tools`), and Linux Target Sysroot Packs (`~/.nikrun/sysroots`) and outputs each artifact into `.nik/bin/<targetTriplet>/`.
+
 ### Caching SDKs & Packages
 
-To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, combine `nikrun/github-setup` with `actions/cache`:
+To persist downloaded toolchains and packages across workflow runs, combine `nikrun/github-setup` with `actions/cache`:
 
 ```yaml
       - uses: actions/checkout@v7
@@ -85,6 +99,9 @@ To persist `~/.nikrun/sdks` and `~/.nikrun/cache/pkg` across workflow runs, comb
         with:
           path: |
             ~/.nikrun/sdks
+            ~/.nikrun/targets
+            ~/.nikrun/tools
+            ~/.nikrun/sysroots
             ~/.nikrun/cache/pkg
           key: nikrun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('nik.yaml', 'nik.lock') }}
           restore-keys: |

@@ -1,6 +1,8 @@
 import type { MarkdownRenderer } from 'vitepress'
+import { osIconKeyForTripletOs, renderOsIcon } from './os-icons.mts'
 
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
+const PLATFORM_TRIPLET_RE = /^(x86_64|aarch64)-(win64|linux|darwin)$/
 
 const SEP_RE = /(:\/\/|[\/\\])/
 const SPACE_SPLIT_RE = /(\s+)/
@@ -105,6 +107,25 @@ interface TableState {
   inTd: boolean
   colIdx: number
   cellText: string
+  cellInlineToken: Token | null
+}
+
+function decoratePlatformCell(
+  state: InstanceType<MarkdownRenderer['core']['State']>,
+  cellText: string,
+  inlineToken: Token | null
+): void {
+  const match = PLATFORM_TRIPLET_RE.exec(cellText)
+  if (!match || !inlineToken?.children) return
+  const osKey = osIconKeyForTripletOs(match[2])
+  if (!osKey) return
+
+  const open = new state.Token('html_inline', '', 0)
+  open.content = `<span class="nik-platform-cell">${renderOsIcon(osKey, 'nik-os-icon')}`
+  const close = new state.Token('html_inline', '', 0)
+  close.content = '</span>'
+  inlineToken.children.unshift(open)
+  inlineToken.children.push(close)
 }
 
 export function enhanceMarkdownTables(md: MarkdownRenderer): void {
@@ -128,7 +149,8 @@ export function enhanceMarkdownTables(md: MarkdownRenderer): void {
           inTh: false,
           inTd: false,
           colIdx: 0,
-          cellText: ''
+          cellText: '',
+          cellInlineToken: null
         })
         continue
       }
@@ -156,12 +178,16 @@ export function enhanceMarkdownTables(md: MarkdownRenderer): void {
           if (table.inThead) {
             table.inTh = true
             table.cellText = ''
+            table.cellInlineToken = null
             table.thTokens.push(token)
           }
           break
         case 'th_close':
           if (table.inThead && table.inTh) {
-            table.headerTexts.push(table.cellText.trim())
+            const text = table.cellText.trim()
+            table.headerTexts.push(text)
+            decoratePlatformCell(state, text, table.cellInlineToken)
+            table.cellInlineToken = null
             table.inTh = false
           }
           break
@@ -169,12 +195,15 @@ export function enhanceMarkdownTables(md: MarkdownRenderer): void {
           if (table.inTbody) {
             table.inTd = true
             table.cellText = ''
+            table.cellInlineToken = null
           }
           break
         case 'td_close':
           if (table.inTbody && table.inTd) {
             const text = table.cellText.trim()
             const col = table.colIdx
+            decoratePlatformCell(state, text, table.cellInlineToken)
+            table.cellInlineToken = null
             table.maxBodyLen[col] = Math.max(table.maxBodyLen[col] ?? 0, text.length)
             if (text.length >= 60 && /\s/.test(text)) {
               table.hasProse[col] = true
@@ -186,6 +215,7 @@ export function enhanceMarkdownTables(md: MarkdownRenderer): void {
         case 'inline':
           if (table.inTh || table.inTd) {
             table.cellText += extractPlainText(token.children)
+            table.cellInlineToken = token
           }
           break
         case 'table_close':

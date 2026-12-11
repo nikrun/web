@@ -100,6 +100,8 @@ An MCP client configuration then looks like this (pinned and pre-approved, becau
 | Flag | Description |
 | :--- | :--- |
 | `-p`, `--profile <NAME>` | Profile from `nik.yaml` (default `debug`). |
+| `--target <TRIPLET>` | Target platform triplet (`native`, `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`). Only executes binaries the host can run directly (native, `x86_64-win64` on Windows ARM64, or `x86_64-darwin` on Apple Silicon); fails fast otherwise and points to [`nik build --target`](/docs/cross-compiling). |
+| `--sysroot <DIR>` | Override the Linux target sysroot directory (or set `NIKRUN_SYSROOT`). |
 | `-m`, `--manifest <PATH>` | Path to `nik.yaml` or a project directory. Cannot be combined with a SOURCE. |
 | `--trust` | Run an untrusted URL source without asking, and remember it. Meant for CI and scripts. |
 | `-q`, `--quiet` | Keep stdout free of `nik` messages (see above). |
