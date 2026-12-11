@@ -367,6 +367,7 @@ Download and verify all dependencies declared across `nik.yaml` (`dependencies`,
 | `--locked` | `false` | Require `nik.lock` to be in sync without modifying it. |
 | `--offline` | `false` | Verify strictly against `~/.nikrun/cache/pkg` without network access. |
 | `--json` | `false` | Output machine-readable JSON. |
+| `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `update`
 
@@ -377,6 +378,7 @@ Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags w
 | `[<NAME>]` | *(all packages)* | Specific dependency alias from `nik.yaml` to upgrade. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
 | `--json` | `false` | Output machine-readable JSON. |
+| `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `list`
 
@@ -434,6 +436,20 @@ nik sdk install [<VERSION|PATH>] [FLAGS]
 | `--tools <OS>` | *(none)* | Install GNU Cross-Tools Pack for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--sysroot`. |
 | `--sysroot <TRIPLET>` | *(none)* | Install Target Sysroot Pack for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--tools`. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
+| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `sdks`, `targets`, `crossTools`, `sysroots`). |
+| `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
+
+#### `nik sdk install --json`
+
+```json
+{"success":true,"nikrunHome":"/home/runner/.nikrun",
+ "sdks":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","fpc":{"version":"3.2.4"},
+          "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
+          "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
+ "targets":[],"crossTools":[],"sysroots":[]}
+```
+
+When `--target`, `--tools`, or `--sysroot` (or a local pack archive) is installed, the corresponding `targets`, `crossTools`, and `sysroots` arrays contain the installed pack entries.
 
 ### `update`
 
@@ -451,6 +467,7 @@ nik sdk update [<VERSION>] [FLAGS]
 | `--arch <CPU>` | *(all)* | Filter target CPU (`x86_64`, `aarch64`). |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
 | `--json` | `false` | Output machine-readable JSON. |
+| `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `info` & `uninstall`
 
@@ -522,10 +539,33 @@ nik lsp --socket 10090 --log-file .nik/lsp.log
 
 Set the workspace root to the directory containing `nik.yaml`. `nik lsp` takes the project from `--manifest` or from the `nik.yaml` in the workspace folder the editor sends (`workspaceFolders`, `rootUri`), never from a parent folder or its own working directory; without a `nik.yaml` there, it runs without a project. Most clients find that folder through a root marker, for example `root_markers = { 'nik.yaml' }` in Neovim or `roots = ["nik.yaml"]` in Helix.
 
+## NDJSON Progress Stream (`--json-stream`)
+
+Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`, `nik pkg fetch`, and `nik pkg update`) accept `--json-stream` to emit newline-delimited JSON (NDJSON) progress events on `stdout`, flushed immediately line by line without unformatted text output. (`nik test --json-stream` uses its dedicated test-runner event format described under [`nik test --json-stream`](#nik-test-json-stream).)
+
+- **Mutually exclusive with `--json`:** Passing both `--json` and `--json-stream` fails with exit code `2` and emits `{"success":false,"exitCode":2,"error":"Options --json and --json-stream cannot be combined."}` on `stdout`.
+
+| Event | Fields | Description |
+| :--- | :--- | :--- |
+| `step` | `phase`, `message` | Phase transition (`general`, `index`, `resolve`, `fetch`, `download`, `verify`, `extract`, `configure`, `cleanup`). |
+| `progress` | `phase`, `title`, `bytesRead`, `totalBytes`, `percent` | Throttled transfer progress (emits the initial update, percentage changes, updates spaced by at least 100 ms, and the final `100%`; `percent` is `null` when `totalBytes <= 0`). |
+| `log` | `level`, `message` | Informational note (`"info"`) or warning (`"warn"`) emitted during the operation. |
+| `done` | `success`, … | Terminal success event (`success: true`) carrying the same result fields as `--json` for that command (`nikrunHome`, `sdks`, `targets`, `crossTools`, `sysroots` for `sdk install`; `nikrunHome`, `updatedCount`, `upToDateCount`, `sdks` for `sdk update`; `manifestPath`, `lockPath`, `lockUpdated`, `packages` for `pkg fetch` / `pkg update`). |
+| `error` | `success`, `exitCode`, `error` | Terminal failure event (`success: false`) with exit status and error message. |
+
+```text
+{"event":"step","phase":"index","message":"Fetching SDK index..."}
+{"event":"step","phase":"download","message":"Downloading nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux.zip..."}
+{"event":"progress","phase":"download","title":"Downloading","bytesRead":5242880,"totalBytes":41943040,"percent":13}
+{"event":"log","level":"info","message":"Verified SHA-256 checksum."}
+{"event":"done","success":true,"nikrunHome":"/home/runner/.nikrun","sdks":[...],"targets":[],"crossTools":[],"sysroots":[]}
+```
+
 ## Exit Codes
 
 | Exit Code | Meaning |
 | :---: | :--- |
 | `0` | Command succeeded. |
 | `1` | Command, validation, or compilation failed (for `nik test`: a test failed or leaked memory). |
+| `2` | Usage error (for example, invalid flags or combining `--json` with `--json-stream`). |
 | `> 1` | Underlying compiler process exit status or signal termination (`128 + signal`). |

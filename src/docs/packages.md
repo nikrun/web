@@ -198,6 +198,8 @@ nik pkg list                     # List resolved direct & transitive dependencie
 nik pkg info <git-url>           # Show remote SemVer & non-SemVer tags and HEAD commit
 ```
 
+Both `nik pkg fetch` and `nik pkg update` accept `--json` for a structured summary and `--json-stream` for live NDJSON progress events (see [CLI Reference](/docs/reference/cli#ndjson-progress-stream-json-stream)).
+
 ## Cache & `nik.lock`
 
 Downloaded packages are extracted once into the immutable user-scope **Package Cache** (`~/.nikrun/cache/pkg/`). `nik` fetches Git tags via Git Smart HTTP and downloads release archives over HTTPS directly on GitHub, GitLab, and Codeberg/Gitea—falling back to the `git` CLI only for SSH or custom Git servers.

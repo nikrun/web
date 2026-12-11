@@ -33,6 +33,7 @@ Because every feature reads `nik.yaml`, `nik.lock`, and `sdk-manifest.json` thro
 - **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required.
 - **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, context-aware completion (keys, enums, paths, local and online FPC versions), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
 - **Live sync:** watches `nik.yaml` and `nik.lock` so dependency and flag changes take effect immediately without silent background downloads.
+- **Package fetch & update:** run `Nikrun: Fetch Packages (nik pkg fetch)` or `Nikrun: Update Packages (nik pkg update)` from the Command Palette with native, cancellable VS Code progress notifications backed by `--json-stream`, refreshing `nik lsp` automatically when complete.
 
 ### Debugging
 
@@ -103,7 +104,7 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 ### Language Status, Profiles & SDKs
 
 - **Native `{}` Language Status:** integrates into VS Code's Language Status menu (shown only when editing Object Pascal files, `nik.yaml`, or `nik.lock`) rather than cluttering the global status bar.
-- **SDK status & updates:** displays the resolved FPC version, target, and SDK build for the active profile, prompts to install missing SDKs (`nik sdk install`), and supports commit-aware updates (`nik sdk update`).
+- **SDK status & updates:** displays the resolved FPC version, target, and SDK build for the active profile, prompts to install missing SDKs (`nik sdk install`), and supports commit-aware updates (`nik sdk update`). Both run via `--json-stream` inside native, cancellable VS Code progress notifications (with incremental percentage bars and status text) and automatically refresh status and `nik lsp` on completion.
 - **Unified profile switching:** switches between `debug`, `release`, and custom `nik.yaml` profiles for code intelligence, builds, tests, and debugging together, flagging removed or invalid profiles instead of silently replacing them.
 
 <NikDocMedia id="vscode-profiles" />
@@ -129,8 +130,10 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `Nikrun: Open nik.yaml` | Opens the active project's `nik.yaml` manifest. |
 | `Nikrun: Select Project` | Switches the active Nikrun project when multiple manifests exist in the workspace. |
 | `Nikrun: Select Active Profile` | Switches the active `nik.yaml` profile for `nik lsp`, `nik build`, `nik test`, and `nik dap`. |
-| `Nikrun: Install Free Pascal SDK (nik sdk install)` | Installs a prebuilt Free Pascal SDK into `~/.nikrun`. |
-| `Nikrun: Update Installed SDKs (nik sdk update)` | Updates locally installed SDKs to the newest remote builds. |
+| `Nikrun: Install Free Pascal SDK (nik sdk install)` | Installs a prebuilt Free Pascal SDK into `~/.nikrun` with a cancellable progress notification. |
+| `Nikrun: Update Installed SDKs (nik sdk update)` | Updates locally installed SDKs to the newest remote builds with a cancellable progress notification. |
+| `Nikrun: Fetch Packages (nik pkg fetch)` | Downloads and verifies all `nik.yaml` dependencies and syncs `nik.lock` with a cancellable progress notification. |
+| `Nikrun: Update Packages (nik pkg update)` | Upgrades locked dependencies in `nik.lock` to the newest compatible versions with a cancellable progress notification. |
 | `Nikrun: Build Project (nik build)` | Compiles the active project using the active profile. |
 | `Nikrun: Clean & Rebuild Project (nik build --clean)` | Cleans the profile's build cache and forces a full rebuild. |
 | `Nikrun: Run Tests (nik test)` | Runs all discovered tests with the active profile. |

@@ -38,8 +38,8 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
 - `nik init --json`
-- `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk update --json`
-- `nik pkg fetch --json`, `nik pkg update --json`, `nik pkg list --json`, `nik pkg info <url> --json`
+- `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk install [<ver>] --json` / `--json-stream`, `nik sdk update --json` / `--json-stream`
+- `nik pkg fetch --json` / `--json-stream`, `nik pkg update --json` / `--json-stream`, `nik pkg list --json`, `nik pkg info <url> --json`
 - `nik version --json`
 
 ### Read-Only Code & Schema Inspection (`nik inspect`)
@@ -125,6 +125,12 @@ nik test --json nik.pkg.semver.test            # Run a single unit, class, or te
 - Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
 
 See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.
+
+### Live Progress Streaming (`--json-stream`)
+
+Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`, `nik pkg fetch`, and `nik pkg update`) accept `--json-stream` to emit immediately flushed NDJSON events (`step`, `progress`, `log`, `done`, `error`) on `stdout` without unformatted text output. `--json` stays a single final JSON summary object, and combining `--json` with `--json-stream` fails with exit code `2`.
+
+See the [NDJSON Progress Stream reference](/docs/reference/cli#ndjson-progress-stream-json-stream) for event schemas and phase values.
 
 ## Recommended Agent Workflow
 
