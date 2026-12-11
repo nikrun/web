@@ -219,23 +219,23 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
   assert.ok(stableMd.includes('title: Changelog\n'))
   assert.ok(
     stableMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" title="v0.5.0-build.34-channel.stable">0.5.0 (build 34)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.34-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 34)</a>'
     )
   )
   assert.ok(
     stableMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.33-channel.stable" target="_blank" rel="noreferrer" title="v0.5.0-build.33-channel.stable">0.5.0 (build 33)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.33-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.33-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 33)</a>'
     )
   )
   assert.ok(
     stableMd.includes(
-      '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" title="v0.1.0-build.23-channel.stable">0.1.0 (build 23)</a>'
+      '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0-build.23-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0 (build 23)</a>'
     )
   )
   assert.ok(stableMd.includes('ask again in nik run &lt;url&gt;'))
   assert.ok(stableMd.indexOf('0.5.0 (build 34)') < stableMd.indexOf('0.5.0 (build 33)'))
   assert.ok(
-    stableMd.indexOf('title="v0.5.0-build.33-channel.stable">0.5.0 (build 33)</a>') <
+    stableMd.indexOf('data-nik-tip-mono="true">0.5.0 (build 33)</a>') <
       stableMd.indexOf('### VS Code Extension')
   )
   assert.ok(!stableMd.includes('v0.6.0-build.35-channel.insider'))
@@ -247,7 +247,7 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
   assert.ok(insiderMd.includes('::: warning You\'re viewing Insider pre-release builds'))
   assert.ok(
     insiderMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider" target="_blank" rel="noreferrer" title="v0.6.0-build.35-channel.insider">0.6.0 (build 35)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider" target="_blank" rel="noreferrer" data-nik-tip-title="v0.6.0-build.35-channel.insider" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.6.0 (build 35)</a>'
     )
   )
   assert.ok(insiderMd.includes('No notable changes since `v0.5.0-build.34-channel.stable`.'))
@@ -379,12 +379,12 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
 
     assert.ok(
       stableText.includes(
-        '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" title="v0.5.0-build.34-channel.stable">0.5.0 (build 34)</a>'
+        '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.34-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 34)</a>'
       )
     )
     assert.ok(
       stableText.includes(
-        '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" title="v0.1.0-build.23-channel.stable">0.1.0 (build 23)</a>'
+        '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0-build.23-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0 (build 23)</a>'
       )
     )
     assert.ok(insiderText.includes('0.6.0 (build 35)</a>'))

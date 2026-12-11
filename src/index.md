@@ -46,7 +46,7 @@ features:
 
 ## Quick Install
 
-Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun` on Linux and macOS, `%USERPROFILE%\.nikrun` on Windows):
+Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun`):
 
 ::: code-group
 

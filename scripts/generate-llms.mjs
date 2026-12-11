@@ -128,6 +128,35 @@ function transformInlineOutsideBackticks(line, siteUrl) {
         i += badgeMatch[0].length
         continue
       }
+      const nikOsMatch = line.slice(i).match(/^<NikOs\b([^>]*)\/>/)
+      if (nikOsMatch) {
+        const attrs = nikOsMatch[1]
+        const readAttr = (name) => {
+          const m = attrs.match(new RegExp(`(?:^|\\s)${name}=(?:"([^"]*)"|'([^']*)')`))
+          return m ? (m[1] ?? m[2] ?? '').trim() : ''
+        }
+        const winVal = readAttr('win')
+        const unixVal = readAttr('unix')
+        const linuxVal = readAttr('linux') || unixVal
+        const macosVal = readAttr('macos') || unixVal
+        const codeMatch = attrs.match(/(?:^|\s):?code=(?:"([^"]*)"|'([^']*)')/)
+        const isCode = !codeMatch || (codeMatch[1] ?? codeMatch[2] ?? '').trim().toLowerCase() !== 'false'
+        const fmt = (val) => (isCode ? `\`${val}\`` : val)
+
+        if (linuxVal && macosVal && linuxVal === macosVal && winVal) {
+          result += `${fmt(linuxVal)} (${fmt(winVal)} on Windows)`
+        } else if (winVal && linuxVal && winVal === linuxVal && macosVal) {
+          result += `${fmt(winVal)} (${fmt(macosVal)} on macOS)`
+        } else {
+          const parts = []
+          if (winVal) parts.push(`${fmt(winVal)} (Windows)`)
+          if (linuxVal) parts.push(`${fmt(linuxVal)} (Linux)`)
+          if (macosVal) parts.push(`${fmt(macosVal)} (macOS)`)
+          result += parts.join(' / ')
+        }
+        i += nikOsMatch[0].length
+        continue
+      }
       const releaseBadgeMatch = line.slice(i).match(/^<a\b([^>]*)>([\s\S]*?)<\/a>/)
       if (releaseBadgeMatch && /\bnik-release-badge\b/.test(releaseBadgeMatch[1])) {
         const hrefMatch = releaseBadgeMatch[1].match(/\bhref=(?:"([^"]*)"|'([^']*)')/)
@@ -306,8 +335,9 @@ export function normalizeMarkdownForLlm(raw, { siteUrl = DEFAULT_SITE_URL } = {}
       continue
     }
 
-    // Drop standalone self-closing PascalCase Vue component tags (e.g. <NikDocMedia id="ci" />)
-    if (/^\s*<[A-Z][A-Za-z0-9]*(?:\s+[^>]*)?\/>\s*$/.test(rawLine)) {
+    // Drop standalone self-closing PascalCase Vue component tags (e.g. <NikDocMedia id="ci" />),
+    // but keep inline text components like <NikOs ... /> so they expand normally.
+    if (/^\s*<[A-Z][A-Za-z0-9]*(?:\s+[^>]*)?\/>\s*$/.test(rawLine) && !/^\s*<NikOs\b/.test(rawLine)) {
       continue
     }
 

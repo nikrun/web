@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { inBrowser, useData, useRoute } from 'vitepress'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import NikThemeButton from './NikThemeButton.vue'
+import NikFooterOptions from './NikFooterOptions.vue'
 
 const { theme, frontmatter } = useData()
 const route = useRoute()
@@ -71,9 +71,7 @@ watch(
     <div class="container">
       <p v-if="theme.footer.message" class="message" v-html="theme.footer.message"></p>
       <p v-if="theme.footer.copyright" class="copyright" v-html="theme.footer.copyright"></p>
-      <div class="footer-theme">
-        <NikThemeButton />
-      </div>
+      <NikFooterOptions />
     </div>
   </footer>
 </template>
@@ -122,11 +120,5 @@ watch(
   font-size: 14px;
   font-weight: 500;
   color: var(--vp-c-text-2);
-}
-
-.footer-theme {
-  margin-top: 14px;
-  display: flex;
-  justify-content: center;
 }
 </style>

@@ -1,4 +1,5 @@
 import type { MarkdownRenderer } from 'vitepress'
+import { renderOsCodeHtml, shouldSkipOsAutoPath } from './os-paths.mjs'
 import { osIconKeyForTripletOs, renderOsIcon } from './os-icons.mts'
 
 type Token = ReturnType<MarkdownRenderer['parse']>[number]
@@ -235,8 +236,29 @@ export function enhanceMarkdownTables(md: MarkdownRenderer): void {
     }
   })
 
+  md.core.ruler.push('nik_os_inline_meta', (state) => {
+    for (const token of state.tokens) {
+      if (token.type !== 'inline' || !token.children?.length) continue
+      const lineText = extractPlainText(token.children)
+      if (!shouldSkipOsAutoPath(lineText)) continue
+      for (const child of token.children) {
+        if (child.type === 'code_inline') {
+          child.meta = { ...(child.meta || {}), skipOsAuto: true }
+        }
+      }
+    }
+  })
+
   md.renderer.rules.code_inline = (tokens, idx, _options, _env, self) => {
     const token = tokens[idx]
+    if (!token.meta?.skipOsAuto) {
+      const osHtml = renderOsCodeHtml(token.content, (raw) =>
+        formatInlineCode(raw, md.utils.escapeHtml)
+      )
+      if (osHtml) {
+        return osHtml
+      }
+    }
     const { nowrap, html } = formatInlineCode(token.content, md.utils.escapeHtml)
     if (nowrap) {
       token.attrJoin('class', 'nik-code-nowrap')

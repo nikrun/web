@@ -4,7 +4,7 @@ Go from zero to a compiled native Free Pascal & Object Pascal executable in a fe
 
 ## 1. Install the `nik` CLI
 
-Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun` on Linux/macOS, `%USERPROFILE%\.nikrun` on Windows) with no administrator or `root` privileges:
+Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun`) with no administrator or `root` privileges:
 
 ::: code-group
 

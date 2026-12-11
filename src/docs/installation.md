@@ -1,6 +1,6 @@
 # Installation
 
-Nikrun installs strictly into your user directory (`~/.nikrun` on Linux/macOS, `%USERPROFILE%\.nikrun` on Windows). It requires no administrator or `root` privileges and never modifies system-wide Free Pascal configurations.
+Nikrun installs strictly into your user directory (`~/.nikrun`). It requires no administrator or `root` privileges and never modifies system-wide Free Pascal configurations.
 
 <NikDocMedia id="isolation" />
 
@@ -33,7 +33,7 @@ The script performs four steps:
 
 1. Detects your native OS and CPU architecture (including Windows ARM64 and Apple Silicon under Rosetta).
 2. Downloads the matching `nik` archive from [`nikrun/cli`](https://github.com/nikrun/cli/releases) and verifies its SHA-256 checksum.
-3. Extracts `nik` (`nik.exe` on Windows) to `~/.nikrun/bin` and places a local uninstall script in `~/.nikrun/`.
+3. Extracts <NikOs win="nik.exe" unix="nik" /> to `~/.nikrun/bin` and places a local uninstall script in `~/.nikrun/`.
 4. Adds `~/.nikrun/bin` to your user `PATH` (and registers `Nikrun CLI` under Windows *Installed Apps* in `HKCU`).
 
 Open a new terminal session and verify the setup:
@@ -89,7 +89,7 @@ If you prefer to download and configure the binary yourself without running a sc
 
 1. Choose a `stable` release or `insider` pre-release on [`github.com/nikrun/cli/releases`](https://github.com/nikrun/cli/releases) and download `nikrun-cli-<version>-<cpu>-<os>.zip` along with `manifest.json`.
 2. Verify the archive's SHA-256 checksum against `manifest.json`.
-3. Extract `nik` (`nik.exe` on Windows) into `~/.nikrun/bin` (or `%USERPROFILE%\.nikrun\bin`) and add that directory to your user `PATH`.
+3. Extract <NikOs win="nik.exe" unix="nik" /> into `~/.nikrun/bin` and add that directory to your user `PATH`.
 
 ## Uninstalling
 
@@ -101,7 +101,7 @@ The uninstaller stops running `nik` processes (such as `nik lsp`), removes `~/.n
 # Interactive (asks whether to keep or delete installed SDKs and caches)
 irm https://nikrun.dev/uninstall.ps1 | iex
 
-# Non-interactive: remove everything including ~/.nikrun/sdks and ~/.nikrun/cache
+# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
 & "$env:USERPROFILE\.nikrun\uninstall.ps1" -Purge -NonInteractive
 ```
 
@@ -109,7 +109,7 @@ irm https://nikrun.dev/uninstall.ps1 | iex
 # Interactive (asks whether to keep or delete installed SDKs and caches)
 curl -fsSL https://nikrun.dev/uninstall.sh | bash
 
-# Non-interactive: remove everything including ~/.nikrun/sdks and ~/.nikrun/cache
+# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
 ~/.nikrun/uninstall.sh --purge --non-interactive
 ```
 
@@ -117,7 +117,7 @@ curl -fsSL https://nikrun.dev/uninstall.sh | bash
 # Interactive (asks whether to keep or delete installed SDKs and caches)
 curl -fsSL https://nikrun.dev/uninstall.sh | bash
 
-# Non-interactive: remove everything including ~/.nikrun/sdks and ~/.nikrun/cache
+# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
 ~/.nikrun/uninstall.sh --purge --non-interactive
 ```
 

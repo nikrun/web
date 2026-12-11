@@ -96,7 +96,7 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 
 ### Builds & Tasks
 
-- **Instant `Ctrl+Shift+B` (`Cmd+Shift+B`):** builds immediately with the active `nik.yaml` profile (`nik build --profile <activeProfile>`) without a task-picker dialog; a custom default build task in `tasks.json` always takes precedence.
+- **Instant <NikOs win="Ctrl+Shift+B" linux="Ctrl+Shift+B" macos="Cmd+Shift+B" />:** builds immediately with the active `nik.yaml` profile (`nik build --profile <activeProfile>`) without a task-picker dialog; a custom default build task in `tasks.json` always takes precedence.
 - **Duplicate-free *Problems* panel:** diagnostics come from live editor analysis rather than build task output, so stale or duplicate compiler markers never accumulate.
 - **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
 
@@ -116,12 +116,12 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 
 ### Security & Diagnostics
 
-- **Workspace Trust & safe CLI resolution:** disabled in untrusted workspaces (`untrustedWorkspaces: false`); resolves `nik` strictly from `nikrun.cliPath`, `~/.nikrun/bin` (`$NIKRUN_HOME/bin`), or `PATH` — never from inside workspace folders.
+- **Workspace Trust & safe CLI resolution:** disabled in untrusted workspaces (`untrustedWorkspaces: false`); resolves `nik` strictly from `nikrun.cliPath`, `~/.nikrun/bin` (<NikOs win="%NIKRUN_HOME%\bin" unix="$NIKRUN_HOME/bin" />), or `PATH` — never from inside workspace folders.
 - **Resilience & logging:** automatic recovery if the background analyzer exits unexpectedly, a dedicated output channel, and optional trace/log files (`nikrun.lsp.logFile`, `nikrun.dap.logFile`, `nikrun.trace.server`).
 
 ## Commands
 
-Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
+Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="Cmd+Shift+P" />):
 
 | Command | Action |
 | :--- | :--- |
@@ -143,7 +143,7 @@ Open the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
 | Setting | Default | Description |
 | :--- | :--- | :--- |
-| `nikrun.cliPath` | `""` | Explicit path to `nik` (`nik.exe`). When empty, resolves `~/.nikrun/bin/nik` (or `$NIKRUN_HOME/bin/nik`) and `PATH` automatically. |
+| `nikrun.cliPath` | `""` | Explicit path to <NikOs win="nik.exe" unix="nik" />. When empty, resolves `~/.nikrun/bin/nik` (or <NikOs win="%NIKRUN_HOME%\bin\nik.exe" unix="$NIKRUN_HOME/bin/nik" />) and `PATH` automatically. |
 | `nikrun.nikrunHome` | `""` | Overrides `--nikrun-home` / `NIKRUN_HOME` (defaults to `~/.nikrun`). |
 | `nikrun.profile` | `"debug"` | Active `nik.yaml` profile passed to `nik lsp`, `nik build`, `nik test`, and `nik dap`. |
 | `nikrun.lsp.enabled` | `true` | Enables or disables the `nik lsp` Language Server. |

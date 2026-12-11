@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inBrowser, useData, withBase } from 'vitepress'
 import { computed, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import { enhanceOsCodeInHtml } from '../../os-paths.mjs'
 
 interface HomeFeature {
   title: string
@@ -239,7 +240,7 @@ onUnmounted(() => {
 
             <article class="box">
               <h2 class="title" v-html="feature.title"></h2>
-              <p v-if="feature.details" class="details" v-html="feature.details"></p>
+              <p v-if="feature.details" class="details" v-html="enhanceOsCodeInHtml(feature.details)"></p>
 
               <div v-if="feature.linkText" class="link-text">
                 <p class="link-text-value">

@@ -563,3 +563,36 @@ body {
 .vp-doc a.nik-release-badge:focus-visible::after {
   color: var(--vp-c-brand-1);
 }
+
+/* ==========================================================================
+   OS-Aware Inline Variants
+   ========================================================================== */
+
+.nik-os-v {
+  display: none;
+}
+
+html:not([data-os]) .nik-os-linux,
+html:not([data-os]) .nik-os-unix,
+html[data-os='linux'] .nik-os-linux,
+html[data-os='linux'] .nik-os-unix,
+html[data-os='macos'] .nik-os-macos,
+html[data-os='macos'] .nik-os-unix,
+html[data-os='windows'] .nik-os-win {
+  display: inline;
+}
+
+.nik-os-code,
+.nik-os-text {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--vp-c-text-3);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: help;
+}
+
+.vp-doc a .nik-os-code,
+.VPFeature.link .nik-os-code {
+  cursor: pointer;
+}

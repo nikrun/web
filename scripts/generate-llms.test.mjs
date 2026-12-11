@@ -239,3 +239,21 @@ test('normalizeMarkdownForLlm normalizes Badge and release-badge links outside b
   assert.ok(actual.includes('* [Feature] **release:** publish index'))
   assert.ok(actual.includes("Keep `<Badge text='literal' />` inside inline code."))
 })
+
+test('normalizeMarkdownForLlm expands NikOs inline components across OS variants', () => {
+  const input = [
+    '# Installation',
+    '',
+    'Extracts <NikOs win="nik.exe" unix="nik" /> to `~/.nikrun/bin`.',
+    'Press <NikOs win="Ctrl+Shift+B" linux="Ctrl+Shift+B" macos="Cmd+Shift+B" /> to build.',
+    'Plain label <NikOs win="Win" linux="Lin" macos="Mac" :code="false" />.',
+    'Keep literal `<NikOs win="nik.exe" unix="nik" />` inside backticks.',
+    ''
+  ].join('\n')
+
+  const actual = normalizeMarkdownForLlm(input)
+  assert.ok(actual.includes('Extracts `nik` (`nik.exe` on Windows) to `~/.nikrun/bin`.'))
+  assert.ok(actual.includes('Press `Ctrl+Shift+B` (`Cmd+Shift+B` on macOS) to build.'))
+  assert.ok(actual.includes('Plain label Win (Windows) / Lin (Linux) / Mac (macOS).'))
+  assert.ok(actual.includes('Keep literal `<NikOs win="nik.exe" unix="nik" />` inside backticks.'))
+})

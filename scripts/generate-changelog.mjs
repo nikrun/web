@@ -379,7 +379,7 @@ export function renderChangelogPage(entries, channel) {
       for (const entry of productEntries) {
         const displayVersion = formatDisplayVersion(entry)
         lines.push(
-          `### ${product.title} <a class="VPBadge info vp-external-link-icon nik-release-badge" href="${escapeHtmlAttr(entry.releaseUrl)}" target="_blank" rel="noreferrer" title="${escapeHtmlAttr(entry.tag)}">${escapeHtmlText(displayVersion)}</a>`,
+          `### ${product.title} <a class="VPBadge info vp-external-link-icon nik-release-badge" href="${escapeHtmlAttr(entry.releaseUrl)}" target="_blank" rel="noreferrer" data-nik-tip-title="${escapeHtmlAttr(entry.tag)}" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">${escapeHtmlText(displayVersion)}</a>`,
           ''
         )
 

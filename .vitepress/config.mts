@@ -23,6 +23,11 @@ export default defineConfig({
   appearance: true,
 
   head: [
+    [
+      'script',
+      {},
+      `(function(){try{var v=['windows','linux','macos'],q=new URLSearchParams(location.search).get('os');q=q&&q.trim().toLowerCase();var o=v.indexOf(q)>=0?q:null;if(!o){var s=localStorage.getItem('nikrun-os');s=s&&s.trim().toLowerCase();if(v.indexOf(s)>=0)o=s;}if(!o){var p=((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'').toLowerCase(),u=(navigator.userAgent||'').toLowerCase();o=(p.indexOf('win')>=0||u.indexOf('windows')>=0)?'windows':(!/iphone|ipad|ipod/.test(u)&&(p.indexOf('mac')>=0||/macintosh|mac os x/.test(u)))?'macos':'linux';}document.documentElement.dataset.os=o;}catch(e){}})();`
+    ],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['link', { rel: 'icon', type: 'image/x-icon', sizes: 'any', href: '/favicon.ico' }],
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
@@ -57,9 +62,16 @@ export default defineConfig({
             /<label data-title="([^"]*?)" for="([^"]*?)">([\s\S]*?)<\/label>/g,
             (_m, _dt, forId, raw) => {
               const title = raw.trim()
-              const icon = TAB_ICONS[title.toLowerCase()]
+              const lower = title.toLowerCase()
+              const icon = TAB_ICONS[lower]
               const esc = md.utils.escapeHtml(title)
-              return `<label data-title="${esc}" title="${esc}" aria-label="${esc}" for="${forId}">${icon ?? esc}</label>`
+              if (icon) {
+                const tipReason = md.utils.escapeHtml(
+                  `Show ${title} commands and sync OS-specific paths across the site.`
+                )
+                return `<label data-title="${esc}" data-nik-tip-title="${esc}" data-nik-tip="${tipReason}" aria-label="${esc}" for="${forId}">${icon}</label>`
+              }
+              return `<label data-title="${esc}" aria-label="${esc}" for="${forId}">${esc}</label>`
             }
           )
       }

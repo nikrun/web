@@ -33,7 +33,7 @@
 
 ### `nik` is not recognized after installation
 
-Open a **new** terminal window so your updated user `PATH` (`~/.nikrun/bin` or `%USERPROFILE%\.nikrun\bin`) takes effect. On Linux/macOS with custom shell setups, verify `~/.nikrun/bin` is in `echo $PATH`.
+Open a **new** terminal window so your updated user `PATH` (`~/.nikrun/bin`) takes effect. On Linux/macOS with custom shell setups, verify `~/.nikrun/bin` is in `echo $PATH`.
 
 ### Project requires FPC `<version>`, which is not installed
 
