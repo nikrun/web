@@ -140,6 +140,7 @@ export default defineConfig({
             { text: 'CLI', link: '/docs/reference/cli' },
             { text: 'Manifest & Lockfile', link: '/docs/reference/manifest' },
             { text: 'Paths & Environment', link: '/docs/reference/environment' },
+            { text: 'Changelog', link: '/docs/reference/changelog' },
             { text: 'FAQ & Licensing', link: '/docs/reference/faq' }
           ]
         }

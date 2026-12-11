@@ -118,6 +118,29 @@ function transformInlineOutsideBackticks(line, siteUrl) {
         i += codeMatch[0].length
         continue
       }
+      const badgeMatch = line.slice(i).match(/^<Badge\b([^>]*)\/>/)
+      if (badgeMatch) {
+        const textMatch = badgeMatch[1].match(/\btext=(?:"([^"]*)"|'([^']*)')/)
+        const badgeText = textMatch ? (textMatch[1] ?? textMatch[2] ?? '').trim() : ''
+        if (badgeText) {
+          result += `[${badgeText}]`
+        }
+        i += badgeMatch[0].length
+        continue
+      }
+      const releaseBadgeMatch = line.slice(i).match(/^<a\b([^>]*)>([\s\S]*?)<\/a>/)
+      if (releaseBadgeMatch && /\bnik-release-badge\b/.test(releaseBadgeMatch[1])) {
+        const hrefMatch = releaseBadgeMatch[1].match(/\bhref=(?:"([^"]*)"|'([^']*)')/)
+        const href = hrefMatch ? (hrefMatch[1] ?? hrefMatch[2] ?? '').trim() : ''
+        const text = releaseBadgeMatch[2].trim()
+        if (text && href) {
+          result += `[${text}](${href})`
+        } else if (text) {
+          result += text
+        }
+        i += releaseBadgeMatch[0].length
+        continue
+      }
     }
 
     const isImage = line[i] === '!' && line[i + 1] === '['

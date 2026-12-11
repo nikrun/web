@@ -3,6 +3,10 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    - cron: '15 1 * * *' # 01:15 UTC, after nightly 23:47 UTC cli/vscode releases
+  repository_dispatch:
+    types: [release-published]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +42,8 @@ jobs:
         run: npm ci
 
       - name: Build Static Site
+        env:
+          GITHUB_TOKEN: ${{ secrets.NIKRUN_PAT || github.token }}
         run: npm run build
 
       - name: Upload Pages Artifact

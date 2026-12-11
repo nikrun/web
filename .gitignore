@@ -12,6 +12,10 @@ src/public/favicon.ico
 src/public/apple-touch-icon.png
 src/public/og-image.png
 
+# Generated changelog pages from GitHub release notes (scripts/generate-changelog.mjs)
+src/docs/reference/changelog.md
+src/docs/reference/changelog-insider.md
+
 # Temporary capture NIKRUN_HOME created by scene-runner
 .tmp-nikrun/
 

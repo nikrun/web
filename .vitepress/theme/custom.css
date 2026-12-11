@@ -471,3 +471,81 @@ body {
     padding-right: 0;
   }
 }
+
+/* ==========================================================================
+   Changelog Category Badges
+   ========================================================================== */
+
+.vp-doc li > .VPBadge {
+  margin-left: 0;
+  margin-right: 4px;
+  padding: 0 7px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  line-height: 20px;
+  transform: translateY(-1px);
+}
+
+.VPBadge.breaking {
+  border-color: transparent;
+  color: var(--vp-c-red-1);
+  background-color: var(--vp-c-red-soft);
+}
+
+.VPBadge.feature {
+  border-color: transparent;
+  color: var(--vp-c-green-1);
+  background-color: var(--vp-c-green-soft);
+}
+
+.VPBadge.fix {
+  border-color: transparent;
+  color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+}
+
+.VPBadge.security {
+  border-color: transparent;
+  color: var(--vp-c-yellow-1);
+  background-color: var(--vp-c-yellow-soft);
+}
+
+.VPBadge.perf {
+  border-color: transparent;
+  color: var(--vp-c-indigo-1);
+  background-color: var(--vp-c-indigo-soft);
+}
+
+.VPBadge.refactor,
+.VPBadge.docs,
+.VPBadge.other,
+.VPBadge.maintenance {
+  border-color: transparent;
+  color: var(--vp-badge-info-text);
+  background-color: var(--vp-badge-info-bg);
+}
+
+.vp-doc a.nik-release-badge {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 500;
+  color: var(--vp-badge-info-text);
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.vp-doc a.nik-release-badge::after {
+  margin-top: 0;
+}
+
+.vp-doc a.nik-release-badge:hover,
+.vp-doc a.nik-release-badge:focus-visible {
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.vp-doc a.nik-release-badge:hover::after,
+.vp-doc a.nik-release-badge:focus-visible::after {
+  color: var(--vp-c-brand-1);
+}

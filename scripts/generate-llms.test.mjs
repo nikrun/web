@@ -218,3 +218,24 @@ test('generateLlmsArtifacts writes llms.txt, llms-full.txt, per-page .md, and un
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
 })
+
+test('normalizeMarkdownForLlm normalizes Badge and release-badge links outside backticks', () => {
+  const input = [
+    '# Changelog',
+    '',
+    '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" title="v0.5.0-build.34-channel.stable">0.5.0 (build 34)</a>',
+    '',
+    '* <Badge type="feature" text="Feature" /> **release:** publish index',
+    "* Keep `<Badge text='literal' />` inside inline code.",
+    ''
+  ].join('\n')
+
+  const actual = normalizeMarkdownForLlm(input)
+  assert.ok(
+    actual.includes(
+      '### CLI [0.5.0 (build 34)](https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable)'
+    )
+  )
+  assert.ok(actual.includes('* [Feature] **release:** publish index'))
+  assert.ok(actual.includes("Keep `<Badge text='literal' />` inside inline code."))
+})

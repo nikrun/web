@@ -7,9 +7,11 @@
   "type": "module",
   "scripts": {
     "sync-brand": "node scripts/sync-brand.mjs",
-    "predev": "npm run sync-brand",
+    "generate-changelog": "node scripts/generate-changelog.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "predev": "npm run sync-brand && npm run generate-changelog",
     "dev": "vitepress dev",
-    "prebuild": "npm run sync-brand",
+    "prebuild": "npm run sync-brand && npm run generate-changelog",
     "build": "vitepress build",
     "preview": "vitepress preview",
     "scenes": "node ../scene-runner/bin/scene-runner.mjs ./scenes",
