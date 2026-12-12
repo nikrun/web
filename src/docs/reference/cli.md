@@ -504,6 +504,7 @@ nik lsp [FLAGS]
 - **`Go to Definition` & `Go to Declaration`:** Jumps between `interface` declarations and `implementation` bodies across project units, cached packages in `~/.nikrun/cache/pkg/`, and bundled SDK sources.
 - **`Document Symbols` & `Workspace Symbols`:** Hierarchical symbols for units, classes, records, interfaces, methods, properties, constants, and routines.
 - **`Hover`, `Completion` & `Signature Help`:** Formatted declarations with PasDoc, and context-aware completion that respects `defines`, `mode`, `modeSwitches`, and `includePaths`.
+- **`Inlay Hints` (`textDocument/inlayHint`):** Viewport-scoped call-site parameter names and `var`/`out`/`constref` pass-mode hints, closing `{$ENDIF}` and long procedure, method, control-flow (`if`/`while`/`for`/`case`/`try`/`with`), and `class`/`record` `end;` hints, enum ordinal values, untyped `const` literal types, and `nik.yaml` SDK/`nik.lock`/local-path hints (configured via `initializationOptions.inlayHints` and updated live via `workspace/didChangeConfiguration` and `workspace/inlayHint/refresh`).
 - **Non-Blocking Manifest & Lockfile Sync:** Reloads search paths and compiler flags whenever `nik.yaml` or `nik.lock` changes, resolving cached dependencies without background downloads.
 
 ### Project Check on Save

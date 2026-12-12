@@ -25,13 +25,14 @@ Because every feature reads `nik.yaml`, `nik.lock`, and `sdk-manifest.json` thro
 - **Code navigation:** `Go to Definition` and `Go to Declaration` across project units, cached packages, and bundled SDK `source/rtl` and `source/packages` sources, plus Outline, Breadcrumbs, and workspace-wide symbol search.
 - **Hover, Completion & Signature Help:** formatted declarations with PasDoc comments and context-aware completion respecting `nik.yaml` defines, mode, mode switches, and include paths.
 - **Inactive Regions Dimming:** dims inactive `{$IFDEF}`, `{$IF}`, and `{$ELSE}` blocks resolved for the active `nik.yaml` profile (`nikrun.inactiveRegions.enabled` / `nikrun.inactiveRegions.opacity`).
+- **Inlay Hints:** displays viewport-scoped inline hints for call-site parameter names and `var`/`out`/`constref` pass modes, closing `{$ENDIF}` directives and long procedure, method, control-flow (`if`, `while`, `for`, `case`, `try`, `with`), and `class`/`record` `end;` blocks, enum ordinal values, untyped `const` literal types, and `nik.yaml` SDK/lockfile/local-path status — configured live under `nikrun.inlayHints.*` without restarting `nik lsp` and honoring VS Code's `editor.inlayHints.enabled`.
 
 <NikDocMedia id="vscode" />
 
 ### `nik.yaml` Authoring & Manifest Sync
 
 - **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required.
-- **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, context-aware completion (keys, enums, paths, local and online FPC versions), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
+- **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, inline inlay hints for SDK install status, locked dependency versions, and local paths (`nikrun.inlayHints.manifestHints`), context-aware completion (keys, enums, paths, local and online FPC versions), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
 - **Live sync:** watches `nik.yaml` and `nik.lock` so dependency and flag changes take effect immediately without silent background downloads.
 - **Package fetch & update:** run `Nikrun: Fetch Packages (nik pkg fetch)` or `Nikrun: Update Packages (nik pkg update)` from the Command Palette with native, cancellable VS Code progress notifications backed by `--json-stream`, refreshing `nik lsp` automatically when complete.
 
@@ -156,5 +157,12 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `nikrun.dap.logFile` | `""` | File path passed to `nik dap --log-file` for Debug Adapter Protocol trace logging. |
 | `nikrun.inactiveRegions.enabled` | `true` | Dims inactive conditional compilation blocks (`{$IFDEF}`, `{$IF}`, `{$ELSE}`) resolved by `nik lsp`. |
 | `nikrun.inactiveRegions.opacity` | `0.5` | Opacity (`0.1`–`1`) applied to inactive conditional compilation blocks. |
+| `nikrun.inlayHints.parameterNames` | `"literals"` | Parameter name inlay hints at Free Pascal call sites (`"none"`, `"literals"`, or `"all"`). |
+| `nikrun.inlayHints.parameterPassMode` | `true` | Shows `var`, `out`, and `constref` pass-mode inlay hints at Free Pascal call sites. |
+| `nikrun.inlayHints.blockEndings` | `true` | Shows closing inlay hints after `{$ENDIF}` directives and long procedure, method, control-flow (`if`, `while`, `for`, `case`, `try`, `with`), and `class`/`record` `end;` blocks. |
+| `nikrun.inlayHints.blockEndingMinLines` | `15` | Minimum line span (`>= 1`) of a procedure, method, control-flow, or type block before an `end;` inlay hint is shown (set to `1` to show hints on all blocks). |
+| `nikrun.inlayHints.enumValues` | `true` | Shows inferred ordinal value inlay hints on enumeration members. |
+| `nikrun.inlayHints.constTypes` | `true` | Shows inferred literal type inlay hints on untyped `const` declarations. |
+| `nikrun.inlayHints.manifestHints` | `true` | Shows SDK install status, `nik.lock` version, and local path inlay hints in `nik.yaml`. |
 | `nikrun.test.autoRefresh` | `true` | Automatically refreshes the Test Explorer when project Pascal sources or `nik.yaml` change. |
 | `nikrun.trace.server` | `"off"` | Traces JSON-RPC traffic between VS Code and `nik lsp` (`"off"`, `"messages"`, `"verbose"`). |
