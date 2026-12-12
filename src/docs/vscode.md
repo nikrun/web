@@ -1,6 +1,6 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer, a Nikrun Activity Bar sidebar (Projects, Dependencies, SDKs), Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer, a Nikrun sidebar (Projects, Dependencies, SDKs), Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
@@ -103,13 +103,15 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 - **Duplicate-free *Problems* panel:** diagnostics come from live editor analysis rather than build task output, so stale or duplicate compiler markers never accumulate.
 - **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
 
-### Nikrun Sidebar (Activity Bar)
+### Sidebar
 
-When a workspace contains at least one `nik.yaml` (or `nik.yml`), the dedicated **Nikrun** Activity Bar container exposes three tree views backed by `nik inspect manifest --recursive --json`, `nik pkg list`, and `nik sdk list`:
+When a workspace contains at least one `nik.yaml` (or `nik.yml`), clicking the **Nikrun** icon in the Activity Bar opens three sidebar views backed by `nik inspect manifest --recursive --json`, `nik pkg list`, and `nik sdk list`:
 
 - **Projects:** lists all discovered `nik.yaml` manifests across subfolders and multi-root workspace folders, displaying project kind (`program`, `library`, or `package`), the active project marker, profiles, entry file, and resolved FPC/SDK status. Provides inline and toolbar actions to activate a project, switch profiles, build (`nik build` / `nik build --clean`), and open `nik.yaml`.
 - **Dependencies:** lists direct, transitive, and `test`-scoped dependencies of the active project with resolved versions/commits and cache status (flagging uncached or missing packages). Provides toolbar and inline actions to fetch (`nik pkg fetch`), update all or individual Git packages (`nik pkg update`), open package directories, and reveal paths in the file explorer.
 - **SDKs:** lists installed Host Free Pascal SDKs alongside Target Units Packs, Cross-Tools Packs, and Target Sysroot Packs with per-pack disk usage and commit-update indicators, plus actions to install (`nik sdk install`), update (single or all via `nik sdk update`), uninstall components (`nik sdk uninstall`), and reveal paths in the file explorer.
+
+<NikDocMedia id="vscode-sidebar" />
 
 ### Language Status, Profiles & SDKs
 
@@ -149,7 +151,7 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `Nikrun: Run Tests (nik test)` | Runs all discovered tests with the active profile. |
 | `Nikrun: Clean & Run Tests (nik test --clean)` | Cleans the test build cache and runs all tests. |
 | `Nikrun: Refresh Tests` | Re-discovers tests for the Test Explorer. |
-| `Nikrun: Refresh Sidebar` | Refreshes the `Projects`, `Dependencies`, and `SDKs` views in the Nikrun Activity Bar. |
+| `Nikrun: Refresh Sidebar` | Refreshes the `Projects`, `Dependencies`, and `SDKs` views in the Nikrun sidebar. |
 | `Nikrun: Restart Language Server (nik lsp)` | Restarts the `nik lsp` background process. |
 | `Nikrun: Show Language Server Output` | Opens the Nikrun Language Server output channel. |
 

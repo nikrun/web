@@ -10,6 +10,7 @@ export type DocMediaId =
   | 'vscode'
   | 'vscode-debugging'
   | 'vscode-testing'
+  | 'vscode-sidebar'
   | 'vscode-profiles'
   | 'ci'
 
@@ -110,6 +111,20 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
       mp4: '/docs-shots/vscode-testing-dark.mp4',
       webm: '/docs-shots/vscode-testing-dark.webm',
       poster: '/docs-shots/vscode-testing-dark-poster.png'
+    }
+  },
+  'vscode-sidebar': {
+    type: 'video',
+    defaultAlt: 'Nikrun Sidebar in VS Code showing Projects, Dependencies, and installing a Free Pascal SDK',
+    light: {
+      mp4: '/docs-shots/vscode-sidebar-light.mp4',
+      webm: '/docs-shots/vscode-sidebar-light.webm',
+      poster: '/docs-shots/vscode-sidebar-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-sidebar-dark.mp4',
+      webm: '/docs-shots/vscode-sidebar-dark.webm',
+      poster: '/docs-shots/vscode-sidebar-dark-poster.png'
     }
   },
   'vscode-profiles': {

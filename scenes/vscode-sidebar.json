@@ -1,0 +1,43 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-sidebar",
+  "description": "Nikrun Sidebar in VS Code: opening from the Activity Bar, switching profiles live, activating a project with dependencies, inspecting package details, and installing a Free Pascal SDK with live progress",
+  "workspace": "../../example",
+  "outputDir": "../src/public/docs-shots",
+  "themeSuffix": true,
+  "sidebarWidth": 265,
+  "window": {
+    "width": 960,
+    "height": 576
+  },
+  "crop": {
+    "region": "workbench",
+    "offsetX": -48,
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "overlay": {
+    "cursor": true,
+    "keys": false
+  },
+  "steps": [
+    { "action": "openFile", "path": "hello/src/Greeter.pas", "line": 53 },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1800 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 800 },
+    { "action": "clickElement", "selector": ".part.activitybar .action-label[aria-label^='Nikrun'], .part.activitybar a[aria-label^='Nikrun']", "waitMs": 600 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row", "timeoutMs": 15000, "settleMs": 1000 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "release", "waitMs": 1600 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "hello", "subSelector": ".monaco-tl-twistie", "waitMs": 400 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "mormot-httpserver", "waitMs": 1600 },
+    { "action": "hoverElement", "selector": ".part.sidebar .monaco-list-row", "text": "mormot2", "moveSteps": 14, "holdMs": 1500 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label^='Nikrun: Open nik.yaml']", "waitMs": 1000 },
+    { "action": "hoverElement", "selector": ".part.sidebar .pane-header", "text": "SDKs", "moveSteps": 14, "holdMs": 500 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label^='Nikrun: Install Free Pascal SDK']", "waitMs": 400 },
+    { "action": "waitForSelector", "selector": ".quick-input-list .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 15000, "settleMs": 900 },
+    { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "3.2.4", "waitMs": 400 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 120000, "settleMs": 2200 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "posterFrame": "last", "holdLastMs": 1600 }
+  ]
+}
