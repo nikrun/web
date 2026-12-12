@@ -35,7 +35,7 @@ features:
     link: /docs/packages
     linkText: Package Management
   - title: VS Code Extension & Language Server
-    details: Live Free Pascal diagnostics, RTL navigation, <code>F5</code> debugging, Test Explorer, Language Status switchers, and <code>nik.yaml</code> validation powered by <code>nik</code>.
+    details: Live Free Pascal diagnostics, semantic highlighting, inlay hints, RTL navigation, <code>F5</code> debugging, Test Explorer, Activity Bar views, Language Status switchers, and <code>nik.yaml</code> validation powered by <code>nik</code>.
     link: /docs/vscode
     linkText: VS Code Extension
   - title: One Native Binary, CI & Agent Ready
@@ -111,7 +111,7 @@ Both the `nik` CLI and prebuilt Free Pascal SDKs run natively across 64-bit desk
 | :--- | :--- | :--- |
 | **`nik` CLI** | [`nikrun/cli`](https://github.com/nikrun/cli) | Dependency-free native Object Pascal binary managing SDKs, scaffolding, builds, packages, and `nik lsp`. |
 | **Free Pascal SDKs** | [`nikrun/sdk`](https://github.com/nikrun/sdk) | Automated portable SDK builds (`3.2.2` to nightly `3.3.1`) for `x86_64` and `aarch64` across Windows, Linux, and macOS. |
-| **Nikrun for VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension (`nikrun.vscode`) with live `nik lsp` diagnostics, RTL navigation, status-bar switchers, and `nik.yaml` validation. |
+| **Nikrun for VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension (`nikrun.vscode`) with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Activity Bar views, Language Status switchers, and `nik.yaml` validation. |
 | **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 
 Continue in the documentation: [Overview](/docs/) · [Quickstart](/docs/quickstart) · [CLI Reference](/docs/reference/cli) · [Manifest & Lockfile Reference](/docs/reference/manifest)

@@ -17,6 +17,8 @@ Accepted before or after any `<COMMAND>`:
 | `-V`, `--version` | Print `nik` version, host target triplet, and compiler build info. |
 | `-h`, `--help` | Display global or command-specific help. |
 
+In interactive terminals (TTY), downloads and long-running operations display live progress bars and spinners; they are automatically disabled when `stdout` is redirected, `CI` is set, or `NO_COLOR` is non-empty.
+
 ## `init`
 
 Scaffold a new Free Pascal project (`nik.yaml`, `.gitignore`, and starter source file).
@@ -58,7 +60,7 @@ nik build [FLAGS] [SOURCE]
 | `--offline` | `false` | Use only locally installed SDKs and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
 | `-q`, `--quiet` | `false` | Omit the `Building …` / `Built …` progress lines from stdout; diagnostics still print (notes and hints to stderr). |
-| `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics. |
+| `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics (failed builds also include `compilerOutput` with raw compiler/linker output and report linker errors in `diagnostics`). |
 
 ## `run`
 
@@ -138,7 +140,7 @@ nik test [FLAGS] [FILTER...]
            "output":""}]}
 ```
 
-`status` is `passed`, `failed`, `error`, or `ignored`; `failure` is present only for `failed` / `error`. On a build failure, `success` and `build.success` are `false`, `build.diagnostics` carries the compiler diagnostics, and `tests` is empty.
+`status` is `passed`, `failed`, `error`, or `ignored`; `failure` is present only for `failed` / `error`. On a build failure, `success` and `build.success` are `false`, `build.diagnostics` carries the compiler diagnostics, `build.compilerOutput` carries the raw compiler/linker output, and `tests` is empty.
 
 ### `nik test --json-stream`
 
@@ -154,7 +156,7 @@ One JSON object per line, in this order:
 {"event":"summary","success":true,"exitCode":0,"durationMs":412,"summary":{"total":1,"passed":1,"failed":0,"errors":0,"ignored":0},"leaks":{"unfreedBlocks":0}}
 ```
 
-On a build failure, the stream consists of `build` (`success: false`) followed by `summary` (`success: false`).
+On a build failure, the stream consists of `build` (`success: false`, including `compilerOutput` alongside `diagnostics`) followed by `summary` (`success: false`).
 
 ## `clean`
 
@@ -203,7 +205,8 @@ nik inspect manifest [FLAGS]
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
-| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents. |
+| `-r`, `--recursive` | `false` | Recursively find and inspect all `nik.yaml` (`nik.yml`) manifests under `<PATH>` (`-m`/`--manifest`, or the current directory), skipping `.nik`, `.git`, and `node_modules`. |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents (or scans from `.` with `--recursive`). |
 | `--json` | `false` | Output machine-readable JSON. |
 
 #### `nik inspect manifest --json`
@@ -225,6 +228,22 @@ nik inspect manifest [FLAGS]
 
 A missing `nik.yaml`, invalid YAML or an unknown profile ends with exit code `1` and, with `--json`, `{"success":false,"exitCode":1,"error":"..."}` on `stdout`.
 
+#### `nik inspect manifest --recursive --json`
+
+```json
+{"success":true,"rootDir":"/work",
+ "manifests":[{"success":true,"manifestPath":"/work/app/nik.yaml","projectDir":"/work/app",
+               "kind":"program","name":"app","profiles":["debug","release"],
+               "activeProfile":"debug","profileUndefined":false,
+               "resolved":{"fpcVersion":"3.2.4","targetTriplet":"x86_64-linux","hostTriplet":"x86_64-linux",
+                           "entryPath":"/work/app/src/app.pas","sdkInstalled":true,
+                           "sdkId":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}},
+              {"success":false,"manifestPath":"/work/broken/nik.yaml","projectDir":"/work/broken",
+               "error":"..."}]}
+```
+
+Each valid entry includes `profileUndefined` (`true` if the requested `--profile` is not declared in that manifest, falling back gracefully), while invalid manifests report `success: false` and `error` per entry without aborting the scan.
+
 ### `schema`
 
 Print the canonical `nik.yaml` manifest schema directly from `nik`'s schema table, including types, defaults, compiler flag mappings, additive list keys, package restrictions, and allowed enum values. Works without an existing `nik.yaml` and never touches disk or network.
@@ -237,6 +256,7 @@ nik inspect schema [FLAGS]
 | :--- | :--- | :--- |
 | `-s`, `--section <NAME>` | *(all sections)* | Show only the named schema section (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). |
 | `--json` | `false` | Output machine-readable JSON. |
+| `--json-schema` | `false` | Output a Draft-07 JSON Schema document (`https://nikrun.dev/schemas/nik-v1.schema.json`) for `nik.yaml`. Cannot be combined with `--json` or `--section` (exit code `2`). |
 
 #### `nik inspect schema --json`
 
@@ -382,15 +402,27 @@ Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags w
 
 ### `list`
 
-List resolved direct and transitive dependencies, resolved versions/commits, and cache paths.
+List resolved direct and transitive dependencies, dependency scope (`build` vs. `test` when `--test` is passed), cache status (`(not cached)` / `missing`), and cache paths.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-p`, `--profile <NAME>` | `debug` | Resolve dependency graph for the named profile. |
-| `--test` | `false` | Include `test.dependencies` in resolution. |
-| `--offline` | `false` | Resolve strictly from `~/.nikrun/cache/pkg` without network access. |
+| `--test` | `false` | Include `test.dependencies` in resolution (reported as `(test)` in text output and `"scope": "test"` in `--json`). |
+| `--offline` | `false` | Resolve strictly from `~/.nikrun/cache/pkg` without network access, reporting uncached packages softly (`cached: false`) instead of failing. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
 | `--json` | `false` | Output machine-readable JSON. |
+
+#### `nik pkg list --json`
+
+```json
+{"success":true,"manifestPath":"/work/app/nik.yaml","lockPath":"/work/app/nik.lock","lockUpdated":false,
+ "packages":[{"id":"https://github.com/nikrun/pascaline","name":"pascaline","kind":"git",
+              "scope":"build","cached":true,"direct":true,"overriddenLocally":false,
+              "url":"https://github.com/nikrun/pascaline","subpath":null,"version":"0.2.0",
+              "rev":"64e347d...","integrity":"sha256-...","rootDir":"/home/runner/.nikrun/cache/pkg/..."}]}
+```
+
+When a package is not cached locally, `cached` is `false` and `rootDir` is `null`.
 
 ### `info`
 
@@ -503,7 +535,9 @@ nik lsp [FLAGS]
 - **Project Check on Save:** After each save, checks the whole project as `nik build` compiles it, so errors also show up in files that no open file reaches.
 - **`Go to Definition` & `Go to Declaration`:** Jumps between `interface` declarations and `implementation` bodies across project units, cached packages in `~/.nikrun/cache/pkg/`, and bundled SDK sources.
 - **`Document Symbols` & `Workspace Symbols`:** Hierarchical symbols for units, classes, records, interfaces, methods, properties, constants, and routines.
-- **`Hover`, `Completion` & `Signature Help`:** Formatted declarations with PasDoc, and context-aware completion that respects `defines`, `mode`, `modeSwitches`, and `includePaths`.
+- **`Hover`, `Completion` & `Signature Help`:** Formatted declarations with PasDoc, Free Pascal compiler directive hover (`{$...}` / `(*$...*)`, including short switches, `{$mode}`, and `{$modeswitch}` with toggle state and matching `nik.yaml` setting), and context-aware completion that respects `defines`, `mode`, `modeSwitches`, and `includePaths` (plus `nik.yaml` completion and hover including `windows`, `windows.info`, and `windows.manifest` sections).
+- **`Semantic Tokens` & `Diagnostic Tags`:** AST-backed LSP 3.17 `textDocument/semanticTokens/full` (with `workspace/semanticTokens/refresh`) for namespaces, types, classes, records/structs, interfaces, enums, enum members, generic type parameters, parameters, variables, properties, routines, and non-control-flow Pascal keywords (`end`, `of`, `helper for`, `reference to`, variant-record `case`/`of`) with modifiers (`declaration`, `readonly`, `static`, `deprecated`, `defaultLibrary`), plus mapping FPC `deprecated` and unused/unreachable diagnostics to LSP `DiagnosticTag`.
+- **`Inactive Conditional Compilation Regions` (`nikrun/inactiveRegions`):** Publishes inactive `{$IFDEF}`, `{$IF}`, and `{$ELSE}` ranges resolved for the active `nik.yaml` profile and defines via the `nikrun/inactiveRegions` notification.
 - **`Inlay Hints` (`textDocument/inlayHint`):** Viewport-scoped call-site parameter names and `var`/`out`/`constref` pass-mode hints, closing `{$ENDIF}` and long procedure, method, control-flow (`if`/`while`/`for`/`case`/`try`/`with`), and `class`/`record` `end;` hints, enum ordinal values, untyped `const` literal types, and `nik.yaml` SDK/`nik.lock`/local-path hints (configured via `initializationOptions.inlayHints` and updated live via `workspace/didChangeConfiguration` and `workspace/inlayHint/refresh`).
 - **Non-Blocking Manifest & Lockfile Sync:** Reloads search paths and compiler flags whenever `nik.yaml` or `nik.lock` changes, resolving cached dependencies without background downloads.
 

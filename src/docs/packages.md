@@ -198,7 +198,7 @@ nik pkg list                     # List resolved direct & transitive dependencie
 nik pkg info <git-url>           # Show remote SemVer & non-SemVer tags and HEAD commit
 ```
 
-Both `nik pkg fetch` and `nik pkg update` accept `--json` for a structured summary and `--json-stream` for live NDJSON progress events (see [CLI Reference](/docs/reference/cli#ndjson-progress-stream-json-stream)).
+Both `nik pkg fetch` and `nik pkg update` accept `--json` for a structured summary and `--json-stream` for live NDJSON progress events (see [CLI Reference](/docs/reference/cli#ndjson-progress-stream-json-stream)). `nik pkg list` reports whether each dependency belongs to `build` or `test` scope (when `--test` is passed) and reports uncached packages cleanly under `--offline` (`"scope"` and `"cached"` in `--json`).
 
 ## Cache & `nik.lock`
 

@@ -33,7 +33,7 @@ When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_C
 
 Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
 
-- `nik inspect manifest --json`, `nik inspect schema --json`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project, schema, and AST/SDK code inspection without compiling or downloading)*
+- `nik inspect manifest --json`, `nik inspect manifest --recursive --json`, `nik inspect schema --json`, `nik inspect schema --json-schema`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project, schema, and AST/SDK code inspection without compiling or downloading)*
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
@@ -48,7 +48,9 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 
 ```bash
 nik inspect manifest --json                               # Resolved kind, profiles, SDK & entry
+nik inspect manifest --recursive --json                   # Discover & inspect all manifests in a tree
 nik inspect schema --section build --json                 # Exact nik.yaml schema keys, defaults & enums
+nik inspect schema --json-schema                          # Export Draft-07 JSON Schema for nik.yaml
 nik inspect outline src/app.pas --interface-only --json   # Hierarchical symbols & uses without implementation noise
 nik inspect unit fpjson --no-source --outline --json      # Resolve unit (project -> deps -> SDK) & parse interface
 nik inspect symbol TJSONObject.FindPath --unit fpjson --json
@@ -59,7 +61,7 @@ See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
 ### `nik build` Schema
 
-`nik build --json` parses raw Free Pascal (`ppc* -vq`) output into structured compiler diagnostics with exact file paths, line numbers, columns, numeric FPC message codes, and severities (`fatal`, `error`, `warning`, `note`, `hint`):
+`nik build --json` parses raw Free Pascal (`ppc* -vq`) and linker output into structured diagnostics with exact file paths, line numbers, columns, numeric FPC message codes, and severities (`fatal`, `error`, `warning`, `note`, `hint`). When a build fails, the JSON object also includes `compilerOutput` containing the raw compiler/linker output:
 
 ```json
 {
@@ -120,8 +122,8 @@ nik test --json-stream                         # NDJSON events while tests run
 nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
 ```
 
-- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, and per-test `status` with `failure.message`, `failure.file`, and `failure.line`, so agents can jump straight to the failing assertion.
-- **`--json-stream`** emits one JSON object per line (`build`, `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
+- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `build.compilerOutput` (raw compiler/linker output on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, and per-test `status` with `failure.message`, `failure.file`, and `failure.line`, so agents can jump straight to the failing assertion.
+- **`--json-stream`** emits one JSON object per line (`build` — including `compilerOutput` when the build fails — `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
 - Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
 
 See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.

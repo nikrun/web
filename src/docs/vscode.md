@@ -1,10 +1,10 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, code navigation, `F5` debugging, instant builds, a Test Explorer, Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer, a Nikrun Activity Bar sidebar (Projects, Dependencies, SDKs), Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
-Install the extension from the VS Code Marketplace. It requires `nik` in `~/.nikrun/bin` or on `PATH`.
+Install the extension from the VS Code Marketplace. It requires `nik` **0.6.0 or newer** in `~/.nikrun/bin` or on `PATH`.
 
 The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`).
 
@@ -23,7 +23,8 @@ Because every feature reads `nik.yaml`, `nik.lock`, and `sdk-manifest.json` thro
 - **Syntax highlighting, folding & file icons:** dedicated Object Pascal grammar for `.pas`, `.pp`, `.lpr`, `.dpr`, and `.inc` (supporting `&`-escaped identifiers, dotted unit/member names, compiler directives, and attributes), light/dark file icons, code folding (`begin`/`end`, `try`/`except`/`finally`, `class`/`record`, `{$REGION}`), auto-closing pairs, and indentation rules.
 - **Live compiler diagnostics:** real `ppc* -Cn` errors, warnings, notes, and hints as you type, including unsaved buffers and Project Check on Save.
 - **Code navigation:** `Go to Definition` and `Go to Declaration` across project units, cached packages, and bundled SDK `source/rtl` and `source/packages` sources, plus Outline, Breadcrumbs, and workspace-wide symbol search.
-- **Hover, Completion & Signature Help:** formatted declarations with PasDoc comments and context-aware completion respecting `nik.yaml` defines, mode, mode switches, and include paths.
+- **Hover, Completion & Signature Help:** formatted declarations with PasDoc comments, Free Pascal compiler directive hover (`{$...}` and `(*$...*)`, including short switches like `{$H+}`/`{$R+}`, `{$mode ...}`, and `{$modeswitch ...}`) showing Markdown documentation, current toggle state (`enabled`, `disabled`, or `default`), and the matching `nik.yaml` setting, plus context-aware completion respecting `nik.yaml` defines, mode, mode switches, and include paths.
+- **Semantic Highlighting & Diagnostic Tags:** AST-backed LSP 3.17 semantic tokens (`textDocument/semanticTokens/full` and `workspace/semanticTokens/refresh`) for namespaces, types, classes, records/structs, interfaces, enums, enum members, generic type parameters, parameters, variables, properties, functions, and methods (with `declaration`, `readonly`, `static`, `deprecated`, and `defaultLibrary` modifiers). Non-control-flow keywords (`end` for `record`/`class`/`interface`/`unit`, `of` for `array`/`set`/`file`/`class`, `helper for`, `reference to`, and variant-record `case`/`of`) map via `semanticTokenScopes` (`keyword.other.declaration.pascal`) so they stay distinct from control-flow keywords, while Free Pascal `deprecated` and unused/unreachable diagnostics map to LSP `DiagnosticTag` (strikethrough / faded).
 - **Inactive Regions Dimming:** dims inactive `{$IFDEF}`, `{$IF}`, and `{$ELSE}` blocks resolved for the active `nik.yaml` profile (`nikrun.inactiveRegions.enabled` / `nikrun.inactiveRegions.opacity`).
 - **Inlay Hints:** displays viewport-scoped inline hints for call-site parameter names and `var`/`out`/`constref` pass modes, closing `{$ENDIF}` directives and long procedure, method, control-flow (`if`, `while`, `for`, `case`, `try`, `with`), and `class`/`record` `end;` blocks, enum ordinal values, untyped `const` literal types, and `nik.yaml` SDK/lockfile/local-path status — configured live under `nikrun.inlayHints.*` without restarting `nik lsp` and honoring VS Code's `editor.inlayHints.enabled`.
 
@@ -32,7 +33,7 @@ Because every feature reads `nik.yaml`, `nik.lock`, and `sdk-manifest.json` thro
 ### `nik.yaml` Authoring & Manifest Sync
 
 - **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required.
-- **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, inline inlay hints for SDK install status, locked dependency versions, and local paths (`nikrun.inlayHints.manifestHints`), context-aware completion (keys, enums, paths, local and online FPC versions), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
+- **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and SDK/`nik.lock` status, inline inlay hints for SDK install status, locked dependency versions, and local paths (`nikrun.inlayHints.manifestHints`), context-aware completion (keys, enums, paths, local and online FPC versions, plus the `windows`, `windows.info`, and `windows.manifest` sections including `.ico`/manifest/resource paths and `executionLevel`/`dpiAwareness`/`supportedOS`/`info.flags` enums across root, `targets`, and `profiles` overlays), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
 - **Live sync:** watches `nik.yaml` and `nik.lock` so dependency and flag changes take effect immediately without silent background downloads.
 - **Package fetch & update:** run `Nikrun: Fetch Packages (nik pkg fetch)` or `Nikrun: Update Packages (nik pkg update)` from the Command Palette with native, cancellable VS Code progress notifications backed by `--json-stream`, refreshing `nik lsp` automatically when complete.
 
@@ -102,6 +103,14 @@ See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:`
 - **Duplicate-free *Problems* panel:** diagnostics come from live editor analysis rather than build task output, so stale or duplicate compiler markers never accumulate.
 - **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
 
+### Nikrun Sidebar (Activity Bar)
+
+When a workspace contains at least one `nik.yaml` (or `nik.yml`), the dedicated **Nikrun** Activity Bar container exposes three tree views backed by `nik inspect manifest --recursive --json`, `nik pkg list`, and `nik sdk list`:
+
+- **Projects:** lists all discovered `nik.yaml` manifests across subfolders and multi-root workspace folders, displaying project kind (`program`, `library`, or `package`), the active project marker, profiles, entry file, and resolved FPC/SDK status. Provides inline and toolbar actions to activate a project, switch profiles, build (`nik build` / `nik build --clean`), and open `nik.yaml`.
+- **Dependencies:** lists direct, transitive, and `test`-scoped dependencies of the active project with resolved versions/commits and cache status (flagging uncached or missing packages). Provides toolbar and inline actions to fetch (`nik pkg fetch`), update all or individual Git packages (`nik pkg update`), open package directories, and reveal paths in the file explorer.
+- **SDKs:** lists installed Host Free Pascal SDKs alongside Target Units Packs, Cross-Tools Packs, and Target Sysroot Packs with per-pack disk usage and commit-update indicators, plus actions to install (`nik sdk install`), update (single or all via `nik sdk update`), uninstall components (`nik sdk uninstall`), and reveal paths in the file explorer.
+
 ### Language Status, Profiles & SDKs
 
 - **Native `{}` Language Status:** integrates into VS Code's Language Status menu (shown only when editing Object Pascal files, `nik.yaml`, or `nik.lock`) rather than cluttering the global status bar.
@@ -140,6 +149,7 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `Nikrun: Run Tests (nik test)` | Runs all discovered tests with the active profile. |
 | `Nikrun: Clean & Run Tests (nik test --clean)` | Cleans the test build cache and runs all tests. |
 | `Nikrun: Refresh Tests` | Re-discovers tests for the Test Explorer. |
+| `Nikrun: Refresh Sidebar` | Refreshes the `Projects`, `Dependencies`, and `SDKs` views in the Nikrun Activity Bar. |
 | `Nikrun: Restart Language Server (nik lsp)` | Restarts the `nik lsp` background process. |
 | `Nikrun: Show Language Server Output` | Opens the Nikrun Language Server output channel. |
 

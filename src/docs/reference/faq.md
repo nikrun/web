@@ -25,7 +25,7 @@
 `nik lsp` combines two engines configured directly from `nik.yaml` and `sdk-manifest.json`:
 
 1. **Real compiler checks (`ppc* -Cn`):** Runs the project's exact Free Pascal compiler backend asynchronously against isolated unsaved-buffer overlays to produce 100% accurate compiler errors, warnings, notes, and hints.
-2. **Embedded Lazarus CodeTools:** Statically embeds Lazarus `CodeTools` (driven by the active profile's `defines`, `mode`, `modeSwitches`, `unitPaths`, `includePaths`, and bundled SDK `source/rtl` & `source/packages` trees) to power AST indexing, `Document Symbols`, `Workspace Symbols`, `Go to Definition`, `Go to Declaration`, formatted `Hover` signatures, `Signature Help`, and `Completion`.
+2. **Embedded Lazarus CodeTools & AST analyzers:** Statically embeds Lazarus `CodeTools` (driven by the active profile's `defines`, `mode`, `modeSwitches`, `unitPaths`, `includePaths`, and bundled SDK `source/rtl` & `source/packages` trees) to power AST indexing, `Document Symbols`, `Workspace Symbols`, `Go to Definition`, `Go to Declaration`, formatted `Hover` signatures (including Free Pascal compiler directives), `Signature Help`, `Completion`, AST-backed `Semantic Tokens` and `Diagnostic Tags` (`deprecated` / unused), inactive conditional compilation regions, and `Inlay Hints`.
 
 ---
 
