@@ -59,6 +59,12 @@ Nikrun builds directly on the upstream Free Pascal compiler while targeting a di
 | **Build & packages** | Compiler only (`fpc` CLI flags / Makefiles) | Focused on Lazarus IDE setup | Declarative `nik.yaml`, `nik pkg` & `nik.lock`, isolated `.nik/cache/` |
 | **Editor & CI** | External setup required | Lazarus IDE | Built-in `nik lsp`, official VS Code extension, and `--json` CLI output |
 
+## Name & Design Identity
+
+- **Name (`Nikrun` / `nik`):** Named in tribute to **Niklaus Wirth** (1934–2024), creator of Pascal, Modula-2, and Oberon, paired with **`run`** for zero-config execution and sub-second native compilation.
+- **The `:=>` Emblem:** Fuses Wirth's signature Pascal assignment operator **`:=`** with a forward CLI prompt chevron **`>`** (*declare in Object Pascal, build and run instantly*). Its rectangular, pixel-grid-aligned geometry matches the `Cascadia Code Bold` wordmark and renders cleanly across `16 px` file trees, `24 px` monochrome VS Code icons, Unicode half-blocks, and 7-bit ASCII (`nik version`).
+- **Turbo Yellow Accent:** The colon squares carry **Turbo Yellow** (`#FACC15` on dark surfaces, `#E5A000` on light surfaces, and `ANSI Yellow` in 16-color terminals) — an homage to the iconic VGA yellow-and-white syntax palette of **Borland Turbo Pascal 4–7** (1987–1992).
+
 ## Next Steps
 
 - [Installation](./installation) — Install the `nik` CLI on Windows, Linux, or macOS.

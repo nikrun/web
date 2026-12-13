@@ -106,7 +106,7 @@ export default defineConfig({
   themeConfig: {
     logo: {
       light: '/brand/nikrun-icon-light.svg',
-      dark: '/brand/nikrun-icon-dark-mono.svg',
+      dark: '/brand/nikrun-icon-dark.svg',
       alt: 'Nikrun'
     },
     siteTitle: 'Nikrun',

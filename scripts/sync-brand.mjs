@@ -13,6 +13,7 @@ if (!fs.existsSync(path.join(brandDir, 'svg', 'favicon.svg'))) {
   )
 }
 
+fs.rmSync(publicBrandDir, { recursive: true, force: true })
 fs.mkdirSync(publicBrandDir, { recursive: true })
 
 const rootMappings = [
@@ -29,15 +30,20 @@ for (const [srcRel, dstRel] of rootMappings) {
 const brandSvgs = [
   'nikrun-favicon.svg',
   'nikrun-icon-light.svg',
-  'nikrun-icon-dark-mono.svg',
+  'nikrun-icon-dark.svg',
+  'nikrun-icon-mono.svg',
   'nikrun-lockup-light.svg',
-  'nikrun-lockup-dark-mono.svg'
+  'nikrun-lockup-dark.svg'
 ]
 
 for (const svgName of brandSvgs) {
   fs.copyFileSync(path.join(brandDir, 'svg', svgName), path.join(publicBrandDir, svgName))
 }
 
-for (const pngName of ['nikrun-lockup-light.png', 'nikrun-lockup-dark-mono.png']) {
+for (const pngName of ['nikrun-lockup-light.png', 'nikrun-lockup-dark.png']) {
   fs.copyFileSync(path.join(brandDir, 'png', pngName), path.join(publicBrandDir, pngName))
+}
+
+for (const asciiName of ['nikrun-icon-ascii.txt', 'nikrun-icon-unicode.txt']) {
+  fs.copyFileSync(path.join(brandDir, 'ascii', asciiName), path.join(publicBrandDir, asciiName))
 }
