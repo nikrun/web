@@ -77,7 +77,7 @@ web/
 │   └── sync-brand.mjs             # Copies canonical brand assets into src/public/
 └── src/
     ├── index.md                   # nikrun.dev landing page
-    ├── docs/                      # User guides (installation, SDKs, nik.yaml, packages, LSP, CI)
+    ├── docs/                      # User guides (installation, SDK, nik.yaml, packages, LSP, CI)
     │   └── reference/             # Detailed CLI & manifest reference documentation
     └── public/                    # Root static assets (CNAME, favicons, install/uninstall scripts)
 ```

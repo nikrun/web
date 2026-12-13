@@ -71,7 +71,7 @@ if (Test-Path $RegPath) {
     Write-Host "Removed Nikrun CLI entry from Windows Installed Apps."
 }
 
-# 4. Ask user whether to also remove SDKs, cache, and user config inside ~/.nikrun
+# 4. Ask user whether to also remove SDK components, cache, and user config inside ~/.nikrun
 if (Test-Path $NikrunHome) {
     $OtherItems = @(
         Get-ChildItem -Path $NikrunHome -Force -ErrorAction SilentlyContinue |
@@ -90,7 +90,7 @@ if (Test-Path $NikrunHome) {
         $ItemNames = ($OtherItems | Select-Object -ExpandProperty Name) -join ", "
         Write-Host ""
         Write-Host "Additional toolchain data found in ${NikrunHome}: $ItemNames" -ForegroundColor Yellow
-        $Answer = Read-Host "Also remove installed Free Pascal SDKs, cache, and config in '$NikrunHome'? [y/N]"
+        $Answer = Read-Host "Also remove installed Free Pascal SDK components, cache, and config in '$NikrunHome'? [y/N]"
         if ($Answer -match '^(y|yes|j|ja)$') {
             $RemoveAll = $true
         }
@@ -104,7 +104,7 @@ if (Test-Path $NikrunHome) {
         if (Test-Path $LocalUninstallPath) {
             Remove-Item -Path $LocalUninstallPath -Force -ErrorAction SilentlyContinue
         }
-        Write-Host "Kept SDKs and user data in $NikrunHome."
+        Write-Host "Kept SDK and user data in $NikrunHome."
     }
 }
 

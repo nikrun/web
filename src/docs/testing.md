@@ -1,6 +1,6 @@
 # Testing
 
-`nik test` discovers, compiles, and runs [fpcunit](https://wiki.freepascal.org/fpcunit) test units of your project. There is exactly one mode: **auto-discovery**. You write test units, `nik` finds them, generates a test runner, compiles it with the project's pinned Free Pascal SDK, and reports the results—no hand-written runner program and no `test.entry` in `nik.yaml`.
+`nik test` discovers, compiles, and runs [fpcunit](https://wiki.freepascal.org/fpcunit) test units of your project. There is exactly one mode: **auto-discovery**. You write test units, `nik` finds them, generates a test runner, compiles it with the project's pinned Free Pascal Compiler, and reports the results—no hand-written runner program and no `test.entry` in `nik.yaml`.
 
 ```bash
 nik test                         # Discover, build, and run all tests (default 'debug' profile)
@@ -112,7 +112,7 @@ To opt out, set `test.build.heaptrc: false` in `nik.yaml`.
 
 ## Listing Tests
 
-`nik test --list` statically scans test units and prints the discovered tests without compiling—no SDK and no compiler required. With `--json`, it returns each test's `id`, `unit`, `class`, `method`, plus `file` and `line` of the method implementation.
+`nik test --list` statically scans test units and prints the discovered tests without compiling—no installed Compiler required. With `--json`, it returns each test's `id`, `unit`, `class`, `method`, plus `file` and `line` of the method implementation.
 
 ```bash
 nik test --list --json

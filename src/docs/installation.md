@@ -42,7 +42,7 @@ Open a new terminal session and verify the setup:
 nik --version
 ```
 
-Re-running the script at any time updates an existing `nik` installation in place without affecting installed SDKs or caches.
+Re-running the script at any time updates an existing `nik` installation in place without affecting installed SDK components or caches.
 
 ### Flags & Variables
 
@@ -98,26 +98,26 @@ The uninstaller stops running `nik` processes (such as `nik lsp`), removes `~/.n
 ::: code-group
 
 ```powershell [Windows]
-# Interactive (asks whether to keep or delete installed SDKs and caches)
+# Interactive (asks whether to keep or delete installed SDK components and caches)
 irm https://nikrun.dev/uninstall.ps1 | iex
 
-# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
+# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdk and %USERPROFILE%\.nikrun\cache
 & "$env:USERPROFILE\.nikrun\uninstall.ps1" -Purge -NonInteractive
 ```
 
 ```bash [Linux]
-# Interactive (asks whether to keep or delete installed SDKs and caches)
+# Interactive (asks whether to keep or delete installed SDK components and caches)
 curl -fsSL https://nikrun.dev/uninstall.sh | bash
 
-# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
+# Non-interactive: remove everything including ~/.nikrun/sdk and ~/.nikrun/cache
 ~/.nikrun/uninstall.sh --purge --non-interactive
 ```
 
 ```bash [macOS]
-# Interactive (asks whether to keep or delete installed SDKs and caches)
+# Interactive (asks whether to keep or delete installed SDK components and caches)
 curl -fsSL https://nikrun.dev/uninstall.sh | bash
 
-# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdks and %USERPROFILE%\.nikrun\cache
+# Non-interactive: remove everything including ~/.nikrun/sdk and ~/.nikrun/cache
 ~/.nikrun/uninstall.sh --purge --non-interactive
 ```
 
@@ -125,6 +125,6 @@ curl -fsSL https://nikrun.dev/uninstall.sh | bash
 
 | Flag (PowerShell / Bash) | Behavior |
 | :--- | :--- |
-| `-Purge` / `--purge` | Deletes the entire `~/.nikrun` directory, including all installed SDKs and the package cache. |
-| `-KeepData` / `--keep-data` | Removes the `nik` binary and `PATH` entry, keeping `~/.nikrun/sdks` and `~/.nikrun/cache`. |
+| `-Purge` / `--purge` | Deletes the entire `~/.nikrun` directory, including all installed SDK components and the package cache. |
+| `-KeepData` / `--keep-data` | Removes the `nik` binary and `PATH` entry, keeping `~/.nikrun/sdk` and `~/.nikrun/cache`. |
 | `-NonInteractive` / `--non-interactive` | Suppresses interactive confirmation prompts (defaults to keeping data unless `--purge` is passed). |

@@ -1,6 +1,6 @@
 # Building
 
-`nik build` resolves `nik.yaml`, provisions the required Free Pascal SDK (downloading and SHA-256-verifying it into `~/.nikrun/sdks/` automatically if not yet installed), fetches any missing dependencies, and compiles `program` or `library` projects directly via the SDK's `ppc*` compiler backend.
+`nik build` resolves `nik.yaml`, provisions any missing SDK components (downloading and SHA-256-verifying them into `~/.nikrun/sdk/` automatically if not yet installed), fetches any missing dependencies, and compiles `program` or `library` projects directly via the Compiler's `ppc*` backend.
 
 > [!NOTE]
 > Source-only `package` projects do not define a binary target. Their units are compiled when building a consuming `program` or `library` project (and checked continuously by `nik lsp`).
@@ -43,7 +43,7 @@ nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight fro
 
 Free Pascal never scatters `.ppu`, `.o`, or `.or` files into your `src/` or `packages/` folders when invoked through `nik`.
 
-All intermediate compilation artifacts are written to a project-local **Build Cache** directory scoped by SDK identifier, profile name, and role (`cli-build`, `cli-test`, `lsp-build`, `lsp-test`):
+All intermediate compilation artifacts are written to a project-local **Build Cache** directory scoped by Compiler identifier, profile name, and role (`cli-build`, `cli-test`, `lsp-build`, `lsp-test`):
 
 ```text
 <project>/
@@ -69,7 +69,7 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
 
 The `gen/` directories inside each slot hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest), `fpc-cross-<targetTriplet>.cfg` for cross-builds, and, with a `windows:` section, the compiled resource). They are never part of your source tree, and they are rewritten only when their content changes or when `--clean` is passed.
 
-Because the build cache is isolated per directory, SDK, profile (cross-builds append `-<targetTriplet>`), and role:
+Because the build cache is isolated per directory, Compiler, profile (cross-builds append `-<targetTriplet>`), and role:
 
 - Switching between `debug`, `release`, `3.3.1`, and `--target` cross-builds never invalidates or corrupts previously compiled units.
 - Background `nik lsp` checks never collide with or poison terminal `nik build` and `nik test` runs.
@@ -84,17 +84,17 @@ On its own, the Free Pascal compiler only compares `.pas` source timestamps agai
 
 ### Automatic Pruning & `nik clean`
 
-To prevent old SDK snapshots and unused build profiles from accumulating in `.nik/cache/`, `nik` runs a best-effort stale prune at most once every 24 hours after successful project builds (`nik build`) and test builds (`nik test`):
+To prevent old Compiler snapshots and unused build profiles from accumulating in `.nik/cache/`, `nik` runs a best-effort stale prune at most once every 24 hours after successful project builds (`nik build`) and test builds (`nik test`):
 
-- Removes caches belonging to SDKs that are no longer installed in `~/.nikrun/sdks/`.
-- Removes slots unused for more than **14 days** (configurable via [`NIKRUN_CACHE_MAX_AGE_DAYS`](/docs/reference/environment#cli); set to `0` to disable age-based pruning while still removing orphaned SDK caches).
+- Removes caches belonging to Compilers that are no longer installed in `~/.nikrun/sdk/compilers/`.
+- Removes slots unused for more than **14 days** (configurable via [`NIKRUN_CACHE_MAX_AGE_DAYS`](/docs/reference/environment#cli); set to `0` to disable age-based pruning while still removing orphaned Compiler caches).
 - Skips any slot currently locked by another build, test run, or active `nik lsp` session.
 
 You can also clean `.nik/cache/` manually at any time with [`nik clean`](/docs/reference/cli#clean):
 
 ```bash
 nik clean                  # Remove all unlocked cache slots (like cargo clean)
-nik clean --stale          # Remove only orphaned SDK caches and expired slots
+nik clean --stale          # Remove only orphaned Compiler caches and expired slots
 nik clean --dry-run        # Preview removable slots and freed space without deleting
 ```
 
@@ -102,6 +102,6 @@ nik clean --dry-run        # Preview removable slots and freed space without del
 
 | Flag | Behavior |
 | :--- | :--- |
-| *(default)* | Automatically installs missing Free Pascal SDKs into `~/.nikrun/sdks/`, downloads missing packages into `~/.nikrun/cache/pkg/`, and writes or updates `nik.lock` if needed. |
+| *(default)* | Automatically installs missing SDK components into `~/.nikrun/sdk/`, downloads missing packages into `~/.nikrun/cache/pkg/`, and writes or updates `nik.lock` if needed. |
 | `--locked` | Requires `nik.lock` to exist and match `nik.yaml` without modification. Fails immediately if `nik.lock` is missing or out of sync (recommended for CI). |
-| `--offline` | Uses only locally installed SDKs in `~/.nikrun/sdks/` and cached packages in `~/.nikrun/cache/pkg/` without network access, and never rewrites `nik.lock`. |
+| `--offline` | Uses only locally installed SDK components in `~/.nikrun/sdk/` and cached packages in `~/.nikrun/cache/pkg/` without network access, and never rewrites `nik.lock`. |

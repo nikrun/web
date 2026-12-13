@@ -1,6 +1,6 @@
 # Manifest & Lockfile
 
-Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Lockfile** (`nik.lock`), and **SDK Manifest** (`sdk-manifest.json`).
+Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Lockfile** (`nik.lock`), and **Component Manifest** (`component.json`) of installed SDK components.
 
 ---
 
@@ -42,12 +42,12 @@ Field-by-field schema reference for the **Project Manifest** (`nik.yaml`), **Loc
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `fpc` | `string` | Required on `program` / `library` | Exact `MAJOR.MINOR.PATCH` Free Pascal version (e.g. `3.2.2`, `3.2.4`, `3.2.5`, `3.3.1`). Optional on `package` manifests (consuming projects supply the compiler toolchain; standalone `nik lsp` falls back to an installed host SDK when omitted). |
+| `fpc` | `string` | Required on `program` / `library` | Exact `MAJOR.MINOR.PATCH` Free Pascal version (e.g. `3.2.2`, `3.2.4`, `3.2.5`, `3.3.1`). Optional on `package` manifests (consuming projects supply the compiler toolchain; standalone `nik lsp` falls back to an installed host Compiler when omitted). |
 | `target` | `string` | `"native"` | `"native"` or explicit `<cpu>-<os>` triplet (`x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`). |
 
 ### `build` & Compiler Flags
 
-Every `nik build` invocation starts with `-n @<sdk>/fpc.cfg -vq -viwn -vb -l-` plus `-FU<cacheDir>` and `-FE<outDir>`. Additional `build` keys map deterministically to `ppc*` flags:
+Every `nik build` invocation starts with `-n @<compiler>/fpc.cfg -vq -viwn -vb -l-` plus `-FU<cacheDir>` and `-FE<outDir>`. Additional `build` keys map deterministically to `ppc*` flags:
 
 | Key | Type / Values | Default | Generated Compiler Flags |
 | :--- | :--- | :--- | :--- |
@@ -126,7 +126,7 @@ program:
 
 - A `manifest:` mapping (even an empty one) embeds an application manifest; without it, none is embedded.
 - The resource is built only when the target is Windows. On Linux and macOS the section is ignored, so the same `nik.yaml` works everywhere.
-- It is compiled with the `fpcres` tool of the Free Pascal SDK and linked through the generated unit [`nikmanifest`](#generated-unit-nikmanifest): **your program must contain `uses nikmanifest;`** (in the program or in one of its units). `nik build` prints a warning when the section is set and no source mentions that unit.
+- It is compiled with the `fpcres` tool of the Free Pascal Compiler and linked through the generated unit [`nikmanifest`](#generated-unit-nikmanifest): **your program must contain `uses nikmanifest;`** (in the program or in one of its units). `nik build` prints a warning when the section is set and no source mentions that unit.
 - The section may also appear in `targets` and `profiles` overlays. Single values override, lists (`info.flags`, `manifest.supportedOS`, `resources`) append and honour `"$reset"`. The key `windows` can therefore appear twice in one file: as the target selector `targets.windows` and as this section (`targets.windows.windows` applies to every Windows target):
 
   ```yaml
@@ -162,7 +162,7 @@ Every `program` and `library` build (also `nik run` and `nik test`) gets a gener
 | `ProjectAuthors` | `string` | `authors` joined with `, ` |
 | `BuildProfile` | `string` | Name of the active profile (`debug`, `release`, ...) |
 | `BuildTarget` | `string` | Target triplet, for example `x86_64-win64` |
-| `BuildFpcVersion` | `string` | Free Pascal version of the SDK |
+| `BuildFpcVersion` | `string` | Free Pascal version of the Compiler |
 
 ```pascal
 program my_app;
@@ -251,14 +251,33 @@ Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik
 
 ---
 
-## 3. SDK Manifest (`sdk-manifest.json`)
+## 3. Component Manifest (`component.json`)
 
-Located at the root of every installed Free Pascal Host SDK (`~/.nikrun/sdks/<id>/sdk-manifest.json`).
+Every SDK component carries exactly one manifest named `component.json`, both inside its release archive (at the archive root or in its single top-level directory) and in its installed directory under `~/.nikrun/sdk/`. The `kind` field says which of the four SDK components it describes; `nik sdk install <path>` reads it to decide how to install a local `.zip` or directory. A missing or unexpected `kind` is rejected with an error.
+
+| `kind` | SDK component | Installed at |
+| :--- | :--- | :--- |
+| `compiler` | **Compiler** | `~/.nikrun/sdk/compilers/<id>/component.json` |
+| `targetunits` | **Target Units** | `~/.nikrun/sdk/targetunits/<id>/component.json` |
+| `crosstools` | **Cross-Tools** | `~/.nikrun/sdk/crosstools/<id>/component.json` |
+| `sysroot` | **Sysroot** | `~/.nikrun/sdk/sysroots/<id>/component.json` |
+
+### Common Fields
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
-| `schemaVersion` | `integer` | SDK manifest schema version (`1`). |
-| `id` | `string` | Unique SDK folder identifier (`nikrun-fpc-sdk-<ver>-<shortSha>-<hostCpu>-<hostOs>`). |
+| `schemaVersion` | `integer` | Component manifest schema version (`1`). |
+| `kind` | `compiler` \| `targetunits` \| `crosstools` \| `sysroot` | SDK component kind. |
+| `id` | `string` | Unique component identifier; also the name of its installed directory and release archive. |
+| `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
+
+### Compiler (`kind: compiler`)
+
+Free Pascal compiler for one host platform, with precompiled RTL and package units, their sources, and the generated `fpc.cfg`.
+
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `string` | `nikrun-fpc-sdk-<ver>-<shortSha>-<hostCpu>-<hostOs>`. |
 | `fpc.version` | `string` | Exact compiler version extracted from `compiler/version.pas`. |
 | `git.repo` | `string` | Upstream Free Pascal Git repository URL used for the build. |
 | `git.ref` | `string` | Tracked Git branch or tag (`release_3_2_4-branch`, `fixes_3_2`, `main`, …). |
@@ -266,7 +285,6 @@ Located at the root of every installed Free Pascal Host SDK (`~/.nikrun/sdks/<id
 | `host.os` | `string` | Host OS the compiler binaries run on (`win64`, `linux`, `darwin`). |
 | `host.cpu` | `string` | Host CPU the compiler binaries run on (`x86_64`, `aarch64`). |
 | `host.triplet` | `string` | `<host.cpu>-<host.os>`. |
-| `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
 | `paths.bin` | `string` | Relative path to toolchain binaries and generated `fpc.cfg`. |
 | `paths.fpc` | `string` | Relative path to the upstream `fpc` wrapper binary. |
 | `paths.ppc` | `string` | Relative path to the native CPU compiler backend (`ppcx64` / `ppca64`). |
@@ -276,53 +294,41 @@ Located at the root of every installed Free Pascal Host SDK (`~/.nikrun/sdks/<id
 | `paths.packagesSource` | `string` | Relative path to bundled standard package sources (`source/packages`). |
 | `paths.crossCompilers.<cpu>` | `string` *(optional)* | Relative path to companion cross-compiler binary for target CPU `<cpu>` (e.g. `ppcrossx64` / `ppcrossa64`). |
 
----
+### Target Units (`kind: targetunits`)
 
-## 4. Cross-Compilation Pack Manifests
-
-### Target Units Pack (`target-manifest.json`)
-
-Located at `~/.nikrun/targets/<id>/target-manifest.json`. Contains host-independent precompiled RTL and standard package units for a target platform.
+Host-independent precompiled RTL and standard package units for another target platform.
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
-| `schemaVersion` | `integer` | Manifest schema version (`1`). |
-| `id` | `string` | Target pack identifier (`nikrun-fpc-target-<ver>-<shortSha>-<targetCpu>-<targetOs>`). |
-| `fpc.version` | `string` | Exact Free Pascal compiler version matching the Host SDK. |
-| `git.repo` / `git.ref` / `git.commit` | `string` | Upstream Free Pascal Git coordinates (must match Host SDK `git.commit`). |
+| `id` | `string` | `nikrun-fpc-target-<ver>-<shortSha>-<targetCpu>-<targetOs>`. |
+| `fpc.version` | `string` | Exact Free Pascal compiler version matching the Compiler. |
+| `git.repo` / `git.ref` / `git.commit` | `string` | Upstream Free Pascal Git coordinates (must match the Compiler's `git.commit`). |
 | `target.os` / `target.cpu` / `target.triplet` | `string` | Target OS, CPU, and `<cpu>-<os>` triplet. |
-| `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
 | `paths.units` | `string` | Relative path to target precompiled `.ppu` and `.o` units (`units/<target.cpu>-<target.os>`). |
 
-### Cross-Tools Pack (`tools-manifest.json`)
+### Cross-Tools (`kind: crosstools`)
 
-Located at `~/.nikrun/tools/<id>/tools-manifest.json`. Contains host-executable GNU cross-binutils for linking Linux targets.
+Host-executable GNU cross-binutils for linking Linux targets.
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
-| `schemaVersion` | `integer` | Manifest schema version (`1`). |
-| `kind` | `string` | `"cross-tools"`. |
-| `id` | `string` | Unique pack identifier (e.g. `nikrun-crosstools-2.45.1-linux-x86_64-win64`). |
+| `id` | `string` | e.g. `nikrun-crosstools-2.45.1-linux-x86_64-win64`. |
 | `version` | `string` | Upstream GNU binutils version. |
-| `host.os` / `host.cpu` / `host.triplet` | `string` | Host platform where the cross-tools executables run. |
+| `host.os` / `host.cpu` / `host.triplet` | `string` | Host platform where the Cross-Tools executables run. |
 | `targetOs` | `string` | Target OS served by these tools (`linux`). |
 | `targets` | `string[]` | Supported `<cpu>-<os>` target triplets (`x86_64-linux`, `aarch64-linux`). |
-| `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
 | `paths.bin` | `string` | Relative path to the `as` / `ld` binutils directory. |
 | `paths.prefixes.<triplet>` | `string` | Tool filename prefix per target triplet (e.g. `x86_64-linux-gnu-`, `aarch64-linux-gnu-`). |
 
-### Target Sysroot Pack (`sysroot-manifest.json`)
+### Sysroot (`kind: sysroot`)
 
-Located at `~/.nikrun/sysroots/<id>/sysroot-manifest.json`. Contains a minimal host-independent C runtime sysroot for Linux targets.
+Minimal host-independent C runtime sysroot for a Linux target.
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
-| `schemaVersion` | `integer` | Manifest schema version (`1`). |
-| `kind` | `string` | `"target-sysroot"`. |
-| `id` | `string` | Unique sysroot identifier (e.g. `nikrun-sysroot-glibc-2.31-debian-11-x86_64-linux`). |
+| `id` | `string` | e.g. `nikrun-sysroot-glibc-2.31-debian-11-x86_64-linux`. |
 | `baseline` | `string` | Minimum glibc baseline (`glibc-2.31`). |
 | `distro` | `string` | Reference distribution name (`debian-11`). |
 | `target.os` / `target.cpu` / `target.triplet` | `string` | Target Linux OS, CPU, and triplet. |
-| `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
 | `paths.sysroot` | `string` | Relative path to the unpacked sysroot root directory. |
-| `paths.dynamicLinker` | `string` | Target dynamic linker path passed to FPC via `-FL` (e.g. `/lib64/ld-linux-x86-64.so.2`). |
+| `paths.dynamicLinker` | `string` | Target dynamic linker path passed to Free Pascal via `-FL` (e.g. `/lib64/ld-linux-x86-64.so.2`). |

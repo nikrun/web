@@ -6,7 +6,7 @@ import { type OsIconKey, renderOsIcon } from './os-icons.mts'
 
 const siteTitle = 'Nikrun — Modern Toolchain for Free Pascal'
 const siteDescription =
-  'Modern, zero-config toolchain for Free Pascal: portable multi-arch SDKs, declarative nik.yaml builds, LSP, and VS Code support in one tool.'
+  'Modern, zero-config toolchain for Free Pascal: portable multi-arch SDK, declarative nik.yaml builds, LSP, and VS Code support in one tool.'
 const siteUrl = 'https://nikrun.dev'
 
 const TAB_ICONS: Record<OsIconKey, string> = {

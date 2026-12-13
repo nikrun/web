@@ -34,7 +34,7 @@ nik init [<DIR>] [FLAGS]
 | `--lib`, `--library` | — | Initialize a native shared library (`library`). |
 | `--pkg`, `--package` | — | Initialize a reusable source unit collection (`package`). |
 | `--name <NAME>` | Directory name | Project or package name written to `nik.yaml`. |
-| `--fpc <VERSION>` | Highest installed SDK (or `3.2.4`) | Exact Free Pascal version written to `toolchain.fpc`. |
+| `--fpc <VERSION>` | Highest installed Compiler (or `3.2.4`) | Exact Free Pascal version written to `toolchain.fpc`. |
 | `--template <FILE>` | `~/.nikrun/template.yaml` (if present) | Blueprint YAML file applied during scaffolding. |
 | `-f`, `--force` | `false` | Overwrite an existing `nik.yaml` file. |
 | `--json` | `false` | Emit structured JSON initialization summary. |
@@ -52,12 +52,12 @@ nik build [FLAGS] [SOURCE]
 | `[SOURCE]` | *(current directory)* | Project directory or `nik.yaml`, a Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`), or an `https://` Git URL (repository, `…/blob/<ref>/<file>`, `…/tree/<ref>/<dir>`, or `…repo@<ref>`). Files and URLs are written to `./.nik/bin/<name>`. See [Running](/docs/running) for details. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
 | `--target <TRIPLET>` | *(`toolchain.target` or `native`)* | Override target platform triplet (`native`, `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`; see [Cross-Compiling](/docs/cross-compiling)). |
-| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed sysroot pack)* | Target sysroot directory override for Linux cross-linking. |
+| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed Sysroot component)* | Target sysroot directory override for Linux cross-linking. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
 | `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version` for this build, for example a CI tag such as `v0.2.0-build.16-channel.stable`. It feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the Windows `VERSIONINFO` (see [`windows`](/docs/reference/manifest#windows)). |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
-| `--offline` | `false` | Use only locally installed SDKs and cached packages in `~/.nikrun` without network access. |
+| `--offline` | `false` | Use only locally installed SDK components and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |
 | `-q`, `--quiet` | `false` | Omit the `Building …` / `Built …` progress lines from stdout; diagnostics still print (notes and hints to stderr). |
 | `--json` | `false` | Emit structured JSON build report and parsed compiler diagnostics (failed builds also include `compilerOutput` with raw compiler/linker output and report linker errors in `diagnostics`). |
@@ -76,7 +76,7 @@ nik run [FLAGS] [SOURCE] [-- PROGRAM_ARGS...]
 | `-- PROGRAM_ARGS...` | | Everything after `--` is passed unchanged to your program. |
 | `-p`, `--profile <NAME>` | `debug` | Build using the named profile from `nik.yaml`. |
 | `--target <TRIPLET>` | *(`toolchain.target` or `native`)* | Target platform triplet. Fails fast if the built binary cannot run on the host machine. |
-| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed sysroot pack)* | Target sysroot directory override for Linux cross-linking. |
+| `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed Sysroot component)* | Target sysroot directory override for Linux cross-linking. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. Cannot be combined with `[SOURCE]`. |
 | `--trust` | `false` | Run an untrusted URL source without asking (required without a terminal or when `CI` is set). The tree hash is stored in `~/.nikrun/trust.json`. |
 | `-q`, `--quiet` | `false` | `nik run`: write nothing to stdout, so it carries only your program's output (for MCP servers and other stdio protocols). Diagnostics, errors, downloads and the trust prompt go to stderr. See [Running](/docs/running#programs-that-talk-on-stdout-quiet). |
@@ -102,7 +102,7 @@ nik test [FLAGS] [FILTER...]
 | `--clean` | `false` | Delete the test build cache and force a full rebuild. |
 | `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version`; it feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) that your units under test may use. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
-| `--offline` | `false` | Use only locally installed SDKs and cached packages. |
+| `--offline` | `false` | Use only locally installed SDK components and cached packages. |
 | `-v`, `--verbose` | `false` | Print the compiler invocation and full test output. |
 | `--json` | `false` | Emit one structured JSON report on `stdout`. |
 | `--json-stream` | `false` | Emit NDJSON events on `stdout` while tests run (IDE integration). |
@@ -169,8 +169,8 @@ nik clean [FLAGS]
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory; without it, `nik` searches the current directory and its parents. |
-| `--stale` | `false` | Remove only orphaned SDK caches (SDK no longer installed in `~/.nikrun/sdks`) and unused slots older than `--max-age`. |
-| `--max-age <DAYS>` | `14` *(or `$NIKRUN_CACHE_MAX_AGE_DAYS`)* | Unused age threshold in days for `--stale` (requires `--stale`; `0` disables age-based pruning while still removing orphaned SDK caches). |
+| `--stale` | `false` | Remove only orphaned Compiler caches (Compiler no longer installed in `~/.nikrun/sdk/compilers`) and unused slots older than `--max-age`. |
+| `--max-age <DAYS>` | `14` *(or `$NIKRUN_CACHE_MAX_AGE_DAYS`)* | Unused age threshold in days for `--stale` (requires `--stale`; `0` disables age-based pruning while still removing orphaned Compiler caches). |
 | `--dry-run` | `false` | Show what would be removed and how much space would be freed without deleting anything. |
 | `--json` | `false` | Output machine-readable JSON. |
 
@@ -192,7 +192,7 @@ Active builds, tests, and running `nik lsp` sessions hold per-slot locks and are
 
 ## `inspect`
 
-Read-only inspection of `nik.yaml`, manifest schemas, and Free Pascal & Object Pascal source code without compiling or downloading SDKs or packages.
+Read-only inspection of `nik.yaml`, manifest schemas, and Free Pascal & Object Pascal source code without compiling or downloading SDK components or packages.
 
 ### `manifest`
 
@@ -223,8 +223,8 @@ nik inspect manifest [FLAGS]
 ```
 
 - `profiles` lists `debug` and `release` first, then the other profiles of `nik.yaml` in file order.
-- `targetTriplet` is the target of the installed SDK the build would use, otherwise `toolchain.target` or the host; `hostTriplet` is the target `nik` installs SDKs for on this machine.
-- `fpcVersion`, `entryPath` and `sdkId` are `null` when `nik.yaml` sets no `toolchain.fpc`, when there is no entry (for example a `package`), or when the SDK is not installed (`sdkInstalled: false`).
+- `targetTriplet` is the target of the installed Compiler the build would use, otherwise `toolchain.target` or the host; `hostTriplet` is the target `nik` installs Compilers for on this machine.
+- `fpcVersion`, `entryPath` and `sdkId` are `null` when `nik.yaml` sets no `toolchain.fpc`, when there is no entry (for example a `package`), or when the Compiler is not installed (`sdkInstalled: false`).
 
 A missing `nik.yaml`, invalid YAML or an unknown profile ends with exit code `1` and, with `--json`, `{"success":false,"exitCode":1,"error":"..."}` on `stdout`.
 
@@ -317,7 +317,7 @@ nik inspect unit <UNIT> [FLAGS]
 | `--outline` | `false` | Include parsed `interface` symbols in the output. |
 | `--no-source` | `false` | Omit verbatim `interface` source code and return metadata/outline only (`interface.source` becomes `null` in JSON). |
 | `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` with the named profile. |
-| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory (searches upwards from the current directory when omitted; falls back to standalone host SDK lookup if no `nik.yaml` exists). |
+| `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory (searches upwards from the current directory when omitted; falls back to an installed host Compiler if no `nik.yaml` exists). |
 | `--test` | `false` | Include `test.build.unitPaths`, discovered test roots, and `test.dependencies`. |
 | `--json` | `false` | Output machine-readable JSON. |
 
@@ -330,7 +330,7 @@ Resolution order and `origin` values:
 
 ```json
 {"success":true,"schemaVersion":1,"unit":"fpJson","origin":"sdk-packages","packageName":null,
- "file":"/home/runner/.nikrun/sdks/.../source/packages/fcl-json/src/fpjson.pp",
+ "file":"/home/runner/.nikrun/sdk/compilers/.../source/packages/fcl-json/src/fpjson.pp",
  "manifestPath":"/work/app/nik.yaml","profile":"debug",
  "uses":["contnrs","classes","SysUtils","variants"],
  "interface":{"startLine":22,"endLine":837,"source":null},
@@ -368,7 +368,7 @@ nik inspect symbol <QUERY> [FLAGS]
  "limit":25,"truncated":false,"manifestPath":"/work/app/nik.yaml","profile":"debug",
  "matches":[{"name":"FormatDateTime","container":null,"unit":"SysUtils","origin":"sdk-rtl",
              "packageName":null,"kind":"function","section":"interface",
-             "file":"/home/runner/.nikrun/sdks/.../source/rtl/objpas/sysutils/datih.inc",
+             "file":"/home/runner/.nikrun/sdk/compilers/.../source/rtl/objpas/sysutils/datih.inc",
              "line":164,"column":10,
              "signature":"function FormatDateTime(const FormatStr: string; DateTime: TDateTime; Options: TFormatDateTimeOptions = []): string;",
              "doc":null}]}
@@ -386,7 +386,7 @@ Download and verify all dependencies declared across `nik.yaml` (`dependencies`,
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
 | `--locked` | `false` | Require `nik.lock` to be in sync without modifying it. |
 | `--offline` | `false` | Verify strictly against `~/.nikrun/cache/pkg` without network access. |
-| `--json` | `false` | Output machine-readable JSON. |
+| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `update`
@@ -397,7 +397,7 @@ Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags w
 | :--- | :--- | :--- |
 | `[<NAME>]` | *(all packages)* | Specific dependency alias from `nik.yaml` to upgrade. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
-| `--json` | `false` | Output machine-readable JSON. |
+| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `list`
@@ -434,21 +434,21 @@ nik pkg info <URL> [--json]
 
 ## `sdk`
 
-Discover, install, update, inspect, and remove portable Free Pascal SDKs (`~/.nikrun/sdks/`) as well as Target Units Packs (`targets/`), Cross-Tools Packs (`tools/`), and Target Sysroot Packs (`sysroots/`).
+Discover, install, update, inspect, and remove the SDK components under `~/.nikrun/sdk/`: portable Free Pascal Compilers (`compilers/`), Target Units (`targetunits/`), Cross-Tools (`crosstools/`), and Sysroots (`sysroots/`).
 
 ### `list`
 
-Lists locally installed Host SDKs, Target Units Packs, Cross-Tools Packs, and Target Sysroot Packs with commit hashes, per-pack disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states).
+Lists locally installed Compilers, Target Units, Cross-Tools, and Sysroots with commit hashes, per-component disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states). The JSON output groups them under `compilers`, `targetUnits`, `crossTools`, and `sysroots`.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
-| `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed packs. |
+| `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDK components. |
 | `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`), tools version, or sysroot baseline. |
 | `--os <OS>` | *(all)* | Filter by host/target OS (`win64`, `linux`, `darwin`). |
 | `--arch <CPU>` | *(all)* | Filter by host/target CPU (`x86_64`, `aarch64`). |
-| `--target <TRIPLET>` | *(all)* | Filter cross-compilation packs by `<cpu>-<os>` triplet. |
+| `--target <TRIPLET>` | *(all)* | Filter cross-compilation components by `<cpu>-<os>` triplet. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--no-check` | `false` | Do not compare installed SDKs against the locally cached SDK index. |
+| `--no-check` | `false` | Do not compare installed Compilers against the locally cached SDK index. |
 | `--json` | `false` | Output machine-readable JSON. |
 
 ### `install`
@@ -459,33 +459,33 @@ nik sdk install [<VERSION|PATH>] [FLAGS]
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
-| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local SDK, Target Pack, Cross-Tools, or Sysroot `.zip` / directory (auto-detected from its manifest). |
-| `-f`, `--force` | `false` | Reinstall even if the matching pack is already installed. |
+| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local Compiler, Target Units, Cross-Tools, or Sysroot `.zip` / directory (detected from the `kind` in its `component.json`). |
+| `-f`, `--force` | `false` | Reinstall even if the matching SDK component is already installed. |
 | `--skip-verify` | `false` | Skip SHA-256 checksum verification. |
-| `--os <OS>` | Host OS | Target OS to use when resolving a standalone SDK (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | Host CPU | Target CPU to use when resolving a standalone SDK (`x86_64`, `aarch64`). |
-| `--target <TRIPLET>` | *(none)* | Install Host SDK plus Target Units Pack (and Cross-Tools / Target Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, or `--sysroot`. |
-| `--tools <OS>` | *(none)* | Install GNU Cross-Tools Pack for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--sysroot`. |
-| `--sysroot <TRIPLET>` | *(none)* | Install Target Sysroot Pack for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--tools`. |
+| `--os <OS>` | Host OS | Target OS to use when resolving a standalone Compiler (`win64`, `linux`, `darwin`). |
+| `--arch <CPU>` | Host CPU | Target CPU to use when resolving a standalone Compiler (`x86_64`, `aarch64`). |
+| `--target <TRIPLET>` | *(none)* | Install Compiler plus Target Units (and Cross-Tools / Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, or `--sysroot`. |
+| `--tools <OS>` | *(none)* | Install GNU Cross-Tools for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--sysroot`. |
+| `--sysroot <TRIPLET>` | *(none)* | Install Sysroot for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--tools`. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `sdks`, `targets`, `crossTools`, `sysroots`). |
+| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 #### `nik sdk install --json`
 
 ```json
 {"success":true,"nikrunHome":"/home/runner/.nikrun",
- "sdks":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","fpc":{"version":"3.2.4"},
-          "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
-          "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
- "targets":[],"crossTools":[],"sysroots":[]}
+ "compilers":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","fpc":{"version":"3.2.4"},
+           "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
+           "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
+ "targetUnits":[],"crossTools":[],"sysroots":[]}
 ```
 
-When `--target`, `--tools`, or `--sysroot` (or a local pack archive) is installed, the corresponding `targets`, `crossTools`, and `sysroots` arrays contain the installed pack entries.
+When `--target`, `--tools`, or `--sysroot` (or a local component archive) is installed, the corresponding `targetUnits`, `crossTools`, and `sysroots` arrays contain the installed component entries. (The `targets` field inside a Cross-Tools entry lists its supported target triplets.)
 
 ### `update`
 
-Compares the upstream `git.commit` of installed SDKs against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
+Compares the upstream `git.commit` of installed Compilers against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
 
 ```text
 nik sdk update [<VERSION>] [FLAGS]
@@ -498,12 +498,12 @@ nik sdk update [<VERSION>] [FLAGS]
 | `--os <OS>` | *(all)* | Filter target OS (`win64`, `linux`, `darwin`). |
 | `--arch <CPU>` | *(all)* | Filter target CPU (`x86_64`, `aarch64`). |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON. |
+| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `info` & `uninstall`
 
-`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed SDK, Target Units Pack (`--target`), Cross-Tools Pack (`--tools`), or Target Sysroot Pack (`--sysroot`) from `~/.nikrun/`.
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed Compiler, Target Units (`--target`), Cross-Tools (`--tools`), or Sysroot (`--sysroot`) from `~/.nikrun/sdk/`.
 
 ```text
 nik sdk info <VERSION> [--os <OS>] [--arch <CPU>] [--json]
@@ -533,12 +533,12 @@ nik lsp [FLAGS]
 
 - **Live Compiler Diagnostics:** Runs `ppc* -Cn` asynchronously in the background (with 250 ms debouncing) against unsaved editor buffers using an isolated overlay directory (`.nik/cache/<sdkId>/<profile>/lsp-build/overlay`), plus validation diagnostics on `nik.yaml`.
 - **Project Check on Save:** After each save, checks the whole project as `nik build` compiles it, so errors also show up in files that no open file reaches.
-- **`Go to Definition` & `Go to Declaration`:** Jumps between `interface` declarations and `implementation` bodies across project units, cached packages in `~/.nikrun/cache/pkg/`, and bundled SDK sources.
+- **`Go to Definition` & `Go to Declaration`:** Jumps between `interface` declarations and `implementation` bodies across project units, cached packages in `~/.nikrun/cache/pkg/`, and bundled Compiler sources.
 - **`Document Symbols` & `Workspace Symbols`:** Hierarchical symbols for units, classes, records, interfaces, methods, properties, constants, and routines.
 - **`Hover`, `Completion` & `Signature Help`:** Formatted declarations with PasDoc, Free Pascal compiler directive hover (`{$...}` / `(*$...*)`, including short switches, `{$mode}`, and `{$modeswitch}` with toggle state and matching `nik.yaml` setting), and context-aware completion that respects `defines`, `mode`, `modeSwitches`, and `includePaths` (plus `nik.yaml` completion and hover including `windows`, `windows.info`, and `windows.manifest` sections).
 - **`Semantic Tokens` & `Diagnostic Tags`:** AST-backed LSP 3.17 `textDocument/semanticTokens/full` (with `workspace/semanticTokens/refresh`) for namespaces, types, classes, records/structs, interfaces, enums, enum members, generic type parameters, parameters, variables, properties, routines, and non-control-flow Pascal keywords (`end`, `of`, `helper for`, `reference to`, variant-record `case`/`of`) with modifiers (`declaration`, `readonly`, `static`, `deprecated`, `defaultLibrary`), plus mapping FPC `deprecated` and unused/unreachable diagnostics to LSP `DiagnosticTag`.
 - **`Inactive Conditional Compilation Regions` (`nikrun/inactiveRegions`):** Publishes inactive `{$IFDEF}`, `{$IF}`, and `{$ELSE}` ranges resolved for the active `nik.yaml` profile and defines via the `nikrun/inactiveRegions` notification.
-- **`Inlay Hints` (`textDocument/inlayHint`):** Viewport-scoped call-site parameter names and `var`/`out`/`constref` pass-mode hints, closing `{$ENDIF}` and long procedure, method, control-flow (`if`/`while`/`for`/`case`/`try`/`with`), and `class`/`record` `end;` hints, enum ordinal values, untyped `const` literal types, and `nik.yaml` SDK/`nik.lock`/local-path hints (configured via `initializationOptions.inlayHints` and updated live via `workspace/didChangeConfiguration` and `workspace/inlayHint/refresh`).
+- **`Inlay Hints` (`textDocument/inlayHint`):** Viewport-scoped call-site parameter names and `var`/`out`/`constref` pass-mode hints, closing `{$ENDIF}` and long procedure, method, control-flow (`if`/`while`/`for`/`case`/`try`/`with`), and `class`/`record` `end;` hints, enum ordinal values, untyped `const` literal types, and `nik.yaml` compiler/`nik.lock`/local-path hints (configured via `initializationOptions.inlayHints` and updated live via `workspace/didChangeConfiguration` and `workspace/inlayHint/refresh`).
 - **Non-Blocking Manifest & Lockfile Sync:** Reloads search paths and compiler flags whenever `nik.yaml` or `nik.lock` changes, resolving cached dependencies without background downloads.
 
 ### Project Check on Save
@@ -585,7 +585,7 @@ Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`
 | `step` | `phase`, `message` | Phase transition (`general`, `index`, `resolve`, `fetch`, `download`, `verify`, `extract`, `configure`, `cleanup`). |
 | `progress` | `phase`, `title`, `bytesRead`, `totalBytes`, `percent` | Throttled transfer progress (emits the initial update, percentage changes, updates spaced by at least 100 ms, and the final `100%`; `percent` is `null` when `totalBytes <= 0`). |
 | `log` | `level`, `message` | Informational note (`"info"`) or warning (`"warn"`) emitted during the operation. |
-| `done` | `success`, … | Terminal success event (`success: true`) carrying the same result fields as `--json` for that command (`nikrunHome`, `sdks`, `targets`, `crossTools`, `sysroots` for `sdk install`; `nikrunHome`, `updatedCount`, `upToDateCount`, `sdks` for `sdk update`; `manifestPath`, `lockPath`, `lockUpdated`, `packages` for `pkg fetch` / `pkg update`). |
+| `done` | `success`, … | Terminal success event (`success: true`) carrying the same result fields as `--json` for that command (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots` for `sdk install`; `nikrunHome`, `updatedCount`, `upToDateCount`, `compilers` for `sdk update`; `manifestPath`, `lockPath`, `lockUpdated`, `packages` for `pkg fetch` / `pkg update`). |
 | `error` | `success`, `exitCode`, `error` | Terminal failure event (`success: false`) with exit status and error message. |
 
 ```text
@@ -593,7 +593,7 @@ Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`
 {"event":"step","phase":"download","message":"Downloading nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux.zip..."}
 {"event":"progress","phase":"download","title":"Downloading","bytesRead":5242880,"totalBytes":41943040,"percent":13}
 {"event":"log","level":"info","message":"Verified SHA-256 checksum."}
-{"event":"done","success":true,"nikrunHome":"/home/runner/.nikrun","sdks":[...],"targets":[],"crossTools":[],"sysroots":[]}
+{"event":"done","success":true,"nikrunHome":"/home/runner/.nikrun","compilers":[...],"targetUnits":[],"crossTools":[],"sysroots":[]}
 ```
 
 ## Exit Codes

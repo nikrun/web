@@ -63,15 +63,15 @@ Pass `--manifest <path>` or `--profile <name>` in `args` when you want to pin a 
 
 | Tool | Key Parameters | Description |
 | :--- | :--- | :--- |
-| `project_overview` | `manifest?`, `profile?` | Inspect resolved `nik.yaml` metadata, artifact kind, available profiles, entry point, target/host triplets, and installed Free Pascal SDK status. |
+| `project_overview` | `manifest?`, `profile?` | Inspect resolved `nik.yaml` metadata, artifact kind, available profiles, entry point, target/host triplets, and installed Free Pascal Compiler status. |
 | `manifest_schema` | `section?` | Return `nik.yaml` schema keys, value types, defaults, enum values, and FPC flags without reading project files (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). |
 | `inspect_outline` | `file`, `manifest?`, `profile?`, `test_context?`, `interface_only?` | Parse a Free Pascal file (`.pas`, `.pp`, `.lpr`) and return its module kind/name, `interface`/`implementation` `uses` clauses, and hierarchical symbols with 1-based ranges. |
-| `inspect_unit` | `unit`, `manifest?`, `profile?`, `test_context?`, `include_source?`, `include_outline?` | Resolve a Free Pascal unit across the project, dependencies, or installed FPC SDK (`rtl`/`packages`) and return its file, `uses` list, interface bounds, optional verbatim `interface` source (`include_source`), and parsed interface symbol outline (`include_outline`, default `true`). |
+| `inspect_unit` | `unit`, `manifest?`, `profile?`, `test_context?`, `include_source?`, `include_outline?` | Resolve a Free Pascal unit across the project, dependencies, or installed Free Pascal Compiler (`rtl`/`packages`) and return its file, `uses` list, interface bounds, optional verbatim `interface` source (`include_source`), and parsed interface symbol outline (`include_outline`, default `true`). |
 | `lookup_symbol` | `query`, `unit?`, `scope?`, `exact?`, `all_sections?`, `limit?`, `manifest?`, `profile?`, `test_context?` | Search Free Pascal declarations (`query` or `Unit.Symbol`) across `project`, `deps`, `sdk`, or `all`, returning declaration file/line, Pascal signature, and PasDoc documentation (`limit` `1`–`200`, default `25`). |
-| `check_project` | `file?`, `manifest?`, `profile?`, `test_context?`, `clean?` | Run a fast syntax and type check (`-Cn`, no executable linked) for a specific Pascal file or the whole project/package test target and return structured compiler diagnostics (`diagnostics`, counts, `linesCompiled`, `durationMs`). Uses the isolated LSP check cache and requires the pinned SDK to be installed. |
+| `check_project` | `file?`, `manifest?`, `profile?`, `test_context?`, `clean?` | Run a fast syntax and type check (`-Cn`, no executable linked) for a specific Pascal file or the whole project/package test target and return structured compiler diagnostics (`diagnostics`, counts, `linesCompiled`, `durationMs`). Uses the isolated LSP check cache and requires the pinned Compiler to be installed. |
 
 ::: info Read-only & check-only boundary
-`nik mcp` never downloads SDKs or packages, edits `nik.lock`, links executables, or runs test suites. Keep using `nik build --json`, `nik pkg fetch --json`, and `nik test --json` to fetch dependencies, produce build artifacts, or run tests.
+`nik mcp` never downloads SDK components or packages, edits `nik.lock`, links executables, or runs test suites. Keep using `nik build --json`, `nik pkg fetch --json`, and `nik test --json` to fetch dependencies, produce build artifacts, or run tests.
 :::
 
 ## Headless & Isolation Guarantees
@@ -135,10 +135,10 @@ See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
     "sdkId": "nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
     "fpcVersion": "3.2.4",
     "targetTriplet": "x86_64-linux",
-    "installPath": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
+    "installPath": "/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
     "sdkInstalled": false,
-    "compilerBinary": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/ppcx64",
-    "fpcCfg": "/home/runner/.nikrun/sdks/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/fpc.cfg"
+    "compilerBinary": "/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/ppcx64",
+    "fpcCfg": "/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux/bin/x86_64-linux/fpc.cfg"
   },
   "output": {
     "binaryPath": "/work/my-app/.nik/bin/my-app",
@@ -167,11 +167,11 @@ See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
 ### Testing JSON Output
 
-`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned SDK, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
+`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned Free Pascal Compiler, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
 
 ```bash
 nik test --locked --json                       # One structured report on stdout
-nik test --list --json                         # Discover tests without compiling (no SDK needed)
+nik test --list --json                         # Discover tests without compiling (no Compiler needed)
 nik test --json-stream                         # NDJSON events while tests run
 nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
 ```
@@ -192,11 +192,11 @@ See the [NDJSON Progress Stream reference](/docs/reference/cli#ndjson-progress-s
 
 When the `nik` MCP server (`nik mcp`) is configured, call its tools (`project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`) directly instead of shelling out to `nik inspect`; fall back to the equivalent `nik inspect ... --json` commands when MCP is not connected.
 
-1. **Inspect the project & schema without side effects:** Call `project_overview` / `manifest_schema` (or run `nik inspect manifest --json` / `nik inspect schema [--section <name>] --json`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, whether the pinned SDK is installed, and exact `nik.yaml` keys, defaults, or enum values.
-2. **Fast check or build with `nik`, never raw `fpc`:** Call `check_project` during edits for fast `-Cn` type checking, and run `nik build --json` when producing binaries so `nik` provisions the exact pinned SDK, applies `nik.yaml` overlays, and returns structured diagnostics.
+1. **Inspect the project & schema without side effects:** Call `project_overview` / `manifest_schema` (or run `nik inspect manifest --json` / `nik inspect schema [--section <name>] --json`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, whether the pinned Compiler is installed, and exact `nik.yaml` keys, defaults, or enum values.
+2. **Fast check or build with `nik`, never raw `fpc`:** Call `check_project` during edits for fast `-Cn` type checking, and run `nik build --json` when producing binaries so `nik` provisions the exact pinned Compiler (and any cross-compilation SDK components), applies `nik.yaml` overlays, and returns structured diagnostics.
 3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
 4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
-5. **Ground Free Pascal APIs with MCP or `nik inspect`:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1` or reading entire implementation files just to find a signature. Use `inspect_outline` (`nik inspect outline <file> --interface-only --json`), `inspect_unit` (`nik inspect unit <Unit> --no-source --outline --json`), and `lookup_symbol` (`nik inspect symbol <Query> --unit <Unit> --json` / `--scope sdk --exact --json`) to retrieve exact signatures and PasDoc comments from the project, dependencies, and pinned SDK (`source/rtl` and `source/packages`).
+5. **Ground Free Pascal APIs with MCP or `nik inspect`:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1` or reading entire implementation files just to find a signature. Use `inspect_outline` (`nik inspect outline <file> --interface-only --json`), `inspect_unit` (`nik inspect unit <Unit> --no-source --outline --json`), and `lookup_symbol` (`nik inspect symbol <Query> --unit <Unit> --json` / `--scope sdk --exact --json`) to retrieve exact signatures and PasDoc comments from the project, dependencies, and pinned Compiler (`source/rtl` and `source/packages`).
 
 ### Project `AGENTS.md` Snippet
 

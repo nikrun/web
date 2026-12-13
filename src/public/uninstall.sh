@@ -72,7 +72,7 @@ for rc in "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile";
     fi
 done
 
-# 3. Ask user whether to also remove SDKs, cache, and config inside ~/.nikrun
+# 3. Ask user whether to also remove SDK components, cache, and config inside ~/.nikrun
 if [ -d "$NIKRUN_HOME_DIR" ]; then
     OTHER_ITEMS=()
     while IFS= read -r entry; do
@@ -92,7 +92,7 @@ if [ -d "$NIKRUN_HOME_DIR" ]; then
     elif [ "$NON_INTERACTIVE" -eq 0 ] && [ -z "${CI:-}" ] && [ -t 1 ] && [ -r /dev/tty ]; then
         echo ""
         echo "Additional toolchain data found in $NIKRUN_HOME_DIR: ${OTHER_ITEMS[*]}"
-        printf "Also remove installed Free Pascal SDKs, cache, and config in '%s'? [y/N]: " "$NIKRUN_HOME_DIR" > /dev/tty
+        printf "Also remove installed Free Pascal SDK components, cache, and config in '%s'? [y/N]: " "$NIKRUN_HOME_DIR" > /dev/tty
         IFS= read -r ANSWER < /dev/tty || ANSWER=""
         case "$ANSWER" in
             y|Y|yes|YES|j|J|ja|JA)
@@ -106,7 +106,7 @@ if [ -d "$NIKRUN_HOME_DIR" ]; then
         echo "Removed $NIKRUN_HOME_DIR completely."
     else
         rm -f "$LOCAL_UNINSTALL" 2>/dev/null || true
-        echo "Kept SDKs and user data in $NIKRUN_HOME_DIR."
+        echo "Kept SDK and user data in $NIKRUN_HOME_DIR."
     fi
 fi
 

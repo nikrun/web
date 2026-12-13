@@ -1,7 +1,7 @@
 {
   "$schema": "../../scene-runner/schema/scene.schema.json",
   "id": "sdks",
-  "description": "Installing a portable Free Pascal SDK with nik sdk install 3.2.4",
+  "description": "Installing a portable Free Pascal Compiler with nik sdk install 3.2.4",
   "isolatedNikrunHome": "../.tmp-nikrun",
   "sidebar": false,
   "crop": {

@@ -85,7 +85,7 @@ You can also switch `toolchain.fpc` inside a profile—for example, defining a `
 
 ## Platform Targets (`targets:`)
 
-The `targets:` section applies platform-specific settings automatically based on the target SDK's CPU and OS. Supported target keys:
+The `targets:` section applies platform-specific settings automatically based on the target CPU and OS. Supported target keys:
 
 - **OS family:** `unix` (matches both `linux` and `darwin`)
 - **OS:** `windows` (or `win64`), `linux`, `macos` (or `darwin`)

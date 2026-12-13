@@ -4,7 +4,7 @@
 
 ### Can I build commercial or proprietary software?
 
-**No.** Compiling, analyzing, or scaffolding your code with `nik`, `nik lsp`, the Nikrun VS Code extension, and Nikrun's portable Free Pascal SDKs imposes **zero Nikrun licensing obligations** on your source code or compiled binaries. You can distribute your software under any open-source, commercial, or closed-source proprietary license.
+**No.** Compiling, analyzing, or scaffolding your code with `nik`, `nik lsp`, the Nikrun VS Code extension, and Nikrun's portable Free Pascal SDK imposes **zero Nikrun licensing obligations** on your source code or compiled binaries. You can distribute your software under any open-source, commercial, or closed-source proprietary license.
 
 ### Component Overview
 
@@ -22,10 +22,10 @@
 
 ### How does `nik lsp` analyze Object Pascal code under the hood?
 
-`nik lsp` combines two engines configured directly from `nik.yaml` and `sdk-manifest.json`:
+`nik lsp` combines two engines configured directly from `nik.yaml` and `component.json`:
 
 1. **Real compiler checks (`ppc* -Cn`):** Runs the project's exact Free Pascal compiler backend asynchronously against isolated unsaved-buffer overlays to produce 100% accurate compiler errors, warnings, notes, and hints.
-2. **Embedded Lazarus CodeTools & AST analyzers:** Statically embeds Lazarus `CodeTools` (driven by the active profile's `defines`, `mode`, `modeSwitches`, `unitPaths`, `includePaths`, and bundled SDK `source/rtl` & `source/packages` trees) to power AST indexing, `Document Symbols`, `Workspace Symbols`, `Go to Definition`, `Go to Declaration`, formatted `Hover` signatures (including Free Pascal compiler directives), `Signature Help`, `Completion`, AST-backed `Semantic Tokens` and `Diagnostic Tags` (`deprecated` / unused), inactive conditional compilation regions, and `Inlay Hints`.
+2. **Embedded Lazarus CodeTools & AST analyzers:** Statically embeds Lazarus `CodeTools` (driven by the active profile's `defines`, `mode`, `modeSwitches`, `unitPaths`, `includePaths`, and bundled Compiler `source/rtl` & `source/packages` trees) to power AST indexing, `Document Symbols`, `Workspace Symbols`, `Go to Definition`, `Go to Declaration`, formatted `Hover` signatures (including Free Pascal compiler directives), `Signature Help`, `Completion`, AST-backed `Semantic Tokens` and `Diagnostic Tags` (`deprecated` / unused), inactive conditional compilation regions, and `Inlay Hints`.
 
 ---
 
@@ -39,7 +39,7 @@ Open a **new** terminal window so your updated user `PATH` (`~/.nikrun/bin`) tak
 
 Nikrun never falls back silently to a different Free Pascal version than the one pinned in `nik.yaml`.
 
-`nik build` automatically downloads and SHA-256-verifies missing SDKs unless `--offline` is passed. However, `nik lsp` (and `nik build --offline`) never triggers background network downloads on its own—so if you open a project in an editor before building it, install the requested SDK via the VS Code status bar, run `nik build`, or install it explicitly:
+`nik build` automatically downloads and SHA-256-verifies missing SDK components unless `--offline` is passed. However, `nik lsp` (and `nik build --offline`) never triggers background network downloads on its own—so if you open a project in an editor before building it, install the requested Compiler via the VS Code Language Status menu, run `nik build`, or install it explicitly:
 
 ```bash
 nik sdk install 3.2.4
@@ -51,7 +51,7 @@ Free Pascal links native binaries against the host C library startup files on Li
 
 ### Linker or SDK sysroot errors after a macOS / Xcode update
 
-Each Nikrun SDK records the macOS SDK sysroot (`-XR`) inside its generated `fpc.cfg` at installation time. After upgrading Xcode or Command Line Tools (`xcode-select --install`), regenerate the SDK configuration with:
+Each Nikrun Compiler records the macOS SDK sysroot (`-XR`) inside its generated `fpc.cfg` at installation time. After upgrading Xcode or Command Line Tools (`xcode-select --install`), regenerate the Compiler configuration with:
 
 ```bash
 nik sdk install <version> --force

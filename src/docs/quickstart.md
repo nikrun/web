@@ -24,15 +24,15 @@ curl -fsSL https://nikrun.dev/install.sh | bash
 
 *(Open a new terminal session if `nik` is not yet on your session `PATH`. See [Installation](/docs/installation) for `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation.)*
 
-## 2. Install a Free Pascal SDK
+## 2. Install a Free Pascal Compiler
 
-Download and verify Free Pascal `3.2.4` into `~/.nikrun/sdks/`:
+Download and verify Free Pascal `3.2.4` into `~/.nikrun/sdk/compilers/`:
 
 ```bash
 nik sdk install 3.2.4
 ```
 
-*(Optional: if you skip this step, `nik build` automatically downloads and SHA-256-verifies the Free Pascal SDK version pinned in `nik.yaml`. Installing an SDK upfront ensures `nik init` picks that version by default—and lets you install trunk `3.3.1` alongside it via `nik sdk install 3.3.1`.)*
+*(Optional: if you skip this step, `nik build` automatically downloads and SHA-256-verifies the Free Pascal Compiler version pinned in `nik.yaml`. Installing a Compiler upfront ensures `nik init` picks that version by default—and lets you install trunk `3.3.1` alongside it via `nik sdk install 3.3.1`.)*
 
 ## 3. Initialize a Project
 
@@ -112,4 +112,4 @@ nik run
 
 ## 5. Open in VS Code
 
-Install the official **Nikrun — Free Pascal & Object Pascal** extension in VS Code and open the `hello-nikrun` folder. `nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, and status-bar switchers for SDK versions and profiles with zero extra configuration.
+Install the official **Nikrun — Free Pascal & Object Pascal** extension in VS Code and open the `hello-nikrun` folder. `nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, and Language Status switchers for compiler versions and profiles with zero extra configuration.

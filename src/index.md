@@ -5,7 +5,7 @@ title: Nikrun — Modern Toolchain for Free Pascal
 hero:
   name: Nikrun
   text: Modern, zero-config toolchain for Free Pascal.
-  tagline: One standalone native binary (<code>nik</code>) uniting portable multi-arch Free Pascal SDKs, declarative builds (<code>nik.yaml</code>), decentralized packages, and a built-in Language Server strictly in user scope.
+  tagline: One standalone native binary (<code>nik</code>) uniting a portable multi-arch Free Pascal SDK, declarative builds (<code>nik.yaml</code>), decentralized packages, and a built-in Language Server strictly in user scope.
   actions:
     - theme: brand
       text: Quickstart
@@ -22,8 +22,8 @@ features:
     details: Install <code>nik</code> with a single command strictly in user scope (<code>~/.nikrun</code>) — no admin privileges, no global <code>PATH</code> or <code>/etc/fpc.cfg</code> edits. Go from zero to your first Free Pascal project in seconds.
     link: /docs/installation
     linkText: Installation
-  - title: Multi-Version & Multi-Arch SDKs
-    details: Install SHA-256-verified Free Pascal <code>3.2.2</code>, <code>3.2.4</code>, and nightly <code>3.3.1</code> archives side by side in seconds across Windows, Linux, and macOS (<code>x86_64</code> & <code>aarch64</code>).
+  - title: Multi-Version & Multi-Arch SDK
+    details: Install SHA-256-verified Free Pascal <code>3.2.2</code>, <code>3.2.4</code>, and nightly <code>3.3.1</code> Compilers side by side in seconds across Windows, Linux, and macOS (<code>x86_64</code> & <code>aarch64</code>), plus cross-compilation components on demand.
     link: /docs/sdks
     linkText: SDK Guide
   - title: Declarative Builds
@@ -68,12 +68,12 @@ See [Installation](/docs/installation) for `insider` pre-release channels, versi
 
 ## Workflow in 60 Seconds
 
-Provision a prebuilt Free Pascal SDK, scaffold a declarative `nik.yaml` manifest, and compile an optimized native binary into `.nik/bin/` while keeping `.ppu` and `.o` artifacts isolated in `.nik/cache/`:
+Provision a prebuilt Free Pascal Compiler, scaffold a declarative `nik.yaml` manifest, and compile an optimized native binary into `.nik/bin/` while keeping `.ppu` and `.o` artifacts isolated in `.nik/cache/`:
 
 ::: code-group
 
 ```bash [Terminal]
-# Optional: pre-install Free Pascal 3.2.4 (nik build also installs missing SDKs automatically)
+# Optional: pre-install Free Pascal 3.2.4 (nik build also installs missing SDK components automatically)
 nik sdk install 3.2.4
 
 # Create project layout & manifest
@@ -105,12 +105,12 @@ program:
 
 ## Toolchain & Platforms
 
-Both the `nik` CLI and prebuilt Free Pascal SDKs run natively across 64-bit desktop, server, and CI environments:
+Both the `nik` CLI and prebuilt Free Pascal Compilers run natively across 64-bit desktop, server, and CI environments:
 
 | Name | Repository | Description |
 | :--- | :--- | :--- |
-| **`nik` CLI** | [`nikrun/cli`](https://github.com/nikrun/cli) | Dependency-free native Object Pascal binary managing SDKs, scaffolding, builds, packages, and `nik lsp`. |
-| **Free Pascal SDKs** | [`nikrun/sdk`](https://github.com/nikrun/sdk) | Automated portable SDK builds (`3.2.2` to nightly `3.3.1`) for `x86_64` and `aarch64` across Windows, Linux, and macOS. |
+| **`nik` CLI** | [`nikrun/cli`](https://github.com/nikrun/cli) | Dependency-free native Object Pascal binary managing the SDK, scaffolding, builds, packages, and `nik lsp`. |
+| **Nikrun SDK** | [`nikrun/sdk`](https://github.com/nikrun/sdk) | Automated portable Compiler, Target Units, Cross-Tools, and Sysroot builds (`3.2.2` to nightly `3.3.1`) for `x86_64` and `aarch64` across Windows, Linux, and macOS. |
 | **Nikrun for VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension (`nikrun.vscode`) with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Activity Bar views, Language Status switchers, and `nik.yaml` validation. |
 | **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 

@@ -47,7 +47,7 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
   },
   sdks: {
     type: 'video',
-    defaultAlt: 'Installing a portable Free Pascal SDK with nik sdk install 3.2.4',
+    defaultAlt: 'Installing a portable Free Pascal Compiler with nik sdk install 3.2.4',
     light: {
       mp4: '/docs-shots/sdks-light.mp4',
       webm: '/docs-shots/sdks-light.webm',
@@ -115,7 +115,7 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
   },
   'vscode-sidebar': {
     type: 'video',
-    defaultAlt: 'Nikrun Sidebar in VS Code showing Projects, Dependencies, and installing a Free Pascal SDK',
+    defaultAlt: 'Nikrun Sidebar in VS Code showing Projects, Dependencies, and installing a Free Pascal Compiler',
     light: {
       mp4: '/docs-shots/vscode-sidebar-light.mp4',
       webm: '/docs-shots/vscode-sidebar-light.webm',

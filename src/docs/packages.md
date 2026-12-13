@@ -229,7 +229,7 @@ Publishing a Nikrun package requires no central registry account—any Git repos
    ```bash
    nik init my-utils --pkg
    ```
-2. Declare exported `unitPaths` (and optional `includePaths` or `dependencies`) in `nik.yaml`. Unlike `program` and `library` projects, **`toolchain.fpc` is optional on `package` manifests** because consuming applications compile package units using their own pinned Free Pascal SDK (when you open a package standalone in an editor, `nik lsp` uses `toolchain.fpc` if present or falls back to an installed host SDK):
+2. Declare exported `unitPaths` (and optional `includePaths` or `dependencies`) in `nik.yaml`. Unlike `program` and `library` projects, **`toolchain.fpc` is optional on `package` manifests** because consuming applications compile package units using their own pinned Free Pascal Compiler (when you open a package standalone in an editor, `nik lsp` uses `toolchain.fpc` if present or falls back to an installed host Compiler):
    ```yaml
    schemaVersion: 1
 

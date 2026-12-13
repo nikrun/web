@@ -18,7 +18,7 @@ For machine-readable `--json` / `--json-stream` schemas and LLM-ready documentat
 
 ## Testing in CI
 
-`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned SDK, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
+`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned Free Pascal Compiler, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
 
 ```bash
 nik test --locked
@@ -29,7 +29,7 @@ See [Testing](/docs/testing) for writing tests and [AI Agents](/docs/ai-agents#t
 
 ## GitHub Actions
 
-Use the official [`nikrun/github-setup`](https://github.com/nikrun/github-setup) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal SDK pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
+Use the official [`nikrun/github-setup`](https://github.com/nikrun/github-setup) action to install `nik` into `~/.nikrun/bin` and add it to `GITHUB_PATH`, then run `nik build --locked` to automatically provision the Free Pascal Compiler pinned in `nik.yaml`, verify `nik.lock` integrity, and compile across Linux, macOS, and Windows (`x86_64` & `aarch64`).
 
 See [`nikrun/examples`](https://github.com/nikrun/examples) for complete example projects built, tested and run on a 6-target matrix.
 
@@ -83,25 +83,22 @@ If you want one CI runner to produce release binaries for multiple platforms wit
           nik build -p release --locked --target aarch64-linux
 ```
 
-`nik` automatically installs the required Target Units Packs (`~/.nikrun/targets`), Cross-Tools Packs (`~/.nikrun/tools`), and Linux Target Sysroot Packs (`~/.nikrun/sysroots`) and outputs each artifact into `.nik/bin/<targetTriplet>/`.
+`nik` automatically installs the required Target Units (`~/.nikrun/sdk/targetunits`), Cross-Tools (`~/.nikrun/sdk/crosstools`), and Linux Sysroots (`~/.nikrun/sdk/sysroots`) and outputs each artifact into `.nik/bin/<targetTriplet>/`.
 
-### Caching SDKs & Packages
+### Caching the SDK & Packages
 
-To persist downloaded toolchains and packages across workflow runs, combine `nikrun/github-setup` with `actions/cache`:
+To persist downloaded SDK components and packages across workflow runs, combine `nikrun/github-setup` with `actions/cache`:
 
 ```yaml
       - uses: actions/checkout@v7
 
       - uses: nikrun/github-setup@v1
 
-      - name: Cache Nikrun SDKs & Packages
+      - name: Cache Nikrun SDK & Packages
         uses: actions/cache@v4
         with:
           path: |
-            ~/.nikrun/sdks
-            ~/.nikrun/targets
-            ~/.nikrun/tools
-            ~/.nikrun/sysroots
+            ~/.nikrun/sdk
             ~/.nikrun/cache/pkg
           key: nikrun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('nik.yaml', 'nik.lock') }}
           restore-keys: |
@@ -132,7 +129,7 @@ build-linux:
   cache:
     key: "nikrun-$CI_RUNNER_EXECUTABLE_ARCH"
     paths:
-      - .nikrun-home/sdks/
+      - .nikrun-home/sdk/
       - .nikrun-home/cache/pkg/
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends curl ca-certificates binutils

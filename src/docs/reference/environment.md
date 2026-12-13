@@ -8,10 +8,10 @@ Complete reference of filesystem locations and environment variables used by Nik
 
 | Variable | CLI Equivalent | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `NIKRUN_HOME` | `--nikrun-home <DIR>` | `~/.nikrun` (`%USERPROFILE%\.nikrun`) | Root directory for `bin/`, `sdks/`, `cache/`, and `template.yaml`. |
+| `NIKRUN_HOME` | `--nikrun-home <DIR>` | `~/.nikrun` (`%USERPROFILE%\.nikrun`) | Root directory for `bin/`, `sdk/`, `cache/`, and `template.yaml`. |
 | `NIKRUN_SDK_INDEX_URL` | `--index-url <URL>` | `https://github.com/nikrun/sdk/releases/download/latest/index.json` | Remote URL or local file path for the SDK Index (`index.json`). |
-| `NIKRUN_SYSROOT` | `--sysroot <DIR>` *(on `nik build` / `nik run`)* | *(managed sysroot pack)* | Custom Linux target sysroot directory override for cross-linking. |
-| `NIKRUN_CACHE_MAX_AGE_DAYS` | `--max-age <DAYS>` *(for `nik clean --stale`)* | `14` | Unused age threshold in days for automatic cache pruning and `nik clean --stale` (`0` disables age-based pruning while still removing orphaned SDK caches). |
+| `NIKRUN_SYSROOT` | `--sysroot <DIR>` *(on `nik build` / `nik run`)* | *(managed Sysroot component)* | Custom Linux target sysroot directory override for cross-linking. |
+| `NIKRUN_CACHE_MAX_AGE_DAYS` | `--max-age <DAYS>` *(for `nik clean --stale`)* | `14` | Unused age threshold in days for automatic cache pruning and `nik clean --stale` (`0` disables age-based pruning while still removing orphaned Compiler caches). |
 | `NO_COLOR` | `--no-color` | *(unset)* | Disables ANSI colors and terminal styling when set to any non-empty value. |
 | `CI` | *(auto-detected)* | *(unset)* | Switches `nik` to non-interactive headless output when set. `nik run <url>` also treats it as "no terminal" and requires `--trust` for untrusted sources. |
 
@@ -33,24 +33,25 @@ Default root:
 ~/.nikrun/
 ├── bin/
 │   └── nik(.exe)                    # Standalone Nikrun CLI executable
-├── sdks/
-│   └── nikrun-fpc-sdk-<ver>-<sha>-<hostCpu>-<hostOs>/
-│       ├── sdk-manifest.json        # Host SDK Manifest
-│       ├── bin/<cpu>-<os>/          # ppc*, ppcross*, fpc, binutils & isolated fpc.cfg
-│       ├── units/<cpu>-<os>/        # Precompiled host .ppu & .o units
-│       └── source/                  # Clean rtl/ and packages/ Pascal sources
-├── targets/
-│   └── nikrun-fpc-target-<ver>-<sha>-<targetCpu>-<targetOs>/
-│       ├── target-manifest.json     # Target Units Pack Manifest
-│       └── units/<cpu>-<os>/        # Precompiled target .ppu & .o units
-├── tools/
-│   └── nikrun-crosstools-<ver>-linux-<hostTriplet>/
-│       ├── tools-manifest.json      # Cross-Tools Pack Manifest
-│       └── bin/                     # GNU cross-binutils (<target>-gnu-as/ld)
-├── sysroots/
-│   └── nikrun-sysroot-<baseline>-<distro>-<targetTriplet>/
-│       ├── sysroot-manifest.json    # Target Sysroot Pack Manifest
-│       └── sysroot/                 # Minimal Linux target runtime sysroot
+├── sdk/                             # SDK: all installed SDK components
+│   ├── compilers/
+│   │   └── nikrun-fpc-sdk-<ver>-<sha>-<hostCpu>-<hostOs>/
+│   │       ├── component.json       # Component Manifest (kind: compiler)
+│   │       ├── bin/<cpu>-<os>/      # ppc*, ppcross*, fpc, binutils & isolated fpc.cfg
+│   │       ├── units/<cpu>-<os>/    # Precompiled host .ppu & .o units
+│   │       └── source/              # Clean rtl/ and packages/ Pascal sources
+│   ├── targetunits/
+│   │   └── nikrun-fpc-target-<ver>-<sha>-<targetCpu>-<targetOs>/
+│   │       ├── component.json       # Component Manifest (kind: targetunits)
+│   │       └── units/<cpu>-<os>/    # Precompiled target .ppu & .o units
+│   ├── crosstools/
+│   │   └── nikrun-crosstools-<ver>-linux-<hostTriplet>/
+│   │       ├── component.json       # Component Manifest (kind: crosstools)
+│   │       └── bin/                 # GNU cross-binutils (<target>-gnu-as/ld)
+│   └── sysroots/
+│       └── nikrun-sysroot-<baseline>-<distro>-<targetTriplet>/
+│           ├── component.json       # Component Manifest (kind: sysroot)
+│           └── sysroot/             # Minimal Linux target runtime sysroot
 ├── cache/
 │   ├── pkg/                         # Immutable Package Cache (downloaded Git/archive deps)
 │   └── run/                         # Work copies and generated manifests for 'nik run' / 'nik build' with a file or URL source

@@ -22,10 +22,10 @@ test('normalizeOs validates and normalizes supported OS names', () => {
 test('toWindowsNikrunPath converts ~/.nikrun paths and rejects unrelated tokens', () => {
   assert.equal(toWindowsNikrunPath('~/.nikrun'), '%USERPROFILE%\\.nikrun')
   assert.equal(toWindowsNikrunPath('~/.nikrun/'), '%USERPROFILE%\\.nikrun\\')
-  assert.equal(toWindowsNikrunPath('~/.nikrun/sdks/'), '%USERPROFILE%\\.nikrun\\sdks\\')
+  assert.equal(toWindowsNikrunPath('~/.nikrun/sdk/'), '%USERPROFILE%\\.nikrun\\sdk\\')
   assert.equal(
-    toWindowsNikrunPath('~/.nikrun/sdks/<id>/sdk-manifest.json'),
-    '%USERPROFILE%\\.nikrun\\sdks\\<id>\\sdk-manifest.json'
+    toWindowsNikrunPath('~/.nikrun/sdk/compilers/<id>/component.json'),
+    '%USERPROFILE%\\.nikrun\\sdk\\compilers\\<id>\\component.json'
   )
   assert.equal(toWindowsNikrunPath('~/.nikrun/bin/nik'), '%USERPROFILE%\\.nikrun\\bin\\nik.exe')
 
