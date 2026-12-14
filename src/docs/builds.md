@@ -80,7 +80,12 @@ Because the build cache is isolated per directory, Compiler, profile (cross-buil
 
 On its own, the Free Pascal compiler only compares `.pas` source timestamps against existing `.ppu` files—so editing `defines`, dialect switches, optimization levels, or search paths in `nik.yaml` without touching source files could otherwise leave stale `.ppu` units in place.
 
-`nik` tracks `nik.yaml` alongside all effective compiler flags for each cache directory and automatically refreshes that profile's cached units whenever your build configuration changes. You never need to run `--clean` after editing `nik.yaml`; pass `--clean` only when you explicitly want to force a full rebuild from scratch (`-B`).
+`nik` fingerprints the inputs that compiled units actually depend on—the Compiler binary, its `fpc.cfg`, the target platform, and all unit-affecting compiler flags—and automatically empties that slot's `units/` cache when any of them change:
+
+- **Compile-affecting changes** (`defines`, dialect/mode switches, optimization, checks, debug format, search paths) refresh cached units automatically without requiring `--clean`.
+- **Metadata and link-only changes** (`version`, `description`, `--build-version`, `output`, `libraryPaths`, `linkLibraries`, `linkerArgs`, `stripSymbols`) keep all cached `.ppu` units intact—only `nikmanifest` is regenerated (if used) and the binary is relinked.
+
+You never need `--clean` after editing `nik.yaml`, switching profiles, or running in CI on a fresh checkout (`nik build --locked` already starts with an empty cache). Reserve `nik build --clean` (which deletes the slot cache **and** passes `-B` to `ppc*`) for forcing a full rebuild when stray `.ppu` / `.o` files exist directly in source folders outside `.nik/cache/` or when troubleshooting compiler `.ppu` checksum issues.
 
 ### Automatic Pruning & `nik clean`
 
