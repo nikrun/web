@@ -280,7 +280,7 @@ Free Pascal compiler for one host platform, with precompiled RTL and package uni
 | `id` | `string` | `nikrun-fpc-sdk-<ver>-<shortSha>-<hostCpu>-<hostOs>`. |
 | `fpc.version` | `string` | Exact compiler version extracted from `compiler/version.pas`. |
 | `git.repo` | `string` | Upstream Free Pascal Git repository URL used for the build. |
-| `git.ref` | `string` | Tracked Git branch or tag (`release_3_2_4-branch`, `fixes_3_2`, `main`, …). |
+| `git.ref` | `string` | Tracked Git branch or tag (`release_3_2_4`, `fixes_3_2`, `main`, …). |
 | `git.commit` | `string` | Exact 40-character upstream Git commit SHA. |
 | `host.os` | `string` | Host OS the compiler binaries run on (`win64`, `linux`, `darwin`). |
 | `host.cpu` | `string` | Host CPU the compiler binaries run on (`x86_64`, `aarch64`). |
