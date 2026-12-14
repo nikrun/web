@@ -51,12 +51,6 @@ export function shouldSkipOsAutoPath(contextText) {
 }
 
 export function buildOsTooltip({ win = '', linux = '', macos = '' }) {
-  if (linux === macos) {
-    return `Windows: ${win}\nLinux / macOS: ${linux}`
-  }
-  if (win === linux) {
-    return `Windows / Linux: ${win}\nmacOS: ${macos}`
-  }
   return `Windows: ${win}\nLinux: ${linux}\nmacOS: ${macos}`
 }
 

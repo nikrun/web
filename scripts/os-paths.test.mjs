@@ -6,6 +6,7 @@ import {
   normalizeOs,
   toWindowsNikrunPath,
   shouldSkipOsAutoPath,
+  buildOsTooltip,
   renderOsCodeHtml,
   enhanceOsCodeInHtml
 } from '../.vitepress/os-paths.mjs'
@@ -45,6 +46,25 @@ test('shouldSkipOsAutoPath detects explicit multi-OS and actions/cache lines', (
   assert.equal(shouldSkipOsAutoPath('Installs strictly into your user directory (~/.nikrun).'), false)
 })
 
+test('buildOsTooltip lists Windows, Linux, and macOS individually even when values match', () => {
+  assert.equal(
+    buildOsTooltip({
+      win: '%USERPROFILE%\\.nikrun\\sdk\\',
+      linux: '~/.nikrun/sdk/',
+      macos: '~/.nikrun/sdk/'
+    }),
+    'Windows: %USERPROFILE%\\.nikrun\\sdk\\\nLinux: ~/.nikrun/sdk/\nmacOS: ~/.nikrun/sdk/'
+  )
+  assert.equal(
+    buildOsTooltip({
+      win: 'Ctrl+Shift+B',
+      linux: 'Ctrl+Shift+B',
+      macos: 'Cmd+Shift+B'
+    }),
+    'Windows: Ctrl+Shift+B\nLinux: Ctrl+Shift+B\nmacOS: Cmd+Shift+B'
+  )
+})
+
 test('renderOsCodeHtml emits unix and win spans with tooltip and preserves custom formatter', () => {
   const html = renderOsCodeHtml('~/.nikrun/cache/pkg/', (raw) => ({
     nowrap: false,
@@ -55,7 +75,7 @@ test('renderOsCodeHtml emits unix and win spans with tooltip and preserves custo
   assert.ok(html.includes('class="nik-os-code"'))
   assert.ok(
     html.includes(
-      'data-nik-tip-title="Windows: %USERPROFILE%\\.nikrun\\cache\\pkg\\&#10;Linux / macOS: ~/.nikrun/cache/pkg/"'
+      'data-nik-tip-title="Windows: %USERPROFILE%\\.nikrun\\cache\\pkg\\&#10;Linux: ~/.nikrun/cache/pkg/&#10;macOS: ~/.nikrun/cache/pkg/"'
     )
   )
   assert.ok(html.includes(`data-nik-tip="${OS_INLINE_TIP_REASON}"`))
