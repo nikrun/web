@@ -443,6 +443,7 @@ Lists locally installed Compilers, Target Units, Cross-Tools, and Sysroots with 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDK components. |
+| `-c`, `--channel <CHANNEL>` | *(all)* | Filter Compilers and Target Units by release channel (`stable`, `insider`). |
 | `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`), tools version, or sysroot baseline. |
 | `--os <OS>` | *(all)* | Filter by host/target OS (`win64`, `linux`, `darwin`). |
 | `--arch <CPU>` | *(all)* | Filter by host/target CPU (`x86_64`, `aarch64`). |
@@ -475,7 +476,7 @@ nik sdk install [<VERSION|PATH>] [FLAGS]
 
 ```json
 {"success":true,"nikrunHome":"/home/runner/.nikrun",
- "compilers":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","fpc":{"version":"3.2.4"},
+ "compilers":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","channel":"stable","fpc":{"version":"3.2.4"},
            "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
            "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
  "targetUnits":[],"crossTools":[],"sysroots":[]}

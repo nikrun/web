@@ -278,6 +278,7 @@ Free Pascal compiler for one host platform, with precompiled RTL and package uni
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `id` | `string` | `nikrun-fpc-sdk-<ver>-<shortSha>-<hostCpu>-<hostOs>`. |
+| `channel` | `stable` \| `insider` | Release channel (`stable` for official release tags, `insider` for moving maintenance/trunk branches). |
 | `fpc.version` | `string` | Exact compiler version extracted from `compiler/version.pas`. |
 | `git.repo` | `string` | Upstream Free Pascal Git repository URL used for the build. |
 | `git.ref` | `string` | Tracked Git branch or tag (`release_3_2_4`, `fixes_3_2`, `main`, …). |
@@ -301,6 +302,7 @@ Host-independent precompiled RTL and standard package units for another target p
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `id` | `string` | `nikrun-fpc-target-<ver>-<shortSha>-<targetCpu>-<targetOs>`. |
+| `channel` | `stable` \| `insider` | Release channel matching the Compiler (`stable` or `insider`). |
 | `fpc.version` | `string` | Exact Free Pascal compiler version matching the Compiler. |
 | `git.repo` / `git.ref` / `git.commit` | `string` | Upstream Free Pascal Git coordinates (must match the Compiler's `git.commit`). |
 | `target.os` / `target.cpu` / `target.triplet` | `string` | Target OS, CPU, and `<cpu>-<os>` triplet. |
