@@ -279,27 +279,29 @@ const osTips = computed<Record<TargetOs, { title: string; reason: string }>>(() 
   height: 24px;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: 0;
   background: transparent;
   color: var(--vp-c-text-3);
   cursor: pointer;
   transition:
     color 0.2s,
-    background-color 0.2s;
+    background-color 0.2s,
+    box-shadow 0.2s;
 }
 
 .nik-opt-btn:hover {
   color: var(--vp-c-text-1);
-  background-color: var(--vp-c-default-soft);
+  background-color: var(--vp-c-bg-soft);
 }
 
 .nik-opt-btn.is-active {
   color: var(--vp-c-brand-1);
-  background-color: var(--vp-c-brand-soft);
+  background-color: transparent;
+  box-shadow: inset 0 -2px 0 var(--nik-accent);
 }
 
 .nik-opt-btn:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
+  outline: 2px solid var(--nik-accent);
   outline-offset: 1px;
 }
 

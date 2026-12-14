@@ -93,14 +93,14 @@ defineEmits<{
   .VPNavBar .nav-search :deep(.DocSearch-Button) {
     width: 220px;
     height: 36px;
-    border-radius: 6px;
+    border-radius: 0;
     border: 1px solid var(--vp-c-divider);
     background-color: var(--vp-c-bg-alt);
     justify-content: space-between;
   }
 
   .VPNavBar .nav-search :deep(.DocSearch-Button:hover) {
-    border-color: var(--vp-c-brand-1);
+    border-color: var(--nik-accent);
     background-color: var(--vp-c-bg-soft);
   }
 }

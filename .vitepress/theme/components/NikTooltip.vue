@@ -220,7 +220,7 @@ onUnmounted(() => {
   max-width: 310px;
   padding: 8px 10px;
   border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
+  border-radius: 0;
   background-color: var(--vp-c-bg-elv);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
   pointer-events: none;

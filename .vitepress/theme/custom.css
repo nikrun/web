@@ -12,19 +12,26 @@
 
   --vp-nav-logo-height: 40px;
 
+  /* Pure Emblem Turbo Yellow accent across both Light and Dark themes */
+  --nik-accent: #facc15;
+  --nik-accent-hover: #fde047;
+  --nik-accent-active: #eab308;
+
   --vp-c-bg: #ffffff;
   --vp-c-bg-alt: #f8fafc;
   --vp-c-bg-elv: #ffffff;
-  --vp-c-bg-soft: #f1f5f9;
+  --vp-c-bg-soft: #f4f6f9;
 
   --vp-c-text-1: #0f172a;
   --vp-c-text-2: #475569;
   --vp-c-text-3: #64748b;
 
-  --vp-c-brand-1: #0284c7;
-  --vp-c-brand-2: #0369a1;
-  --vp-c-brand-3: #0284c7;
-  --vp-c-brand-soft: rgba(2, 132, 199, 0.12);
+  /* In Light Mode, active text stays high-contrast deep ink (#0f172a),
+     paired with crisp 2px --nik-accent (#facc15) geometric indicator lines. */
+  --vp-c-brand-1: #0f172a;
+  --vp-c-brand-2: #0f172a;
+  --vp-c-brand-3: #0f172a;
+  --vp-c-brand-soft: rgba(250, 204, 21, 0.22);
 
   --vp-c-border: #cbd5e1;
   --vp-c-divider: #e2e8f0;
@@ -32,30 +39,33 @@
 
   --vp-code-font-size: 0.875em;
   --vp-code-line-height: 1.45;
-  --vp-code-bg: #f1f5f9;
-  --nik-table-code-bg: rgba(15, 23, 42, 0.06);
+  /* Percentage-based darkening relative to any underlying surface */
+  --vp-code-bg: rgba(15, 23, 42, 0.05);
   --vp-code-color: var(--vp-c-text-1);
   --vp-code-block-color: var(--vp-c-text-1);
-  --vp-code-block-bg: #f1f5f9;
-  --nik-code-tab-bg: #f8fafc;
-  --vp-code-copy-code-bg: #e2e8f0;
-  --vp-code-copy-code-hover-bg: #cbd5e1;
+  --vp-code-block-bg: rgba(15, 23, 42, 0.03);
+  --nik-code-tab-bg: rgba(15, 23, 42, 0.014);
+  --vp-code-copy-code-bg: color-mix(in srgb, var(--vp-c-bg) 93%, var(--vp-c-text-1));
+  --vp-code-copy-code-hover-bg: color-mix(in srgb, var(--vp-c-bg) 89%, var(--vp-c-text-1));
 
-  --nik-code-radius: 4px;
+  --nik-code-radius: 0px;
   --nik-code-py: 4px;
   --nik-code-px: 6px;
 
-  --vp-button-brand-text: #ffffff;
-  --vp-button-brand-bg: #0284c7;
-  --vp-button-brand-hover-text: #ffffff;
-  --vp-button-brand-hover-bg: #0369a1;
-  --vp-button-brand-active-text: #ffffff;
-  --vp-button-brand-active-bg: #075985;
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #0f172a;
+  --vp-button-brand-bg: #facc15;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #0f172a;
+  --vp-button-brand-hover-bg: #fde047;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #0f172a;
+  --vp-button-brand-active-bg: #eab308;
 
   --vp-button-alt-border: var(--vp-c-border);
-  --vp-button-alt-bg: var(--vp-c-bg-soft);
-  --vp-button-alt-hover-border: var(--vp-c-brand-1);
-  --vp-button-alt-hover-bg: var(--vp-c-bg-alt);
+  --vp-button-alt-bg: var(--vp-c-bg-alt);
+  --vp-button-alt-hover-border: var(--nik-accent);
+  --vp-button-alt-hover-bg: var(--vp-c-bg-soft);
 }
 
 .dark {
@@ -68,30 +78,33 @@
   --vp-c-text-2: #94a3b8;
   --vp-c-text-3: #64748b;
 
-  --vp-c-brand-1: #38bdf8;
-  --vp-c-brand-2: #7dd3fc;
-  --vp-c-brand-3: #0284c7;
-  --vp-c-brand-soft: rgba(56, 189, 248, 0.14);
+  --vp-c-brand-1: #facc15;
+  --vp-c-brand-2: #fde047;
+  --vp-c-brand-3: #eab308;
+  --vp-c-brand-soft: rgba(250, 204, 21, 0.14);
 
   --vp-c-border: #263244;
   --vp-c-divider: #1e2736;
   --vp-c-gutter: #1e2736;
 
-  --vp-code-bg: #161e2b;
-  --nik-table-code-bg: rgba(148, 163, 184, 0.14);
+  /* Percentage-based lightening relative to any underlying dark surface */
+  --vp-code-bg: rgba(148, 163, 184, 0.09);
   --vp-code-color: var(--vp-c-text-1);
   --vp-code-block-color: var(--vp-c-text-1);
-  --vp-code-block-bg: #161e2b;
-  --nik-code-tab-bg: #10151f;
-  --vp-code-copy-code-bg: #1d2738;
-  --vp-code-copy-code-hover-bg: #243044;
+  --vp-code-block-bg: rgba(148, 163, 184, 0.055);
+  --nik-code-tab-bg: rgba(148, 163, 184, 0.025);
+  --vp-code-copy-code-bg: color-mix(in srgb, var(--vp-c-bg) 90%, var(--vp-c-text-1));
+  --vp-code-copy-code-hover-bg: color-mix(in srgb, var(--vp-c-bg) 85%, var(--vp-c-text-1));
 
+  --vp-button-brand-border: transparent;
   --vp-button-brand-text: #0b0e14;
-  --vp-button-brand-bg: #38bdf8;
+  --vp-button-brand-bg: #facc15;
+  --vp-button-brand-hover-border: transparent;
   --vp-button-brand-hover-text: #0b0e14;
-  --vp-button-brand-hover-bg: #7dd3fc;
+  --vp-button-brand-hover-bg: #fde047;
+  --vp-button-brand-active-border: transparent;
   --vp-button-brand-active-text: #0b0e14;
-  --vp-button-brand-active-bg: #0ea5e9;
+  --vp-button-brand-active-bg: #eab308;
 }
 
 .VPNavScreen .VPNavScreenAppearance {
@@ -106,6 +119,122 @@ body {
 .vp-doc p,
 .vp-doc li {
   line-height: 1.7;
+}
+
+/* ==========================================================================
+   Sharp Geometry & Unified #FACC15 Indicator Lines (No Active Background Fill)
+   ========================================================================== */
+
+.VPButton,
+.VPHome .VPHero .VPButton.medium,
+.vp-doc .custom-block,
+.VPDocFooter .pager-link,
+.VPBadge,
+.DocSearch-Button,
+.DocSearch-Button-Key,
+.vp-doc [class*='language-'] > button.copy,
+.vp-doc [class*='language-'] > button.copy.copied::before {
+  border-radius: 0 !important;
+}
+
+/* Top Navbar active item: crisp 2px bottom line, no background tint */
+.VPNavBarMenuLink {
+  position: relative;
+}
+
+.VPNavBarMenuLink.active {
+  font-weight: 600;
+}
+
+.VPNavBarMenuLink.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--nik-accent);
+}
+
+/* Left Sidebar items: crisp 2px left indicator line, no background tint */
+.VPSidebarItem.level-1 > .item {
+  padding-left: 12px;
+}
+
+.VPSidebarItem.level-1 > .item > .indicator,
+.VPSidebarItem.level-2 > .item > .indicator,
+.VPSidebarItem.level-3 > .item > .indicator,
+.VPSidebarItem.level-4 > .item > .indicator,
+.VPSidebarItem.level-5 > .item > .indicator {
+  border-radius: 0 !important;
+  width: 2px;
+}
+
+.VPSidebarItem.level-1 > .item > .indicator {
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+}
+
+.VPSidebarItem.is-active > .item > .indicator {
+  background-color: var(--nik-accent) !important;
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  font-weight: 600;
+}
+
+/* Right-hand "On this page" TOC outline marker */
+.VPDocAsideOutline .outline-marker {
+  background-color: var(--nik-accent) !important;
+  border-radius: 0 !important;
+}
+
+.VPDocAsideOutline .outline-link.active {
+  font-weight: 600;
+}
+
+/* Documentation Prose Links & Prev/Next Pager — exact same 1px dotted
+   line geometry as tooltips (.nik-os-code), differentiated by #FACC15 yellow */
+.vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge) {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--nik-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  border-bottom: none;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge):hover {
+  color: var(--vp-c-text-1);
+  text-decoration-style: solid;
+  text-decoration-color: var(--nik-accent);
+}
+
+.dark .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge) {
+  color: var(--nik-accent);
+  text-decoration-color: var(--nik-accent);
+}
+
+.dark .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge):hover {
+  color: var(--nik-accent-hover);
+  text-decoration-style: solid;
+  text-decoration-color: var(--nik-accent-hover);
+}
+
+.VPDocFooter .pager-link:hover {
+  border-color: var(--nik-accent);
+}
+
+.VPDocFooter .pager-link .title {
+  color: var(--vp-c-text-1);
+}
+
+.dark .VPDocFooter .pager-link .title {
+  color: var(--nik-accent);
 }
 
 /* ==========================================================================
@@ -155,6 +284,7 @@ body {
   border-radius: var(--nik-code-radius);
   padding: 2px var(--nik-code-px);
   font-size: var(--vp-code-font-size);
+  color: inherit;
 }
 
 .vp-doc :not(pre) > code {
@@ -200,7 +330,7 @@ body {
   align-items: center;
   height: 30px;
   padding: 0 12px;
-  border-radius: var(--nik-code-radius) var(--nik-code-radius) 0 0;
+  border-radius: 0;
   background-color: var(--nik-code-tab-bg);
   font-family: var(--vp-font-family-mono);
   font-size: 12.5px;
@@ -215,6 +345,8 @@ body {
 .vp-doc .vp-code-group input:checked + label {
   background-color: var(--vp-code-block-bg);
   color: var(--vp-c-brand-1);
+  font-weight: 600;
+  box-shadow: inset 0 2px 0 var(--nik-accent);
 }
 
 .vp-doc .vp-code-group input:checked + label::after {
@@ -224,7 +356,7 @@ body {
 .vp-doc .vp-code-group div[class*='language-'],
 .vp-doc .vp-code-group .vp-block {
   margin: 0;
-  border-radius: 0 var(--nik-code-radius) var(--nik-code-radius) var(--nik-code-radius) !important;
+  border-radius: 0 !important;
 }
 
 .tab-icon {
@@ -300,23 +432,24 @@ body {
 }
 
 .VPHome .VPHero .VPButton.medium {
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0 18px;
   line-height: 36px;
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 .VPHome .VPFeatures .VPFeature {
-  border-radius: 8px;
+  border-radius: 0;
   background-color: var(--vp-c-bg-alt);
   border: 1px solid var(--vp-c-divider);
 }
 
 .VPHome .VPFeatures .VPFeature.link:hover {
   background-color: var(--vp-c-bg-soft);
+  border-color: var(--nik-accent);
 }
 
 .VPHome .VPFeatures .VPFeature .title {
@@ -348,9 +481,9 @@ body {
 }
 
 .vp-doc .nik-table-wrap:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1);
+  outline: 2px solid var(--nik-accent);
   outline-offset: 2px;
-  border-radius: var(--nik-code-radius);
+  border-radius: 0;
 }
 
 .vp-doc .nik-table-wrap > table {
@@ -398,10 +531,6 @@ body {
 
 .vp-doc td {
   font-size: 14.5px;
-}
-
-.vp-doc .nik-table-wrap table td code {
-  background-color: var(--nik-table-code-bg);
 }
 
 .vp-doc :is(th, td):first-child {
@@ -555,7 +684,7 @@ body {
 .vp-doc a.nik-release-badge:hover,
 .vp-doc a.nik-release-badge:focus-visible {
   color: var(--vp-c-brand-1);
-  border-color: var(--vp-c-brand-1);
+  border-color: var(--nik-accent);
   text-decoration: none;
 }
 
@@ -594,5 +723,6 @@ html[data-os='windows'] .nik-os-win {
 
 .vp-doc a .nik-os-code,
 .VPFeature.link .nik-os-code {
+  text-decoration-color: var(--nik-accent);
   cursor: pointer;
 }

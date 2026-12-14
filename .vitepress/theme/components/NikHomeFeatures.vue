@@ -319,16 +319,16 @@ onUnmounted(() => {
 .VPFeature {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--vp-c-bg-soft);
-  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 0;
   height: 100%;
   overflow: hidden;
-  background-color: var(--vp-c-bg-soft);
+  background-color: var(--vp-c-bg-alt);
   transition: border-color 0.25s, background-color 0.25s;
 }
 
 .VPFeature.link:hover {
-  border-color: var(--vp-c-brand-1);
+  border-color: var(--nik-accent);
 }
 
 .nik-card-media {
@@ -391,11 +391,20 @@ onUnmounted(() => {
 }
 
 .link-text-value {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   font-size: 14px;
   font-weight: 500;
   color: var(--vp-c-brand-1);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--nik-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.VPFeature.link:hover .link-text-value {
+  text-decoration-style: solid;
 }
 
 .link-text-icon {

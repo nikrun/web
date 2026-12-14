@@ -257,7 +257,7 @@ onUnmounted(() => {
 
 .nik-doc-frame {
   border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   background-color: var(--vp-c-bg-alt);
 }
