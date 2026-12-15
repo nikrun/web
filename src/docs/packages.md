@@ -39,6 +39,7 @@ dependencies:
     tag: 2.4-stable
     unitPaths: [src/core, src/net]
     includePaths: [src]
+    includePathsFromUnitPaths: true   # default: unitPaths are also added to -Fi (before includePaths, deduplicated)
 
   dev-override:
     url: https://github.com/nikrun/lsp-protocol
@@ -140,6 +141,7 @@ dependencies:
     tag: 2.4-stable
     unitPaths: [src/core, src/net]
     includePaths: [src]
+    includePathsFromUnitPaths: true   # default: unitPaths are also added to -Fi (before includePaths, deduplicated)
 ```
 
 - `nik` resolves `refs/tags/<name>` directly (peeling annotated tags to their underlying commit) and pins `tag:`, `rev:`, and `integrity:` in `nik.lock`.
@@ -156,6 +158,13 @@ A `.zip`, `.tar.gz` or `.tgz` file served over `https://`, `http://`, `ssh://` o
 dependencies:
   vendor-sdk: https://packages.example.com/pascal/vendor-sdk-2.1.0.zip
 ```
+
+### Source Search Paths (`unitPaths` & `includePaths`)
+
+When consuming a repository or archive that does not ship a `nik.yaml` (or when overriding a package's source directories), set `unitPaths` and/or `includePaths` on the dependency mapping (relative to the package root; any `libraryPaths`, `objectPaths`, `resourcePaths`, and `linkLibraries` from the package's own `nik.yaml` are preserved):
+
+- By default (`includePathsFromUnitPaths: true`), every `unitPaths` entry of the dependency mapping is also passed as `-Fi` before explicit `includePaths` (duplicates removed)—matching [`build.includePathsFromUnitPaths`](/docs/reference/manifest#build-compiler-flags). A dependency without `nik.yaml` or explicit paths adds its root directory to both `-Fu` and `-Fi`.
+- Set `includePathsFromUnitPaths: false` on the dependency mapping to keep `-Fu` and `-Fi` strictly separate for that dependency (including in the root-directory fallback without a manifest).
 
 ### Transitive Local Overrides
 

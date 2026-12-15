@@ -201,8 +201,9 @@ When a dependency in `dependencies:` is written as a YAML mapping instead of a c
 | `tag` | `string` | Git tag to pin (e.g. `2.4-stable`). Resolves `refs/tags/<tag>` without SemVer/MVS comparison and pins the commit in `nik.lock`. Mutually exclusive with `version`, `rev`, and `branch`. |
 | `subpath` | `string` | Relative subdirectory inside a multi-package repository or archive. |
 | `sha256` | `string` | Expected 64-character hex SHA-256 checksum for archive dependencies. |
-| `unitPaths` | `string[]` | Explicit unit search paths (relative to package root) for legacy packages that do not ship `nik.yaml`. |
-| `includePaths` | `string[]` | Explicit include search paths for legacy packages without `nik.yaml`. |
+| `unitPaths` | `string[]` | Explicit unit search paths (`-Fu`, relative to package root) for legacy packages that do not ship `nik.yaml` (or to override a package's unit/include paths while keeping its link paths). |
+| `includePaths` | `string[]` | Explicit include search paths (`-Fi`, relative to package root; in addition to `unitPaths` while `includePathsFromUnitPaths` is `true`). |
+| `includePathsFromUnitPaths` | `boolean` | Default `true`: every `unitPaths` entry of this dependency is also passed as `-Fi` (before `includePaths`, duplicates removed). Set `false` to keep `-Fu` and `-Fi` strictly separate for this dependency (including in the package-root fallback without `nik.yaml`). |
 
 ---
 
