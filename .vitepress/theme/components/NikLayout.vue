@@ -4,6 +4,7 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
 import { nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { normalizeOs } from '../../os-paths.mjs'
 import { OS_STORAGE_KEY, useOs, type TargetOs } from '../composables/useOs'
+import NikHeroInstall from './NikHeroInstall.vue'
 import NikTooltip from './NikTooltip.vue'
 
 const { isDark } = useData()
@@ -74,6 +75,11 @@ watch(isDark, (dark) => {
 </script>
 
 <template>
-  <DefaultTheme.Layout />
+  <DefaultTheme.Layout>
+    <template #home-hero-info-after>
+      <div class="nik-hero-break" aria-hidden="true" />
+      <NikHeroInstall />
+    </template>
+  </DefaultTheme.Layout>
   <NikTooltip />
 </template>

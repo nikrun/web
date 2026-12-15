@@ -7,7 +7,7 @@ hero:
   text: Modern, zero-config toolchain for Free Pascal.
   tagline: One standalone native binary (<code>nik</code>) uniting a portable multi-arch Free Pascal SDK, declarative builds (<code>nik.yaml</code>), decentralized packages, and a built-in Language Server strictly in user scope.
   actions:
-    - theme: brand
+    - theme: alt
       text: Quickstart
       link: /docs/quickstart
     - theme: alt
@@ -43,65 +43,6 @@ features:
     link: /docs/ci
     linkText: CI/CD
 ---
-
-## Quick Install
-
-Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun`):
-
-::: code-group
-
-```powershell [Windows]
-irm https://nikrun.dev/install.ps1 | iex
-```
-
-```bash [Linux]
-curl -fsSL https://nikrun.dev/install.sh | bash
-```
-
-```bash [macOS]
-curl -fsSL https://nikrun.dev/install.sh | bash
-```
-
-:::
-
-See [Installation](/docs/installation) for `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation flags.
-
-## Workflow in 60 Seconds
-
-Provision a prebuilt Free Pascal Compiler, scaffold a declarative `nik.yaml` manifest, and compile an optimized native binary into `.nik/bin/` while keeping `.ppu` and `.o` artifacts isolated in `.nik/cache/`:
-
-::: code-group
-
-```bash [Terminal]
-# Optional: pre-install Free Pascal 3.2.4 (nik build also installs missing SDK components automatically)
-nik sdk install 3.2.4
-
-# Create project layout & manifest
-nik init hello-nikrun
-cd hello-nikrun
-
-# Compile optimized release executable
-nik build -p release
-```
-
-```yaml [nik.yaml]
-schemaVersion: 1
-
-program:
-  name: hello-nikrun
-  version: 0.1.0
-  entry: src/main.pas
-
-  toolchain:
-    fpc: 3.2.4
-
-  build:
-    mode: objfpc
-    longStrings: true
-    unitPaths: [src]
-```
-
-:::
 
 ## Toolchain & Platforms
 
