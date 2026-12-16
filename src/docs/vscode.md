@@ -32,9 +32,9 @@ Because every feature reads `nik.yaml`, `nik.lock`, and `component.json` through
 
 ### `nik.yaml` Authoring & Manifest Sync
 
-- **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required.
+- **Live validation:** checks `program`, `library`, and `package` manifests using the same reader as `nik build` — no third-party YAML extension required. Search-path lists (`unitPaths`, `includePaths`, `libraryPaths`, `objectPaths`, `resourcePaths`, and local or cached dependency `unitPaths` / `includePaths`) are checked segment by segment: missing directories highlight only the first missing path segment as a warning, and entries pointing to a file instead of a directory are reported as errors.
 - **Manifest intelligence:** hover docs with `ppc*` compiler flag mappings and compiler/`nik.lock` status, inline inlay hints for compiler install status, locked dependency versions, and local paths (`nikrun.inlayHints.manifestHints`), context-aware completion (keys, enums, paths, local and online FPC versions, plus the `windows`, `windows.info`, and `windows.manifest` sections including `.ico`/manifest/resource paths and `executionLevel`/`dpiAwareness`/`supportedOS`/`info.flags` enums across root, `targets`, and `profiles` overlays), Outline, and `Go to Definition` into `.pas` entry files and package manifests.
-- **Live sync:** watches `nik.yaml` and `nik.lock` so dependency and flag changes take effect immediately without silent background downloads.
+- **Live sync:** watches `nik.yaml`, `nik.lock`, and workspace file/directory changes so dependency, flag, and search-path updates (such as creating or renaming a folder) take effect immediately without silent background downloads.
 - **Package fetch & update:** run `Nikrun: Fetch Packages (nik pkg fetch)` or `Nikrun: Update Packages (nik pkg update)` from the Command Palette with native, cancellable VS Code progress notifications backed by `--json-stream`, refreshing `nik lsp` automatically when complete.
 
 ### Debugging

@@ -83,6 +83,8 @@ Every `nik build` invocation starts with `-n @<compiler>/fpc.cfg -vq -viwn -vb -
 | `linkerArgs` | `string[]` | `[]` | `-k<arg>` |
 | `fpcArgs` | `string[]` | `[]` | Appended verbatim before the entry source file |
 
+Search-path directories (`unitPaths`, explicit `includePaths`, `libraryPaths`, `objectPaths`, and `resourcePaths`, as well as package [`unitPaths` and `includePaths`](#dependencies-mapping-keys)) are checked segment by segment on disk for active overlays: a missing directory emits a warning (on `stderr`, in top-level `warnings[]` with `--json`, and as a warning diagnostic in `nik lsp` highlighting only the first missing path segment) without blocking builds of checkouts where empty folders do not exist yet, whereas an entry that resolves to a file instead of a directory fails with an error.
+
 ### `windows`
 
 Controls what Windows shows for your `.exe` or `.dll`: the icon, the **Details** tab of the file properties (`VERSIONINFO`) and the embedded application manifest. Allowed on `program` and `library` (rejected on `package` and inside `test`). Every key is optional, but the section itself switches the feature on: `windows:` with no keys already writes a `VERSIONINFO` derived from the rest of `nik.yaml`.
