@@ -1,7 +1,7 @@
 {
   "$schema": "../../scene-runner/schema/scene.schema.json",
   "id": "vscode-sidebar",
-  "description": "Nikrun Sidebar in VS Code: opening from the Activity Bar, switching profiles live, activating a project with dependencies, inspecting package details, and installing a Free Pascal Compiler with live progress",
+  "description": "Nikrun Sidebar in VS Code: opening from the Activity Bar, switching profiles live, activating a project with dependencies, inspecting package details, and installing a Free Pascal SDK with live progress",
   "workspace": "../../example",
   "outputDir": "../src/public/docs-shots",
   "themeSuffix": true,
@@ -34,7 +34,7 @@
     { "action": "hoverElement", "selector": ".part.sidebar .monaco-list-row", "text": "mormot2", "moveSteps": 14, "holdMs": 1500 },
     { "action": "clickElement", "selector": ".part.sidebar [aria-label^='Nikrun: Open nik.yaml']", "waitMs": 1000 },
     { "action": "hoverElement", "selector": ".part.sidebar .pane-header", "text": "SDK", "moveSteps": 14, "holdMs": 500 },
-    { "action": "clickElement", "selector": ".part.sidebar [aria-label^='Nikrun: Install Free Pascal Compiler']", "waitMs": 400 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label^='Nikrun: Install Free Pascal SDK']", "waitMs": 400 },
     { "action": "waitForSelector", "selector": ".quick-input-list .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 15000, "settleMs": 900 },
     { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "3.2.4", "waitMs": 400 },
     { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 120000, "settleMs": 2200 },

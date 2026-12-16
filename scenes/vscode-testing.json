@@ -4,7 +4,7 @@
   "description": "VS Code Test Explorer discovering fpcunit tests, running all tests live, showing an inline red failure marker in code, and re-running after fixing",
   "workspace": "../../example/hello",
   "outputDir": "../src/public/docs-shots",
-  "sidebarWidth": 235,
+  "sidebarWidth": 270,
   "window": {
     "width": 1008,
     "height": 575
@@ -24,7 +24,7 @@
     "testing.automaticallyOpenPeekView": "failureInVisibleDocument"
   },
   "steps": [
-    { "action": "openFile", "path": "src/Greeter.Test.pas", "line": 21 },
+    { "action": "openFile", "path": "src/Greeter.Test.pas", "line": 23 },
     { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1500 },
     { "action": "commandPalette", "command": "Testing: Focus on Test Explorer View", "waitMs": 1200 },
     { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row", "timeoutMs": 15000, "settleMs": 600 },
