@@ -3,9 +3,11 @@
 `nik test` discovers, compiles, and runs [fpcunit](https://wiki.freepascal.org/fpcunit) test units of your project. There is exactly one mode: **auto-discovery**. You write test units, `nik` finds them, generates a test runner, compiles it with the project's pinned Free Pascal Compiler, and reports the results—no hand-written runner program and no `test.entry` in `nik.yaml`.
 
 ```bash
-nik test                         # Discover, build, and run all tests (default 'debug' profile)
-nik test --list                  # List discovered tests without compiling
-nik test nik.pkg.semver.test     # Run only the tests of one unit
+nik test                                  # Discover, build, and run all tests (default 'debug' profile)
+nik test --list                           # List discovered tests without compiling
+nik test nik.pkg.semver.test              # Run only the tests of one unit
+nik test --coverage                       # Run tests with statement, branch & declaration coverage
+nik test --coverage-lcov coverage.lcov    # Export an LCOV tracefile (implies --coverage)
 ```
 
 ## Test Unit Convention
@@ -110,9 +112,30 @@ Test builds enable Free Pascal's `heaptrc` unit. When the run finishes, `nik` ev
 
 To opt out, set `test.build.heaptrc: false` in `nik.yaml`.
 
+## Code Coverage
+
+Pass `--coverage` (or `--coverage-lcov <path>`, which implies `--coverage`) to measure statement, branch, and declaration coverage across your project's production units—even though Free Pascal itself has no built-in coverage flag in the compiler:
+
+```bash
+nik test --coverage                                    # Print human coverage summary after the run
+nik test --coverage nik.pkg.semver.test                # Measure coverage produced by a single test unit
+nik test --coverage-lcov coverage/lcov.info --locked   # Write an LCOV tracefile for CI & reporting tools
+nik test --coverage --json                             # Emit full per-file & per-test coverage JSON
+```
+
+### How Zero-Pollution Coverage Works
+
+`nik test --coverage` never modifies your workspace source files and never pollutes your regular `nik build` or `nik test` unit caches:
+
+1. **Profile-aware AST & token analysis:** Before compiling the runner, `nik` parses your project's production Pascal units (excluding `*.test.pas`, `*.testkit.pas`, top-level `vendor/`, external `~/.nikrun/cache/pkg/` dependencies, inactive `{$IFDEF}` blocks for the active `nik.yaml` profile, and `asm`/`pure` routines) and assigns probe IDs to every procedure/method, statement, and branch (`if`/`else` including synthetic implicit `else` paths, `case` arms, and loop bodies).
+2. **Line-preserving cache overlay:** `nik` writes instrumented copies into `.nik/cache/<sdkId>/<profile>/cli-test-cov/overlay/` only when a unit's content actually changes, preserving 1:1 line numbers and compiled `.ppu` timestamps while syncing sidecar resource files (`.res`, `.rc`, `.lfm`, `.dfm`, `.lrs`, `.or`). Any compiler diagnostics are mapped back to your real workspace files.
+3. **Zero-leak in-memory counters & per-test attribution:** During execution, lightweight `Int64` array counters track both total hits and sparse per-test hit deltas, flushing the report and freeing all internal buffers before `heaptrc` finalizes (`0 unfreed memory blocks`).
+
+See [Code Coverage & Inline Execution Counts](/docs/vscode#code-coverage-inline-execution-counts) for inspecting coverage percentages, per-test filtering, and inline hit counts in VS Code.
+
 ## Listing Tests
 
-`nik test --list` statically scans test units and prints the discovered tests without compiling—no installed Compiler required. With `--json`, it returns each test's `id`, `unit`, `class`, `method`, plus `file` and `line` of the method implementation.
+`nik test --list` statically scans test units and prints the discovered tests without compiling—no installed Compiler required. With `--json`, it returns each test's `id`, `unit`, `class`, `method`, method `file` and `line` (plus `declLine` when different), and `unitFile`, `unitLine`, and `classLine` for attaching IDE gutter actions at every hierarchy level.
 
 ```bash
 nik test --list --json
@@ -122,13 +145,13 @@ nik test --list --json
 
 | Flag | Output |
 | :--- | :--- |
-| `--json` | One structured JSON report on `stdout` (summary, per-test status, failures, leaks, build diagnostics). |
-| `--json-stream` | NDJSON events on `stdout` while tests run (`build`, `start`, `output`, `pass`, `fail`, `ignore`, `summary`). Designed for IDE integration. |
+| `--json` | One structured JSON report on `stdout` (summary, per-test status, failures with `expected`/`actual` comparison values and symbolized `stackTrace`, `heaptrc` leaks, build diagnostics, and optional `coverage`). |
+| `--json-stream` | NDJSON events on `stdout` while tests run (`build`, `start`, `output`, `pass`, `fail`, `ignore`, optional `coverage`, `summary`). Designed for IDE integration. |
 
 Preflight errors are emitted as JSON on `stdout` with an empty `stderr`. See the [CLI reference](/docs/reference/cli#test) for the full schemas and [CI/CD](/docs/ci#testing-in-ci) and [AI Agents](/docs/ai-agents#testing-json-output) for pipeline and automation usage.
 
 ## VS Code Test Explorer
 
-The Nikrun extension builds the native **Test Explorer** tree from `nik test --list --json` and runs tests with `nik test --json-stream`, so results, failure locations, and captured output appear live in the editor. Use `nik: test` (task group **Test**) or the `Nikrun: Run Tests` commands. See [VS Code Extension](/docs/vscode#testing).
+The Nikrun extension builds the native **Test Explorer** tree from `nik test --list --json` and runs tests with `nik test --json-stream`, so results, Expected/Actual diffs, stack traces, and captured output appear live in the editor. Use `nik: test` (task group **Test**) or the `Nikrun: Run Tests` commands. See [VS Code Extension](/docs/vscode#testing) for debugging tests, [Continuous Run](/docs/vscode#continuous-run-watch-mode) watch mode, and [Code Coverage](/docs/vscode#code-coverage-inline-execution-counts) in VS Code.
 
 <NikDocMedia id="vscode-testing" />

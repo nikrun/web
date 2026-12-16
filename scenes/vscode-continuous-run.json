@@ -1,0 +1,51 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-continuous-run",
+  "description": "Continuous Run watch mode in VS Code automatically re-running Free Pascal tests on every save with inline Expected/Actual diffs",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/docs-shots",
+  "sidebarWidth": 270,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
+  "crop": {
+    "region": "workbench",
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "overlay": {
+    "cursor": true,
+    "keys": true
+  },
+  "settings": {
+    "testing.automaticallyOpenTestResults": "neverOpen",
+    "testing.automaticallyOpenPeekView": "failureInVisibleDocument"
+  },
+  "steps": [
+    { "action": "openFile", "path": "src/Greeter.Test.pas", "line": 21, "showKey": false },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1500 },
+    { "action": "commandPalette", "command": "Testing: Focus on Test Explorer View", "waitMs": 1200, "showKey": false },
+    { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row", "timeoutMs": 15000, "settleMs": 600 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "Greeter.Test", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 400 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "TGreeterTests", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 600 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 900 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label*='Continuous Run']", "waitMs": 650 },
+    { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "Run Tests", "waitMs": 450 },
+    { "action": "clickElement", "selector": ".quick-input-header .monaco-button", "text": "OK", "waitMs": 350 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-passed-icon", "timeoutMs": 30000, "settleMs": 1600 },
+    { "action": "clickSymbol", "text": "Nikrun", "occurrence": 1, "clickCount": 2, "waitMs": 300 },
+    { "action": "typeText", "text": "Pascal", "delayMs": 90 },
+    { "action": "pressKey", "key": "Control+S", "waitMs": 400 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "timeoutMs": 30000, "settleMs": 1300 },
+    { "action": "clickElement", "selector": ".monaco-editor .codicon-testing-failed-icon", "optional": true, "waitMs": 2400 },
+    { "action": "pressKey", "key": "Escape", "waitMs": 350 },
+    { "action": "clickSymbol", "text": "Pascal", "occurrence": 1, "clickCount": 2, "waitMs": 300 },
+    { "action": "typeText", "text": "Nikrun", "delayMs": 85 },
+    { "action": "pressKey", "key": "Control+S", "waitMs": 400 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "state": "hidden", "timeoutMs": 30000, "settleMs": 2200 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1400 }
+  ]
+}

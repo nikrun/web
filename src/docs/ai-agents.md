@@ -26,6 +26,9 @@ You can also copy [`skills/nikrun/`](https://github.com/nikrun/skills/tree/main/
 
 ### Client Configuration
 
+> [!TIP]
+> In Visual Studio Code, the official [`nikrun/vscode`](/docs/vscode#built-in-mcp-server-vs-code-chat) extension registers `nik mcp` automatically with VS Code Chat in Nikrun workspaces (`nikrun.mcp.enabled`)—no manual `mcp.json` configuration needed.
+
 ::: code-group
 
 ```bash [Claude Code]
@@ -171,12 +174,13 @@ See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
 ```bash
 nik test --locked --json                       # One structured report on stdout
+nik test --locked --coverage --json            # Include statement, branch, declaration & per-test coverage
 nik test --list --json                         # Discover tests without compiling (no Compiler needed)
 nik test --json-stream                         # NDJSON events while tests run
 nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
 ```
 
-- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `build.compilerOutput` (raw compiler/linker output on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, and per-test `status` with `failure.message`, `failure.file`, and `failure.line`, so agents can jump straight to the failing assertion.
+- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `build.compilerOutput` (raw compiler/linker output on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, optional `coverage`, and per-test `status` with `failure.message`, `failure.expected`/`failure.actual`, `failure.file`, `failure.line`, and symbolized `failure.stackTrace`, so agents can jump straight to the failing assertion.
 - **`--json-stream`** emits one JSON object per line (`build` — including `compilerOutput` when the build fails — `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
 - Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
 

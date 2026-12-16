@@ -1,0 +1,43 @@
+{
+  "$schema": "../../scene-runner/schema/scene.schema.json",
+  "id": "vscode-coverage",
+  "description": "Native Free Pascal code coverage in VS Code showing statement, branch, and declaration percentages alongside inline execution counts",
+  "workspace": "../../example/hello",
+  "outputDir": "../src/public/docs-shots",
+  "sidebarWidth": 270,
+  "window": {
+    "width": 1008,
+    "height": 575
+  },
+  "crop": {
+    "region": "workbench",
+    "width": 960,
+    "height": 540
+  },
+  "extraCrops": [],
+  "overlay": {
+    "cursor": true,
+    "keys": true
+  },
+  "settings": {
+    "testing.automaticallyOpenTestResults": "neverOpen"
+  },
+  "steps": [
+    { "action": "openFile", "path": "src/Greeter.pas", "line": 34, "showKey": false },
+    { "action": "waitForLsp", "timeoutMs": 12000, "settleMs": 1500 },
+    { "action": "commandPalette", "command": "Testing: Focus on Test Explorer View", "waitMs": 1200, "showKey": false },
+    { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row", "timeoutMs": 15000, "settleMs": 600 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "Greeter.Test", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 400 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "TGreeterTests", "subSelector": ".monaco-tl-twistie.collapsed", "optional": true, "waitMs": 600 },
+    { "action": "recordStart", "fps": 20 },
+    { "action": "wait", "ms": 1000 },
+    { "action": "hoverElement", "selector": ".part.sidebar .monaco-list-row", "text": "UsesGivenName", "holdMs": 450 },
+    { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "UsesGivenName", "subSelector": "[aria-label*='Coverage']", "waitMs": 400 },
+    { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-passed-icon", "timeoutMs": 30000, "settleMs": 700 },
+    { "action": "clickElement", "selector": ".part.editor [aria-label*='Inline Coverage']", "optional": true, "waitMs": 400 },
+    { "action": "wait", "ms": 2300 },
+    { "action": "clickElement", "selector": ".part.sidebar [aria-label*='Coverage']", "waitMs": 800 },
+    { "action": "clickSymbol", "text": "CreateFor", "occurrence": 1, "waitMs": 2600 },
+    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "posterFrame": "last", "holdLastMs": 1500 }
+  ]
+}

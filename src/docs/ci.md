@@ -23,7 +23,10 @@ For machine-readable `--json` / `--json-stream` schemas and LLM-ready documentat
 ```bash
 nik test --locked
 nik test --locked --json
+nik test --locked --coverage-lcov coverage/lcov.info
 ```
+
+Pass `--coverage` or `--coverage-lcov <path>` to collect statement, branch, and declaration code coverage and export an LCOV tracefile for CI coverage services without modifying project sources.
 
 See [Testing](/docs/testing) for writing tests and [AI Agents](/docs/ai-agents#testing-json-output) for `--json` and `--json-stream` output details.
 

@@ -103,6 +103,9 @@ nik test [FLAGS] [FILTER...]
 | `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version`; it feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) that your units under test may use. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
 | `--offline` | `false` | Use only locally installed SDK components and cached packages. |
+| `--timeout <SECS>` | `0` *(no limit)* | Stop the test process after `<SECS>` seconds and report the running test as `error`. |
+| `--coverage` | `false` | Collect statement, branch, declaration, and per-test code coverage for project units (cannot be combined with `--list`). |
+| `--coverage-lcov <PATH>` | *(none)* | Write coverage report in LCOV tracefile format to `<PATH>` (implies `--coverage`). |
 | `-v`, `--verbose` | `false` | Print the compiler invocation and full test output. |
 | `--json` | `false` | Emit one structured JSON report on `stdout`. |
 | `--json-stream` | `false` | Emit NDJSON events on `stdout` while tests run (IDE integration). |
@@ -117,10 +120,11 @@ nik test [FLAGS] [FILTER...]
  "warnings":[],
  "tests":[{"id":"nik.pkg.semver.test.TSemVerTests.TestParsesLeadingV",
            "unit":"nik.pkg.semver.test","class":"TSemVerTests","method":"TestParsesLeadingV",
-           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38}]}
+           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38,"declLine":12,
+           "unitFile":"/work/nik/src/nik.pkg.semver.test.pas","unitLine":1,"classLine":9}]}
 ```
 
-`file` and `line` point at the method implementation (fallback: declaration). `warnings[]` reports, for example, test units that never call `RegisterTest`.
+`file` and `line` point at the method implementation (fallback: declaration; `declLine` is included when different from `line`). `unitFile`, `unitLine`, and `classLine` locate the owning test unit and `TTestCase` class declaration. `warnings[]` reports, for example, test units that never call `RegisterTest`.
 
 ### `nik test --json`
 
@@ -134,13 +138,14 @@ nik test [FLAGS] [FILTER...]
  "warnings":[],
  "tests":[{"id":"nik.pkg.semver.test.TSemVerTests.TestParsesLeadingV",
            "unit":"nik.pkg.semver.test","class":"TSemVerTests","method":"TestParsesLeadingV",
-           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38,
+           "file":"/work/nik/src/nik.pkg.semver.test.pas","line":38,"declLine":12,
+           "unitFile":"/work/nik/src/nik.pkg.semver.test.pas","unitLine":1,"classLine":9,
            "status":"failed","durationMs":2,
-           "failure":{"kind":"failure","message":"expected: <1.2.3> but was: <1.2>","file":"/work/nik/src/nik.pkg.semver.test.pas","line":42,"exception":"EAssertionFailedError"},
+           "failure":{"kind":"failure","message":"expected: <1.2.3> but was: <1.2>","expected":"1.2.3","actual":"1.2","file":"/work/nik/src/nik.pkg.semver.test.pas","line":42,"exception":"EAssertionFailedError","stackTrace":[{"file":"/work/nik/src/nik.pkg.semver.test.pas","line":42,"label":"TSemVerTests.TestParsesLeadingV"}]},
            "output":""}]}
 ```
 
-`status` is `passed`, `failed`, `error`, or `ignored`; `failure` is present only for `failed` / `error`. On a build failure, `success` and `build.success` are `false`, `build.diagnostics` carries the compiler diagnostics, `build.compilerOutput` carries the raw compiler/linker output, and `tests` is empty.
+`status` is `passed`, `failed`, `error`, `ignored`, or `notrun`; `failure` is present for `failed` / `error` (including `expected`/`actual` on comparison assertions and `stackTrace` frames when line info is available). When `--coverage` is enabled, the top-level object also carries `"coverage":{"statements":{"covered":18,"total":20},"branches":{"covered":5,"total":6},"declarations":{"covered":4,"total":4},"files":[...]}` (plus `"lcovPath"` when `--coverage-lcov` is set). On a build failure, `success` and `build.success` are `false`, `build.diagnostics` carries the compiler diagnostics, `build.compilerOutput` carries the raw compiler/linker output, and `tests` is empty.
 
 ### `nik test --json-stream`
 
@@ -151,8 +156,9 @@ One JSON object per line, in this order:
 {"event":"start","id":"U.C.M"}
 {"event":"output","id":"U.C.M","text":"..."}
 {"event":"pass","id":"U.C.M","durationMs":1}
-{"event":"fail","id":"U.C.M","kind":"failure","message":"...","file":"...","line":42,"exception":"EAssertionFailedError","durationMs":2}
+{"event":"fail","id":"U.C.M","kind":"failure","message":"...","expected":"1","actual":"2","file":"...","line":42,"exception":"EAssertionFailedError","stackTrace":[{"file":"...","line":42,"label":"C.M"}],"durationMs":2}
 {"event":"ignore","id":"U.C.M","message":"..."}
+{"event":"coverage","coverage":{"statements":{"covered":18,"total":20},"branches":{"covered":5,"total":6},"declarations":{"covered":4,"total":4},"files":[...]}}
 {"event":"summary","success":true,"exitCode":0,"durationMs":412,"summary":{"total":1,"passed":1,"failed":0,"errors":0,"ignored":0},"leaks":{"unfreedBlocks":0}}
 ```
 

@@ -1,6 +1,6 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation, without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a full Test Explorer with **Continuous Run** and **Code Coverage**, zero-config `nik mcp` registration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
@@ -89,19 +89,44 @@ For custom arguments, environment variables, profiles, or console settings, add 
 
 ### Testing
 
-- **Native Test Explorer:** builds the `Unit → Class → Method` tree from `nik test --list --json` and runs tests live via `nik test --json-stream` with inline failure locations, captured output, build diagnostics, and `heaptrc` leak reports.
-- **Debug Tests:** debug individual or selected tests directly from the Test Explorer — builds with `nik test --no-run` and starts under `nik dap` so breakpoints pause in both tests and production code (on macOS, debugged test results do not yet appear in the Test Explorer due to the LLDB output limitation).
-- **Auto-refresh & tasks:** automatically refreshes the tree when project Pascal sources or `nik.yaml` change (`nikrun.test.autoRefresh`), and provides the `nik` test task (`command: "test"`, optional `filter`) in the **Test** task group.
+- **Native Test Explorer & Editor Gutter Controls:** builds the `Unit → Class → Method` tree from `nik test --list --json`, attaches gutter run/debug/coverage controls directly to `unit`, `TTestCase` class, and `published` method lines, and streams results live via `nik test --json-stream` including captured output, build diagnostics, and `heaptrc` leak checks.
+- **Expected/Actual Diffs & Call Stacks:** renders `fpcunit` comparison failures (`AssertEquals`) as native side-by-side **Expected / Actual** diffs in the inline failure peek together with clickable, symbolized Pascal stack frames—both in standard runs and under `nik dap`.
+- **Debug Tests:** debug individual or selected tests directly from the Test Explorer or editor gutter — compiles with `nik test --no-run` and launches under `nik dap` so breakpoints pause in both tests and production code (on macOS, debugged test results do not yet appear in the Test Explorer due to the LLDB output limitation).
+- **Auto-refresh & tasks:** automatically refreshes the tree when project Pascal sources or `nik.yaml` change (`nikrun.test.autoRefresh`), and provides the `nik` test task (`command: "test"`, optional `coverage` and `filter`) in the **Test** task group.
 
 <NikDocMedia id="vscode-testing" />
 
-See [Testing](/docs/testing) for the test unit convention and `nik.yaml` `test:` overlay.
+#### Continuous Run (Watch Mode)
+
+Click the **eye icon (*Start Continuous Run*)** in the Test Explorer toolbar—or on any individual unit, `TTestCase` class, or test method—to re-run tests automatically in the background whenever you save (<NikOs win="Ctrl+S" linux="Ctrl+S" macos="Cmd+S" />):
+
+- **Targeted sub-second feedback:** scope Continuous Run to the single unit or method you are actively editing so saves recompile and verify in ~1 second even in large projects.
+- **Debounced & non-overlapping:** coalesces rapid multi-file saves (300 ms debounce), serializes background runs so `.nik/cache` locks never collide, refreshes `nik test --list` automatically to pick up newly added test methods, and suppresses modal error popups on intermediate compile errors.
+- **Live Coverage watch mode:** Continuous Run works with both **Run Tests** and **Run with Coverage**, keeping editor coverage highlights up to date on every save.
+
+<NikDocMedia id="vscode-continuous-run" />
+
+#### Code Coverage & Inline Execution Counts
+
+Run all or selected tests with the **Run with Coverage** profile (toolbar button, gutter context menu, or `Nikrun: Run Tests with Coverage`) to inspect native Free Pascal coverage powered by `nik test --coverage`:
+
+- **Test Coverage view & Explorer bars:** displays statement, branch, and declaration coverage percentages per unit in the Testing sidebar and Explorer file tree.
+- **Inline hit counts:** toggle **Inline Coverage** in the editor toolbar to display execution counters (`1x`, `16x`) inline next to covered statements while highlighting untested statements and branches in red.
+- **Per-test coverage attribution:** filter the **Test Coverage** tree by a single test case to inspect the exact lines and branches exercised by that test alone.
+
+<NikDocMedia id="vscode-coverage" />
+
+See [Testing](/docs/testing) for the test unit convention, `nik.yaml` `test:` overlay, and `--coverage-lcov` CI export.
 
 ### Builds & Tasks
 
 - **Instant <NikOs win="Ctrl+Shift+B" linux="Ctrl+Shift+B" macos="Cmd+Shift+B" />:** builds immediately with the active `nik.yaml` profile (`nik build --profile <activeProfile>`) without a task-picker dialog; a custom default build task in `tasks.json` always takes precedence.
 - **Duplicate-free *Problems* panel:** diagnostics come from live editor analysis rather than build task output, so stale or duplicate compiler markers never accumulate.
-- **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
+- **Task provider:** contributes the `nik` task type (`build` and `test`, with `profile`, `clean`, `coverage`, `manifest`, and `filter` options) alongside `nik-fpc` and `nik-manifest` problem matchers.
+
+### Built-In MCP Server (VS Code Chat)
+
+In workspaces containing `nik.yaml`, `nikrun.vscode` automatically registers the built-in [`nik mcp`](/docs/ai-agents#mcp-server-nik-mcp) Model Context Protocol server with VS Code Chat (`nikrun.mcp.enabled`, enabled by default)—giving AI coding agents instant, zero-config access to `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project` for the active project and profile without manual `mcp.json` files.
 
 ### Sidebar
 
@@ -149,6 +174,7 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `Nikrun: Build Project (nik build)` | Compiles the active project using the active profile. |
 | `Nikrun: Clean & Rebuild Project (nik build --clean)` | Cleans the profile's build cache and forces a full rebuild. |
 | `Nikrun: Run Tests (nik test)` | Runs all discovered tests with the active profile. |
+| `Nikrun: Run Tests with Coverage (nik test --coverage)` | Runs all discovered tests with statement, branch, and declaration coverage and opens the Test Coverage view. |
 | `Nikrun: Clean & Run Tests (nik test --clean)` | Cleans the test build cache and runs all tests. |
 | `Nikrun: Refresh Tests` | Re-discovers tests for the Test Explorer. |
 | `Nikrun: Refresh Sidebar` | Refreshes the `Projects`, `Dependencies`, and `SDK` views in the Nikrun sidebar. |
@@ -177,4 +203,5 @@ Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="
 | `nikrun.inlayHints.constTypes` | `true` | Shows inferred literal type inlay hints on untyped `const` declarations. |
 | `nikrun.inlayHints.manifestHints` | `true` | Shows compiler install status, `nik.lock` version, and local path inlay hints in `nik.yaml`. |
 | `nikrun.test.autoRefresh` | `true` | Automatically refreshes the Test Explorer when project Pascal sources or `nik.yaml` change. |
+| `nikrun.mcp.enabled` | `true` | Automatically registers the built-in `nik mcp` Model Context Protocol server with VS Code Chat in Nikrun workspaces (`nik.yaml`). |
 | `nikrun.trace.server` | `"off"` | Traces JSON-RPC traffic between VS Code and `nik lsp` (`"off"`, `"messages"`, `"verbose"`). |

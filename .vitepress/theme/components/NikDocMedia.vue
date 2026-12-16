@@ -10,6 +10,8 @@ export type DocMediaId =
   | 'vscode'
   | 'vscode-debugging'
   | 'vscode-testing'
+  | 'vscode-continuous-run'
+  | 'vscode-coverage'
   | 'vscode-sidebar'
   | 'vscode-profiles'
   | 'ci'
@@ -111,6 +113,34 @@ const MEDIA_MAP: Record<DocMediaId, DocMediaEntry> = {
       mp4: '/docs-shots/vscode-testing-dark.mp4',
       webm: '/docs-shots/vscode-testing-dark.webm',
       poster: '/docs-shots/vscode-testing-dark-poster.png'
+    }
+  },
+  'vscode-continuous-run': {
+    type: 'video',
+    defaultAlt: 'Continuous Run watch mode in VS Code automatically re-running Free Pascal tests on every save with inline Expected/Actual diffs',
+    light: {
+      mp4: '/docs-shots/vscode-continuous-run-light.mp4',
+      webm: '/docs-shots/vscode-continuous-run-light.webm',
+      poster: '/docs-shots/vscode-continuous-run-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-continuous-run-dark.mp4',
+      webm: '/docs-shots/vscode-continuous-run-dark.webm',
+      poster: '/docs-shots/vscode-continuous-run-dark-poster.png'
+    }
+  },
+  'vscode-coverage': {
+    type: 'video',
+    defaultAlt: 'Native Free Pascal code coverage in VS Code showing statement, branch, and declaration percentages alongside inline execution counts',
+    light: {
+      mp4: '/docs-shots/vscode-coverage-light.mp4',
+      webm: '/docs-shots/vscode-coverage-light.webm',
+      poster: '/docs-shots/vscode-coverage-light-poster.png'
+    },
+    dark: {
+      mp4: '/docs-shots/vscode-coverage-dark.mp4',
+      webm: '/docs-shots/vscode-coverage-dark.webm',
+      poster: '/docs-shots/vscode-coverage-dark-poster.png'
     }
   },
   'vscode-sidebar': {
