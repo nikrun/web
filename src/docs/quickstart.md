@@ -112,4 +112,11 @@ nik run
 
 ## 5. Open in VS Code
 
-Install the official **Nikrun — Free Pascal & Object Pascal** extension in VS Code and open the `hello-nikrun` folder. `nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, and Language Status switchers for compiler versions and profiles with zero extra configuration.
+Install the official **[Nikrun — Free Pascal & Object Pascal](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)** (`nikrun.nikrun`) extension from the Visual Studio Marketplace and open the project folder:
+
+```bash
+code --install-extension nikrun.nikrun
+code .
+```
+
+`nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, zero-config `F5` debugging, a Test Explorer with code coverage, and Language Status switchers for compiler versions and profiles with zero extra configuration. See [VS Code Extension](/docs/vscode) for details.

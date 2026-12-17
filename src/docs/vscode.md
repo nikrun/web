@@ -1,20 +1,17 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer with continuous run and code coverage, zero-config MCP integration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) · [`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer with continuous run and code coverage, zero-config MCP integration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
-**Nikrun for VS Code** is distributed directly as a `.vsix` package on [GitHub Releases](https://github.com/nikrun/vscode/releases) rather than through the VS Code Marketplace. It requires the [`nik` CLI](/docs/installation) (**0.6.0 or newer**) in `~/.nikrun/bin` or on `PATH` (or configured via [`nikrun.cliPath`](#settings)).
+**Nikrun for VS Code** requires the [`nik` CLI](/docs/installation) (**0.6.0 or newer**) in `~/.nikrun/bin` or on `PATH` (or configured via [`nikrun.cliPath`](#settings)).
 
-1. Open the [latest release on GitHub (`github.com/nikrun/vscode/releases/latest`)](https://github.com/nikrun/vscode/releases/latest) (or choose an `insider` pre-release on [`github.com/nikrun/vscode/releases`](https://github.com/nikrun/vscode/releases)) and download the `.vsix` file (`nikrun-vscode-<version>.vsix`).
-2. Install the downloaded `.vsix` package in Visual Studio Code — either in the editor or from the terminal:
-   - **VS Code UI:** Open the Command Palette (<NikOs win="Ctrl+Shift+P" linux="Ctrl+Shift+P" macos="Cmd+Shift+P" />), run **`Extensions: Install from VSIX...`**, and select the downloaded `.vsix` file (or open the **Extensions** view with <NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />, click **`...`** in the top-right corner, and choose **Install from VSIX...**).
-   - **Terminal (`code` CLI):**
-     ```bash
-     code --install-extension nikrun-vscode-<version>.vsix
-     ```
-
-To update to a newer release later, download the latest `.vsix` from [GitHub Releases](https://github.com/nikrun/vscode/releases/latest) and install it over the existing version the same way.
+- **Visual Studio Marketplace / VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install** — or install directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun).
+- **Terminal (`code` CLI):**
+  ```bash
+  code --install-extension nikrun.nikrun
+  ```
+- **`insider` Pre-Releases & Offline `.vsix`:** Pre-release `.vsix` packages built from the latest verified commits (alongside `stable` `.vsix` archives and CycloneDX SBOMs) are also available on [GitHub Releases](https://github.com/nikrun/vscode/releases) (`code --install-extension nikrun-vscode-<version>.vsix` or **Extensions: Install from VSIX...**).
 
 The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`). To start a new project directly from VS Code, run `Nikrun: Initialize Project (nik init)` from the Command Palette (or use the `{}` Language Status prompt when no `nik.yaml` is present).
 
@@ -133,7 +130,7 @@ See [Testing](/docs/testing) for the test unit convention, `nik.yaml` `test:` ov
 
 ### Built-In MCP Server (VS Code Chat)
 
-In workspaces containing `nik.yaml`, the extension automatically registers Nikrun's built-in [Model Context Protocol (MCP) server](/docs/ai-agents#mcp-server-nik-mcp) with VS Code Chat (`nikrun.mcp.enabled`, enabled by default)—giving AI coding agents zero-config access to project structure, the `nik.yaml` schema, unit outlines, symbol definitions, and compiler checks for the active project and profile without manual `mcp.json` files.
+In workspaces containing `nik.yaml`, **Nikrun for VS Code** (`nikrun.nikrun`) automatically registers Nikrun's built-in [Model Context Protocol (MCP) server](/docs/ai-agents#mcp-server-nik-mcp) with VS Code Chat (`nikrun.mcp.enabled`, enabled by default)—giving AI coding agents zero-config access to project structure, the `nik.yaml` schema, unit outlines, symbol definitions, and compiler checks for the active project and profile without manual `mcp.json` files.
 
 ### Sidebar
 
