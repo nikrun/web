@@ -4,7 +4,7 @@
 
 ## Install
 
-Install the extension from the VS Code Marketplace. It requires `nik` **0.6.0 or newer** in `~/.nikrun/bin` or on `PATH`.
+Install the extension ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)) from the VS Code Marketplace (or via `code --install-extension nikrun.nikrun`). It requires `nik` **0.6.0 or newer** in `~/.nikrun/bin` or on `PATH`.
 
 The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`).
 
@@ -126,7 +126,7 @@ See [Testing](/docs/testing) for the test unit convention, `nik.yaml` `test:` ov
 
 ### Built-In MCP Server (VS Code Chat)
 
-In workspaces containing `nik.yaml`, `nikrun.vscode` automatically registers the built-in [`nik mcp`](/docs/ai-agents#mcp-server-nik-mcp) Model Context Protocol server with VS Code Chat (`nikrun.mcp.enabled`, enabled by default)—giving AI coding agents instant, zero-config access to `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project` for the active project and profile without manual `mcp.json` files.
+In workspaces containing `nik.yaml`, `nikrun.nikrun` automatically registers the built-in [`nik mcp`](/docs/ai-agents#mcp-server-nik-mcp) Model Context Protocol server with VS Code Chat (`nikrun.mcp.enabled`, enabled by default)—giving AI coding agents instant, zero-config access to `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project` for the active project and profile without manual `mcp.json` files.
 
 ### Sidebar
 
