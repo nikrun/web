@@ -102,7 +102,7 @@ nik test [FLAGS] [FILTER...]
 | `--clean` | `false` | Delete the test build cache and force a full rebuild. |
 | `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version`; it feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) that your units under test may use. |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
-| `--offline` | `false` | Use only locally installed SDK components and cached packages. |
+| `--offline` | `false` | Use only locally installed SDK components and cached packages in `~/.nikrun` without network access. |
 | `--timeout <SECS>` | `0` *(no limit)* | Stop the test process after `<SECS>` seconds and report the running test as `error`. |
 | `--coverage` | `false` | Collect statement, branch, declaration, and per-test code coverage for project units (cannot be combined with `--list`). |
 | `--coverage-lcov <PATH>` | *(none)* | Write coverage report in LCOV tracefile format to `<PATH>` (implies `--coverage`). |
