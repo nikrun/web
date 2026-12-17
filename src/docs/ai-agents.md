@@ -27,7 +27,7 @@ You can also copy [`skills/nikrun/`](https://github.com/nikrun/skills/tree/main/
 ### Client Configuration
 
 > [!TIP]
-> In Visual Studio Code, the official [`nikrun/vscode`](/docs/vscode#built-in-mcp-server-vs-code-chat) extension registers `nik mcp` automatically with VS Code Chat in Nikrun workspaces (`nikrun.mcp.enabled`)—no manual `mcp.json` configuration needed.
+> In Visual Studio Code, the official [**Nikrun for VS Code**](/docs/vscode#built-in-mcp-server-vs-code-chat) (`nikrun.nikrun`) extension registers `nik mcp` automatically with VS Code Chat in Nikrun workspaces (`nikrun.mcp.enabled`)—no manual `mcp.json` configuration needed.
 
 ::: code-group
 

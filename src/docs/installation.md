@@ -91,6 +91,16 @@ If you prefer to download and configure the binary yourself without running a sc
 2. Verify the archive's SHA-256 checksum against `manifest.json`.
 3. Extract <NikOs win="nik.exe" unix="nik" /> into `~/.nikrun/bin` and add that directory to your user `PATH`.
 
+## VS Code Extension
+
+After installing `nik`, install the official **[Nikrun — Free Pascal & Object Pascal](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)** (`nikrun.nikrun`) extension from the Visual Studio Marketplace (search for `nikrun.nikrun` in the **Extensions** view, or install from the terminal):
+
+```bash
+code --install-extension nikrun.nikrun
+```
+
+For `insider` pre-release `.vsix` builds, features, commands, and settings, see [VS Code Extension](/docs/vscode).
+
 ## Uninstalling
 
 The uninstaller stops running `nik` processes (such as `nik lsp`), removes `~/.nikrun/bin/nik`, and cleans up your user `PATH`.

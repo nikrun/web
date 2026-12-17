@@ -1,10 +1,17 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a full Test Explorer with **Continuous Run** and **Code Coverage**, zero-config `nik mcp` registration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) · [`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a full Test Explorer with **Continuous Run** and **Code Coverage**, zero-config `nik mcp` registration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
-Install the extension ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)) from the VS Code Marketplace (or via `code --install-extension nikrun.nikrun`). It requires `nik` **0.6.0 or newer** in `~/.nikrun/bin` or on `PATH`.
+**Nikrun for VS Code** requires the [`nik` CLI](/docs/installation) (**0.6.0 or newer**) in `~/.nikrun/bin` or on `PATH` (or configured via [`nikrun.cliPath`](#settings)).
+
+- **Visual Studio Marketplace / VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install** — or install directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun).
+- **Terminal (`code` CLI):**
+  ```bash
+  code --install-extension nikrun.nikrun
+  ```
+- **`insider` Pre-Releases & Offline `.vsix`:** Pre-release `.vsix` packages built from the latest verified commits (alongside `stable` `.vsix` archives and CycloneDX SBOMs) are also available on [GitHub Releases](https://github.com/nikrun/vscode/releases) (`code --install-extension nikrun-vscode-<version>.vsix` or **Extensions: Install from VSIX...**).
 
 The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`).
 
