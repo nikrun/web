@@ -21,7 +21,7 @@ Complete reference of filesystem locations and environment variables used by Nik
 | :--- | :--- | :--- | :--- |
 | `NIKRUN_CHANNEL` | `-c`, `--channel` / `-Channel` | `stable` | Release channel to install (`stable` or `insider`). |
 | `NIKRUN_VERSION` | `-v`, `--version` / `-Version` | *(latest)* | Specific `nik` CLI version or tag to install. |
-| `NIKRUN_BIN_ONLY` | `--bin-only` / `-BinOnly` | *(unset)* | Extract only `nik` (`nik.exe`) into `bin/`, skipping uninstaller, `PATH`, shell profile, and Registry setup. |
+| `NIKRUN_BIN_ONLY` | `--bin-only` / `-BinOnly` | *(unset)* | Extract only `nik` (`nik.exe`) into `bin/`, skipping `PATH`, shell profile, and Registry setup. |
 
 ## User Directory (`NIKRUN_HOME`)
 
@@ -56,8 +56,7 @@ Default root:
 │   ├── pkg/                         # Immutable Package Cache (downloaded Git/archive deps)
 │   └── run/                         # Work copies and generated manifests for 'nik run' / 'nik build' with a file or URL source
 ├── trust.json                       # URL sources you trusted for 'nik run' (tree hashes)
-├── template.yaml                    # Optional user blueprint applied by 'nik init'
-└── uninstall.sh / uninstall.ps1     # Local uninstaller script
+└── template.yaml                    # Optional user blueprint applied by 'nik init'
 ```
 
 ## Project Directory

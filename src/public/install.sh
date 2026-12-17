@@ -40,8 +40,6 @@ fi
 
 REPO="nikrun/cli"
 RELEASE_BASE_URL="https://github.com/$REPO/releases/download"
-SITE_BASE_URL="https://nikrun.dev"
-RAW_FALLBACK_BASE_URL="https://raw.githubusercontent.com/nikrun/web/main/src/public"
 
 # 1. Detect host OS & CPU (including Apple Silicon running under Rosetta 2)
 RAW_OS="$(uname -s)"
@@ -404,66 +402,15 @@ fi
 
 # 5. Install to ~/.nikrun/bin (or $NIKRUN_HOME/bin)
 NIKRUN_HOME_DIR="${NIKRUN_HOME:-$HOME/.nikrun}"
-INSTALL_DIR="$NIKRUN_HOME_DIR/bin"
-mkdir -p "$INSTALL_DIR"
+chmod +x "$EXTRACTED_BIN"
 
-if command -v pkill >/dev/null 2>&1; then
-    pkill -x "nik" >/dev/null 2>&1 || true
-elif command -v killall >/dev/null 2>&1; then
-    killall "nik" >/dev/null 2>&1 || true
-fi
-
-mv -f "$EXTRACTED_BIN" "$INSTALL_DIR/nik"
-chmod +x "$INSTALL_DIR/nik"
-
-# Save local uninstall.sh copy for interactive user installs
-if [ "$BIN_ONLY" -eq 0 ]; then
-    LOCAL_UNINSTALL="$NIKRUN_HOME_DIR/uninstall.sh"
-    if ! download_file "$SITE_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null; then
-        download_file "$RAW_FALLBACK_BASE_URL/uninstall.sh" "$LOCAL_UNINSTALL" 2>/dev/null || true
-    fi
-    if [ -f "$LOCAL_UNINSTALL" ]; then
-        chmod +x "$LOCAL_UNINSTALL"
-    fi
-fi
-
-# 6. Idempotent user shell PATH configuration
-PATH_EXPORT_PATH="$INSTALL_DIR"
-if [ "$NIKRUN_HOME_DIR" = "$HOME/.nikrun" ]; then
-    PATH_EXPORT_PATH="\$HOME/.nikrun/bin"
-fi
-
-UPDATED_PROFILES=()
-if [ "$BIN_ONLY" -eq 0 ]; then
-    case ":$PATH:" in
-        *":$INSTALL_DIR:"*) ;;
-        *)
-            MARKER_START="# >>> nikrun >>>"
-            MARKER_END="# <<< nikrun <<<"
-            PROFILE_TARGETS=("$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.profile")
-            TOUCHED_ANY=0
-
-            for rc in "${PROFILE_TARGETS[@]}"; do
-                if [ -f "$rc" ]; then
-                    TOUCHED_ANY=1
-                    if ! grep -Fq "$MARKER_START" "$rc" 2>/dev/null; then
-                        printf '\n%s\nexport PATH="%s:$PATH"\n%s\n' "$MARKER_START" "$PATH_EXPORT_PATH" "$MARKER_END" >> "$rc"
-                        UPDATED_PROFILES+=("$rc")
-                    fi
-                fi
-            done
-
-            if [ "$TOUCHED_ANY" -eq 0 ]; then
-                printf '%s\nexport PATH="%s:$PATH"\n%s\n' "$MARKER_START" "$PATH_EXPORT_PATH" "$MARKER_END" >> "$HOME/.profile"
-                UPDATED_PROFILES+=("$HOME/.profile")
-            fi
-            ;;
-    esac
-fi
-
-echo ""
-echo "Nikrun CLI ($RELEASE_TAG) installed to $INSTALL_DIR/nik."
-if [ "${#UPDATED_PROFILES[@]}" -gt 0 ]; then
-    echo "Added $INSTALL_DIR to PATH in: ${UPDATED_PROFILES[*]}"
-    echo "Restart your shell or run: export PATH=\"$INSTALL_DIR:\$PATH\""
+if [ "$BIN_ONLY" -eq 1 ]; then
+    INSTALL_DIR="$NIKRUN_HOME_DIR/bin"
+    mkdir -p "$INSTALL_DIR"
+    mv -f "$EXTRACTED_BIN" "$INSTALL_DIR/nik"
+    chmod +x "$INSTALL_DIR/nik"
+    echo ""
+    echo "Nikrun CLI ($RELEASE_TAG) installed to $INSTALL_DIR/nik."
+else
+    "$EXTRACTED_BIN" --nikrun-home "$NIKRUN_HOME_DIR" self install
 fi

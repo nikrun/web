@@ -9,6 +9,8 @@ Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun`)
 ::: code-group
 
 ```powershell [Windows]
+winget install Nikrun.Cli
+# or via PowerShell bootstrap script:
 irm https://nikrun.dev/install.ps1 | iex
 ```
 

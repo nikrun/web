@@ -123,7 +123,7 @@ const cliRows = computed<MenuRow[]>(() => {
       id: 'cli-winget',
       icon: 'windows',
       iconLabel: 'Windows (WinGet)',
-      command: 'winget install Nikrun.Nikrun'
+      command: 'winget install Nikrun.Cli'
     }
   ]
   const linuxGroup: MenuRow[] = [

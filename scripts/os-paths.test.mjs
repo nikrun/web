@@ -32,7 +32,7 @@ test('toWindowsNikrunPath converts ~/.nikrun paths and rejects unrelated tokens'
 
   assert.equal(toWindowsNikrunPath('.nik/bin/my-app'), null)
   assert.equal(toWindowsNikrunPath('/etc/fpc.cfg'), null)
-  assert.equal(toWindowsNikrunPath('~/.nikrun/uninstall.sh --purge'), null)
+  assert.equal(toWindowsNikrunPath('~/.nikrun/bin/nik self uninstall --purge'), null)
 })
 
 test('shouldSkipOsAutoPath detects explicit multi-OS and actions/cache lines', () => {

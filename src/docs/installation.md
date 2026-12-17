@@ -13,6 +13,14 @@ Releases for both the CLI and the VS Code extension are published in two channel
 
 `nik` installs directly into your user directory (`~/.nikrun`) with zero external runtime dependencies.
 
+### Via WinGet (Windows)
+
+On Windows 10 and Windows 11 (`x64` and `ARM64`), install the latest `stable` release via the Windows Package Manager (`winget`):
+
+```powershell
+winget install Nikrun.Cli
+```
+
 ### Via Script
 
 Run the one-line installer in your terminal to set up the latest `stable` release automatically:
@@ -37,7 +45,7 @@ The script performs four steps:
 
 1. Detects your native OS and CPU architecture (including Windows ARM64 and Apple Silicon under Rosetta).
 2. Downloads the matching `nik` archive from [`nikrun/cli`](https://github.com/nikrun/cli/releases) and verifies its SHA-256 checksum.
-3. Extracts <NikOs win="nik.exe" unix="nik" /> to `~/.nikrun/bin` and places a local uninstall script in `~/.nikrun/`.
+3. Extracts <NikOs win="nik.exe" unix="nik" /> to a temporary folder and runs `nik self install` to set up `~/.nikrun/bin`.
 4. Adds `~/.nikrun/bin` to your user `PATH` (and registers `Nikrun CLI` under Windows *Installed Apps* in `HKCU`).
 
 Open a new terminal session and verify the setup:
@@ -45,8 +53,6 @@ Open a new terminal session and verify the setup:
 ```bash
 nik --version
 ```
-
-Re-running the script at any time updates an existing `nik` installation in place without affecting installed SDK components or caches.
 
 #### Flags & Variables
 
@@ -57,7 +63,7 @@ Use environment variables or script flags to select the `insider` channel, insta
 | `NIKRUN_CHANNEL`<br>`-c`<br>`--channel` | All | Release channel: `stable` (default) or `insider`. |
 | `NIKRUN_VERSION`<br>`-v`<br>`--version` | All | Exact version or Git tag to install (e.g. `0.11.0` or `v0.11.0`). |
 | `NIKRUN_HOME` | All | Custom installation root (defaults to `~/.nikrun` or `%USERPROFILE%\.nikrun`). |
-| `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip uninstaller setup, shell profiles, User `PATH`, and Windows Registry changes (useful in CI runners; see [CI/CD](/docs/ci) for `nikrun/github-setup`). |
+| `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip `nik self install` (`PATH`, shell profile, and Windows Registry changes; useful in CI runners, see [CI/CD](/docs/ci) for `nikrun/github-setup`). |
 
 ::: code-group
 
@@ -89,49 +95,65 @@ curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.11.0 --bin-onl
 
 ### Manual Archive
 
-If you prefer to download and configure the binary yourself without running a script:
+If you prefer to download the release archive yourself without running a bootstrap script:
 
 1. Choose a `stable` release or `insider` pre-release on [`github.com/nikrun/cli/releases`](https://github.com/nikrun/cli/releases) and download `nikrun-cli-<version>-<cpu>-<os>.zip` along with `manifest.json`.
-2. Verify the archive's SHA-256 checksum against `manifest.json`.
-3. Extract <NikOs win="nik.exe" unix="nik" /> into `~/.nikrun/bin` and add that directory to your user `PATH`.
-
-### Uninstalling
-
-The uninstaller stops running `nik` processes (such as `nik lsp`), removes `~/.nikrun/bin/nik`, and cleans up your user `PATH`:
+2. Verify the archive's SHA-256 checksum against `manifest.json` and unpack the archive.
+3. Run `nik self install` from the extracted binary to copy <NikOs win="nik.exe" unix="nik" /> into `~/.nikrun/bin` and configure your user `PATH`:
 
 ::: code-group
 
 ```powershell [Windows]
-# Interactive (asks whether to keep or delete installed SDK components and caches)
-irm https://nikrun.dev/uninstall.ps1 | iex
-
-# Non-interactive: remove everything including %USERPROFILE%\.nikrun\sdk and %USERPROFILE%\.nikrun\cache
-& "$env:USERPROFILE\.nikrun\uninstall.ps1" -Purge -NonInteractive
+.\nik.exe self install
 ```
 
 ```bash [Linux]
-# Interactive (asks whether to keep or delete installed SDK components and caches)
-curl -fsSL https://nikrun.dev/uninstall.sh | bash
-
-# Non-interactive: remove everything including ~/.nikrun/sdk and ~/.nikrun/cache
-~/.nikrun/uninstall.sh --purge --non-interactive
+chmod +x ./nik && ./nik self install
 ```
 
 ```bash [macOS]
-# Interactive (asks whether to keep or delete installed SDK components and caches)
-curl -fsSL https://nikrun.dev/uninstall.sh | bash
-
-# Non-interactive: remove everything including ~/.nikrun/sdk and ~/.nikrun/cache
-~/.nikrun/uninstall.sh --purge --non-interactive
+chmod +x ./nik && ./nik self install
 ```
 
 :::
 
-| Flag (PowerShell / Bash) | Behavior |
+### Updating
+
+Update `nik` in place at any time without affecting installed Free Pascal SDK components or caches:
+
+```bash
+# Check whether a newer release is available
+nik self update --check
+
+# Update to the latest release on your active channel
+nik self update
+
+# Switch to (or update on) the insider channel
+nik self update --channel insider
+```
+
+On Windows, installations managed via WinGet can also be updated with `winget upgrade Nikrun.Cli`.
+
+### Uninstalling
+
+`nik self uninstall` stops running `nik` background processes (such as `nik lsp`), removes `~/.nikrun/bin/nik`, and cleans up your user `PATH` (and Windows *Installed Apps* entry):
+
+```bash
+# Interactive (asks whether to keep or delete installed SDK components and caches)
+nik self uninstall
+
+# Remove everything including ~/.nikrun/sdk and ~/.nikrun/cache without prompting
+nik self uninstall --purge --quiet
+```
+
+On Windows, you can also uninstall from Windows *Installed Apps* or via `winget uninstall Nikrun.Cli`.
+
+| Flag | Behavior |
 | :--- | :--- |
-| `-Purge` / `--purge` | Deletes the entire `~/.nikrun` directory, including all installed SDK components and the package cache. |
-| `-KeepData` / `--keep-data` | Removes the `nik` binary and `PATH` entry, keeping `~/.nikrun/sdk` and `~/.nikrun/cache`. |
-| `-NonInteractive` / `--non-interactive` | Suppresses interactive confirmation prompts (defaults to keeping data unless `--purge` is passed). |
+| `--purge` | Deletes the entire `~/.nikrun` directory, including all installed SDK components and the package cache. |
+| `--keep-data` | Removes the `nik` binary and `PATH` entry, keeping `~/.nikrun/sdk` and `~/.nikrun/cache` without prompting. |
+| `-q`, `--quiet` | Suppresses prompts and status output (defaults to keeping data unless `--purge` is passed). |
+| `--json` | Emits machine-readable JSON output. |
 
 ## Install VS Code
 
