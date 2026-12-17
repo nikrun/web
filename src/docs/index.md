@@ -11,6 +11,8 @@
 | **VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)) on the Visual Studio Marketplace with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Test Explorer, Activity Bar views (`Projects`, `Dependencies`, `SDK`), Language Status switchers, and `nik.yaml` validation. |
 | **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 
+For all official domains, Git namespaces (GitHub and GitLab), and marketplace publisher accounts, see [Online Presences](/docs/reference/online-presences).
+
 ## Packages
 
 Nikrun uses a decentralized, source-first package model (`nik pkg`) with no central registry requirement. Dependencies in `nik.yaml` reference Git repositories (`@<semver>` or `@<commit>`), archive URLs, or local paths directly, resolved via Minimal Version Selection and pinned with cryptographic SHA-256 hashes in `nik.lock`. Any Git repository with a `package:` manifest is ready to consume—and existing Free Pascal & Object Pascal repositories without `nik.yaml` work directly via `unitPaths` mappings. See [Packages](./packages) for details.

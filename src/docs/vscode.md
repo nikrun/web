@@ -6,7 +6,7 @@
 
 **Nikrun for VS Code** requires the [`nik` CLI](/docs/installation) (**0.6.0 or newer**) in `~/.nikrun/bin` or on `PATH` (or configured via [`nikrun.cliPath`](#settings)).
 
-- **Visual Studio Marketplace / VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install** — or install directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun).
+- **Visual Studio Marketplace / VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install** — or install directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) (publisher: [`nikrun`](https://marketplace.visualstudio.com/publishers/nikrun)).
 - **Terminal (`code` CLI):**
   ```bash
   code --install-extension nikrun.nikrun
