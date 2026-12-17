@@ -365,7 +365,7 @@ nik inspect symbol <QUERY> [FLAGS]
 | `--json` | `false` | Output machine-readable JSON. |
 
 - Qualified queries whose prefix resolves to a unit (such as `fpjson.TJSONObject` or `SysUtils.FormatDateTime`) automatically switch to single-unit inspection (`scope: "unit:<UnitName>"`).
-- Zero matches exit with code `0` and `"matches": []`. Invalid `--scope`, invalid `--limit`, or an unknown explicit `--unit` exits with code `1`.
+- Zero matches exit with code `0` and `"matches": []`. An invalid `--scope` or an unknown explicit `--unit` exits with code `1`; an invalid `--limit` exits with code `2`, like other invalid option values.
 
 #### `nik inspect symbol --json`
 
