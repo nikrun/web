@@ -8,7 +8,7 @@
 | :--- | :--- | :--- |
 | **CLI** | [`nikrun/cli`](https://github.com/nikrun/cli) | Standalone native `nik` binary managing the SDK, project scaffolding, builds, packages, and `nik lsp`. |
 | **SDK** | [`nikrun/sdk`](https://github.com/nikrun/sdk) | Prebuilt, SHA-256-verified Free Pascal Compilers (`3.2.2` to nightly `3.3.1`, with bundled RTL and package sources) plus Target Units, Cross-Tools, and Sysroots. |
-| **VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension (`nikrun.nikrun`) with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Test Explorer, Activity Bar views (`Projects`, `Dependencies`, `SDK`), Language Status switchers, and `nik.yaml` validation. |
+| **VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)) on the Visual Studio Marketplace with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Test Explorer, Activity Bar views (`Projects`, `Dependencies`, `SDK`), Language Status switchers, and `nik.yaml` validation. |
 | **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 
 ## Packages
