@@ -306,6 +306,33 @@ function compareEntriesNewestFirst(a, b) {
   return b.tag.localeCompare(a.tag)
 }
 
+export function buildLatestReleasesSummary(entries) {
+  const summary = {}
+
+  for (const product of PRODUCTS) {
+    const productSummary = { stable: null, insider: null }
+    for (const channel of ['stable', 'insider']) {
+      const matching = entries
+        .filter((entry) => entry.product.key === product.key && entry.channel === channel)
+        .sort(compareEntriesNewestFirst)
+
+      if (matching.length > 0) {
+        const latest = matching[0]
+        productSummary[channel] = {
+          version: extractSemver(latest.tag),
+          build: extractBuildNumber(latest.tag),
+          tag: latest.tag,
+          publishedAt: latest.publishedAt || '',
+          releaseUrl: latest.releaseUrl
+        }
+      }
+    }
+    summary[product.key] = productSummary
+  }
+
+  return summary
+}
+
 export function renderChangelogPage(entries, channel) {
   const isInsider = channel === 'insider'
   const lines = [
@@ -443,13 +470,18 @@ export async function generateChangelog({
   fs.mkdirSync(outDir, { recursive: true })
   const stablePath = path.join(outDir, 'changelog.md')
   const insiderPath = path.join(outDir, 'changelog-insider.md')
+  const releasesJsonPath = path.join(outDir, 'releases.json')
+  const latestReleases = buildLatestReleasesSummary(entries)
 
   fs.writeFileSync(stablePath, renderChangelogPage(entries, 'stable'), 'utf8')
   fs.writeFileSync(insiderPath, renderChangelogPage(entries, 'insider'), 'utf8')
+  fs.writeFileSync(releasesJsonPath, `${JSON.stringify(latestReleases, null, 2)}\n`, 'utf8')
 
   return {
     stablePath,
     insiderPath,
+    releasesJsonPath,
+    latestReleases,
     entryCount: entries.length
   }
 }
@@ -458,12 +490,18 @@ async function main() {
   const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/docs/reference')
   const stablePath = path.join(outDir, 'changelog.md')
   const insiderPath = path.join(outDir, 'changelog-insider.md')
+  const releasesJsonPath = path.join(outDir, 'releases.json')
 
   try {
     const result = await generateChangelog({ outDir })
     console.log(`[Changelog] Generated ${result.entryCount} releases -> ${outDir}`)
   } catch (err) {
-    if (!process.env.CI && fs.existsSync(stablePath) && fs.existsSync(insiderPath)) {
+    if (
+      !process.env.CI &&
+      fs.existsSync(stablePath) &&
+      fs.existsSync(insiderPath) &&
+      fs.existsSync(releasesJsonPath)
+    ) {
       console.warn(`[Changelog WARN] ${err.message}. Keeping existing generated changelog files.`)
       return
     }

@@ -6,16 +6,6 @@ hero:
   name: Nikrun
   text: Modern, zero-config toolchain for Free Pascal
   tagline: One standalone native binary (<code>nik</code>) uniting a portable multi-arch Free Pascal SDK, declarative builds (<code>nik.yaml</code>), decentralized packages, and a built-in Language Server strictly in user scope.
-  actions:
-    - theme: alt
-      text: Quickstart
-      link: /docs/quickstart
-    - theme: alt
-      text: Documentation
-      link: /docs/
-    - theme: alt
-      text: GitHub
-      link: https://github.com/nikrun
 
 features:
   - title: Free Pascal Setup in Seconds
@@ -55,4 +45,6 @@ Both the `nik` CLI and prebuilt Free Pascal Compilers run natively across 64-bit
 | **VS Code** | [`nikrun/vscode`](https://github.com/nikrun/vscode) | Official extension ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)) on the Visual Studio Marketplace with live `nik lsp` diagnostics, semantic highlighting, inlay hints, `F5` debugging, Activity Bar views, Language Status switchers, and `nik.yaml` validation. |
 | **GitHub Action** | [`nikrun/github-setup`](https://github.com/nikrun/github-setup) | Official GitHub Action (`uses: nikrun/github-setup@v1`) setting up `nik` across Linux, macOS, and Windows CI runners. |
 
-Continue in the documentation: [Overview](/docs/) · [Quickstart](/docs/quickstart) · [CLI Reference](/docs/reference/cli) · [Manifest & Lockfile Reference](/docs/reference/manifest)
+## What's Next?
+
+Build your first project in the [Quickstart](/docs/quickstart), read the [Overview](/docs/), or jump into the guides and references: [VS Code Extension](/docs/vscode) · [AI Agents](/docs/ai-agents) · [CLI Reference](/docs/reference/cli) · [Manifest & Lockfile Reference](/docs/reference/manifest)

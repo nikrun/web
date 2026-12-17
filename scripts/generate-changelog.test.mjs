@@ -10,6 +10,7 @@ import {
   escapeForVitePressMarkdown,
   selectReleaseNotesAsset,
   resolveChannel,
+  buildLatestReleasesSummary,
   renderChangelogPage,
   generateChangelog
 } from './generate-changelog.mjs'
@@ -389,6 +390,40 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
     )
     assert.ok(insiderText.includes('0.6.0 (build 35)</a>'))
     assert.ok(!stableText.includes('v0.9.0-draft'))
+
+    const releasesSummary = JSON.parse(fs.readFileSync(result.releasesJsonPath, 'utf8'))
+    assert.deepEqual(releasesSummary, {
+      cli: {
+        stable: {
+          version: '0.5.0',
+          build: 34,
+          tag: 'v0.5.0-build.34-channel.stable',
+          publishedAt: '2026-12-09T14:33:43Z',
+          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable'
+        },
+        insider: {
+          version: '0.6.0',
+          build: 35,
+          tag: 'v0.6.0-build.35-channel.insider',
+          publishedAt: '2026-12-10T11:46:27Z',
+          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider'
+        }
+      },
+      vscode: {
+        stable: {
+          version: '0.1.0',
+          build: 23,
+          tag: 'v0.1.0-build.23-channel.stable',
+          publishedAt: '2026-12-09T14:56:45Z',
+          releaseUrl: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable'
+        },
+        insider: null
+      }
+    })
+    assert.deepEqual(buildLatestReleasesSummary([]), {
+      cli: { stable: null, insider: null },
+      vscode: { stable: null, insider: null }
+    })
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true })
   }
