@@ -6,7 +6,7 @@ The Nikrun SDK is everything `nik` installs to build Free Pascal code: prebuilt,
 
 ## SDK Components
 
-The SDK consists of four kinds of SDK components. `nik build` installs missing SDK components automatically; `nik sdk` lets you manage them explicitly.
+The SDK consists of five kinds of SDK components. `nik build` installs missing Compiler and cross-compilation components automatically; `nik sdk` lets you manage all of them explicitly.
 
 | SDK component | Installed at | Contents |
 |---|---|---|
@@ -14,8 +14,9 @@ The SDK consists of four kinds of SDK components. `nik build` installs missing S
 | **Target Units** | `~/.nikrun/sdk/targetunits/<id>/` | Precompiled RTL and package units for another target platform, commit-matched to the Compiler. |
 | **Cross-Tools** | `~/.nikrun/sdk/crosstools/<id>/` | Host-specific GNU cross-binutils (assembler, linker) for cross-linking Linux targets. |
 | **Sysroot** | `~/.nikrun/sdk/sysroots/<id>/` | Minimal Linux C runtime sysroot (`glibc-2.31` / Debian 11 baseline). |
+| **Documentation** | `~/.nikrun/sdk/docs/<id>/` | Platform-independent Free Pascal documentation for offline reference and code intelligence. |
 
-Every SDK component carries one manifest, `component.json`, whose `kind` field (`compiler`, `targetunits`, `crosstools`, `sysroot`) identifies it (see [Component Manifest](/docs/reference/manifest#_3-component-manifest-component-json)).
+Every SDK component carries one manifest, `component.json`, whose `kind` field (`compiler`, `targetunits`, `crosstools`, `sysroot`, `docs`) identifies it (see [Component Manifest](/docs/reference/manifest#_3-component-manifest-component-json)).
 
 ## What's in a Compiler?
 
@@ -43,14 +44,16 @@ nik sdk install 3.3.1        # Install nightly trunk alongside 3.2.4
 nik sdk install 3.3.1 --target x86_64-linux  # Install Compiler + Target Units (+ Cross-Tools & Sysroot)
 nik sdk install --tools linux                # Install GNU Cross-Tools for Linux
 nik sdk install --sysroot aarch64-linux      # Install Linux ARM64 Sysroot
-nik sdk update               # Update all installed Compilers to the newest remote commits
-nik sdk update 3.3.1         # Update a single Compiler version
-nik sdk info 3.2.4           # Inspect verified compiler, unit, and source paths
+nik sdk install 3.2.4 --docs                 # Install Free Pascal Documentation for 3.2.4
+nik sdk update               # Update all installed Compilers & Documentation to the newest remote commits
+nik sdk update 3.3.1         # Update a single FPC version
+nik sdk info 3.2.4           # Inspect verified compiler, unit, source, and documentation paths
 nik sdk uninstall 3.2.2      # Remove an installed Compiler
+nik sdk uninstall 3.2.4 --docs               # Remove Documentation for 3.2.4
 nik sdk uninstall 3.3.1 --target x86_64-linux # Remove Target Units
 ```
 
-You can also install a downloaded `.zip` archive or extracted folder offline—`nik sdk install` detects whether it is a Compiler, Target Units, Cross-Tools, or Sysroot from the `kind` in its `component.json`:
+You can also install a downloaded `.zip` archive or extracted folder offline—`nik sdk install` detects whether it is a Compiler, Target Units, Cross-Tools, Sysroot, or Documentation archive from the `kind` in its `component.json`:
 
 ```bash
 nik sdk install ./nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64.zip

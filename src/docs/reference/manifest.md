@@ -256,7 +256,7 @@ Generated and maintained automatically by `nik build`, `nik pkg fetch`, and `nik
 
 ## 3. Component Manifest (`component.json`)
 
-Every SDK component carries exactly one manifest named `component.json`, both inside its release archive (at the archive root or in its single top-level directory) and in its installed directory under `~/.nikrun/sdk/`. The `kind` field says which of the four SDK components it describes; `nik sdk install <path>` reads it to decide how to install a local `.zip` or directory. A missing or unexpected `kind` is rejected with an error.
+Every SDK component carries exactly one manifest named `component.json`, both inside its release archive (at the archive root or in its single top-level directory) and in its installed directory under `~/.nikrun/sdk/`. The `kind` field says which of the five SDK components it describes; `nik sdk install <path>` reads it to decide how to install a local `.zip` or directory. A missing or unexpected `kind` is rejected with an error.
 
 | `kind` | SDK component | Installed at |
 | :--- | :--- | :--- |
@@ -264,13 +264,14 @@ Every SDK component carries exactly one manifest named `component.json`, both in
 | `targetunits` | **Target Units** | `~/.nikrun/sdk/targetunits/<id>/component.json` |
 | `crosstools` | **Cross-Tools** | `~/.nikrun/sdk/crosstools/<id>/component.json` |
 | `sysroot` | **Sysroot** | `~/.nikrun/sdk/sysroots/<id>/component.json` |
+| `docs` | **Documentation** | `~/.nikrun/sdk/docs/<id>/component.json` |
 
 ### Common Fields
 
 | Key | Type | Description |
 | :--- | :--- | :--- |
 | `schemaVersion` | `integer` | Component manifest schema version (`1`). |
-| `kind` | `compiler` \| `targetunits` \| `crosstools` \| `sysroot` | SDK component kind. |
+| `kind` | `compiler` \| `targetunits` \| `crosstools` \| `sysroot` \| `docs` | SDK component kind. |
 | `id` | `string` | Unique component identifier; also the name of its installed directory and release archive. |
 | `builtAtUtc` | `string` | ISO-8601 UTC build timestamp. |
 
@@ -337,3 +338,19 @@ Minimal host-independent C runtime sysroot for a Linux target.
 | `target.os` / `target.cpu` / `target.triplet` | `string` | Target Linux OS, CPU, and triplet. |
 | `paths.sysroot` | `string` | Relative path to the unpacked sysroot root directory. |
 | `paths.dynamicLinker` | `string` | Target dynamic linker path passed to Free Pascal via `-FL` (e.g. `/lib64/ld-linux-x86-64.so.2`). |
+
+### Documentation (`kind: docs`)
+
+Platform-independent Free Pascal documentation archive for offline reference and code intelligence.
+
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `string` | `nikrun-fpc-docs-<ver>-<shortSha>`. |
+| `channel` | `stable` \| `insider` | Release channel (`stable` or `insider`). |
+| `fpc.version` / `fpc.ref` | `string` | Free Pascal version and tracked branch/tag (`fpc.ref` optional). |
+| `git.repo` / `git.ref` / `git.commit` | `string` | Upstream Free Pascal documentation Git coordinates. |
+| `paths.xml` | `string` | Relative path to FPDoc XML reference files (`xml`). |
+| `paths.examples` | `string` *(optional)* | Relative path to documentation example sources (`examples`). |
+| `paths.tex` | `string` *(optional)* | Relative path to documentation TeX sources (`tex`). |
+| `paths.syntax` | `string` *(optional)* | Relative path to syntax diagrams (`syntax`). |
+| `paths.grammar` | `string` *(optional)* | Relative path to the EBNF grammar file (`ObjectPascal.ebnf`). |

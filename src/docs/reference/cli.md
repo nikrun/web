@@ -417,7 +417,7 @@ Discover, install, update, inspect, and remove the SDK components under `~/.nikr
 
 ### `list`
 
-Lists locally installed Compilers, Target Units, Cross-Tools, and Sysroots with commit hashes, per-component disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states). The JSON output groups them under `compilers`, `targetUnits`, `crossTools`, and `sysroots`.
+Lists locally installed Compilers, Target Units, Cross-Tools, Sysroots, and Documentation components with commit hashes, per-component disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states). The JSON output groups them under `compilers`, `targetUnits`, `crossTools`, `sysroots`, and `docs`.
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
@@ -439,16 +439,17 @@ nik sdk install [<VERSION|PATH>] [FLAGS]
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
-| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local Compiler, Target Units, Cross-Tools, or Sysroot `.zip` / directory (detected from the `kind` in its `component.json`). |
+| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local Compiler, Target Units, Cross-Tools, Sysroot, or Documentation `.zip` / directory (detected from the `kind` in its `component.json`). |
 | `-f`, `--force` | `false` | Reinstall even if the matching SDK component is already installed. |
 | `--skip-verify` | `false` | Skip SHA-256 checksum verification. |
 | `--os <OS>` | Host OS | Target OS to use when resolving a standalone Compiler (`win64`, `linux`, `darwin`). |
 | `--arch <CPU>` | Host CPU | Target CPU to use when resolving a standalone Compiler (`x86_64`, `aarch64`). |
-| `--target <TRIPLET>` | *(none)* | Install Compiler plus Target Units (and Cross-Tools / Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, or `--sysroot`. |
-| `--tools <OS>` | *(none)* | Install GNU Cross-Tools for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--sysroot`. |
-| `--sysroot <TRIPLET>` | *(none)* | Install Sysroot for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, or `--tools`. |
+| `--target <TRIPLET>` | *(none)* | Install Compiler plus Target Units (and Cross-Tools / Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, `--sysroot`, or `--docs`. |
+| `--tools <OS>` | *(none)* | Install GNU Cross-Tools for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, `--sysroot`, or `--docs`. |
+| `--sysroot <TRIPLET>` | *(none)* | Install Sysroot for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, `--tools`, or `--docs`. |
+| `--docs` | `false` | Install Documentation for `<VERSION>`. Cannot be combined with `--target`, `--os`, `--arch`, `--tools`, or `--sysroot`. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots`). |
+| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots`, `docs`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 #### `nik sdk install --json`
@@ -483,14 +484,31 @@ nik sdk update [<VERSION>] [FLAGS]
 
 ### `info` & `uninstall`
 
-`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed Compiler, Target Units (`--target`), Cross-Tools (`--tools`), or Sysroot (`--sysroot`) from `~/.nikrun/sdk/`.
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed Compiler, Target Units (`--target`), Cross-Tools (`--tools`), Sysroot (`--sysroot`), or Documentation (`--docs`) from `~/.nikrun/sdk/`.
 
 ```text
 nik sdk info <VERSION> [--os <OS>] [--arch <CPU>] [--json]
 nik sdk uninstall <VERSION> [--os <OS>] [--arch <CPU>] [--target <TRIPLET>] [--json]
+nik sdk uninstall <VERSION> --docs [--json]
 nik sdk uninstall --tools <OS> [--os <OS>] [--arch <CPU>] [--json]
 nik sdk uninstall --sysroot <TRIPLET> [--json]
 ```
+
+## `self`
+
+Manage the standalone `nik` CLI installation itself in user scope (`~/.nikrun/bin`), unified across WinGet (`Nikrun.Cli`), `install.ps1` / `install.sh`, and manual `.zip` archives (see [Installation](/docs/installation)).
+
+```text
+nik self install [--bin-only] [-q|--quiet] [--json]
+nik self update [-c|--channel <stable|insider>] [-v|--version <VER|TAG>] [--check] [--base-url <URL>] [-q|--quiet] [--json]
+nik self uninstall [--purge | --keep-data] [-q|--quiet] [--json]
+```
+
+| Subcommand | Description |
+| :--- | :--- |
+| `install` | Copies the running `nik` binary into `~/.nikrun/bin` and registers user `PATH` (plus Windows *Installed Apps* in `HKCU`), unless `--bin-only` is passed. |
+| `update` | Checks (`--check`) or downloads, SHA-256-verifies, and updates `nik` in place from the release channel index (`stable` or `insider`). |
+| `uninstall` | Removes `~/.nikrun/bin/nik` and cleans up `PATH` / Windows Registry entries (`--purge` also deletes `~/.nikrun/sdk`, caches, and config; `--keep-data` keeps them without prompting). |
 
 ## `lsp`
 
@@ -553,6 +571,42 @@ nik lsp --socket 10090 --log-file .nik/lsp.log
 ```
 
 Set the workspace root to the directory containing `nik.yaml`. `nik lsp` takes the project from `--manifest` or from the `nik.yaml` in the workspace folder the editor sends (`workspaceFolders`, `rootUri`), never from a parent folder or its own working directory; without a `nik.yaml` there, it runs without a project. Most clients find that folder through a root marker, for example `root_markers = { 'nik.yaml' }` in Neovim or `roots = ["nik.yaml"]` in Helix.
+
+## `dap`
+
+Start the built-in Free Pascal Debug Adapter (DAP) for interactive source-level debugging across Windows, Linux, and macOS (`x86_64` & `aarch64`).
+
+```text
+nik dap [FLAGS]
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--stdio` | `true` | Communicate over standard input/output (`Content-Length` framed DAP JSON). |
+| `--socket <PORT>` | — | Listen for a single DAP client connection on `127.0.0.1:<PORT>`. |
+| `-p`, `--profile <NAME>` | `debug` | Default `nik.yaml` profile used to resolve search paths and the output binary when omitted from the DAP `launch` request. |
+| `-m`, `--manifest <PATH>` | *(cwd / program)* | Explicit path to `nik.yaml` or project directory. |
+| `--log-file <PATH>` | — | Append DAP messages and debugger backend trace logs to `<PATH>`. |
+
+Editors such as [Nikrun for VS Code](/docs/vscode#debugging) compile the project with `nik build` (or `nik test --no-run` when debugging tests) and launch `nik dap` automatically on `F5`. Ensure your profile uses DWARF debug info (`debugInfo: dwarf2`, `dwarf3`, or `external`; enabled by default in the `debug` profile).
+
+## `mcp`
+
+Start the built-in Model Context Protocol (MCP) server for AI coding agents.
+
+```text
+nik mcp [FLAGS]
+```
+
+| Flag | Default | Description |
+| :--- | :--- | :--- |
+| `--stdio` | `true` | Communicate over standard input/output (newline-delimited JSON-RPC 2.0). |
+| `--socket <PORT>` | — | Listen for a single MCP client connection on `127.0.0.1:<PORT>`. |
+| `-p`, `--profile <NAME>` | `debug` | Resolve `nik.yaml` using the named profile. |
+| `-m`, `--manifest <PATH>` | *(cwd)* | Explicit path to `nik.yaml` or project directory. |
+| `--log-file <PATH>` | — | Append MCP JSON-RPC and server trace logs to `<PATH>`. |
+
+See [AI Agents — MCP Server (`nik mcp`)](/docs/ai-agents#mcp-server-nik-mcp) for client configuration and the full list of exposed tools (`project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, `check_project`).
 
 ## `export`
 
