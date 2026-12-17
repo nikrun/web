@@ -90,7 +90,8 @@ When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_C
 
 Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
 
-- `nik inspect manifest --json`, `nik inspect manifest --recursive --json`, `nik inspect schema --json`, `nik inspect schema --json-schema`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project, schema, and AST/SDK code inspection without compiling or downloading)*
+- `nik inspect manifest --json`, `nik inspect manifest --recursive --json`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project and AST/SDK code inspection without compiling or downloading)*
+- `nik help manifest [<section>] --json` *(built-in `nik.yaml` key, default, enum, and compiler-flag reference; Draft-07 JSON Schema export: `nik export manifest-schema`)*
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
@@ -99,15 +100,15 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 - `nik pkg fetch --json` / `--json-stream`, `nik pkg update --json` / `--json-stream`, `nik pkg list --json`, `nik pkg info <url> --json`
 - `nik version --json`
 
-### Read-Only Code & Schema Inspection (`nik inspect`)
+### Read-Only Code & Project Inspection (`nik inspect` & `nik help manifest`)
 
-`nik inspect` exposes `nik`'s manifest schema and `nik lsp` AST/SDK code intelligence directly as stateless one-shot CLI commands—no compilation, no `nik.lock` edits, and no SDK downloads:
+`nik inspect` exposes `nik`'s manifest resolver and `nik lsp` AST/SDK code intelligence directly as stateless one-shot CLI commands—no compilation, no `nik.lock` edits, and no SDK downloads:
 
 ```bash
 nik inspect manifest --json                               # Resolved kind, profiles, SDK & entry
 nik inspect manifest --recursive --json                   # Discover & inspect all manifests in a tree
-nik inspect schema --section build --json                 # Exact nik.yaml schema keys, defaults & enums
-nik inspect schema --json-schema                          # Export Draft-07 JSON Schema for nik.yaml
+nik help manifest build --json                            # Exact nik.yaml schema keys, defaults & enums
+nik export manifest-schema                                # Export Draft-07 JSON Schema for nik.yaml
 nik inspect outline src/app.pas --interface-only --json   # Hierarchical symbols & uses without implementation noise
 nik inspect unit fpjson --no-source --outline --json      # Resolve unit (project -> deps -> SDK) & parse interface
 nik inspect symbol TJSONObject.FindPath --unit fpjson --json
@@ -196,7 +197,7 @@ See the [NDJSON Progress Stream reference](/docs/reference/cli#ndjson-progress-s
 
 When the `nik` MCP server (`nik mcp`) is configured, call its tools (`project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`) directly instead of shelling out to `nik inspect`; fall back to the equivalent `nik inspect ... --json` commands when MCP is not connected.
 
-1. **Inspect the project & schema without side effects:** Call `project_overview` / `manifest_schema` (or run `nik inspect manifest --json` / `nik inspect schema [--section <name>] --json`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, whether the pinned Compiler is installed, and exact `nik.yaml` keys, defaults, or enum values.
+1. **Inspect the project & manifest reference without side effects:** Call `project_overview` / `manifest_schema` (or run `nik inspect manifest --json` / `nik help manifest [<section>] --json`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, whether the pinned Compiler is installed, and exact `nik.yaml` keys, defaults, or enum values.
 2. **Fast check or build with `nik`, never raw `fpc`:** Call `check_project` during edits for fast `-Cn` type checking, and run `nik build --json` when producing binaries so `nik` provisions the exact pinned Compiler (and any cross-compilation SDK components), applies `nik.yaml` overlays, and returns structured diagnostics.
 3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
 4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
@@ -210,7 +211,7 @@ Drop this compact block into a repository's `AGENTS.md` so coding agents immedia
 ## Build & Test (Nikrun)
 This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
 - If the `nik` MCP server (`nik mcp`) is connected, prefer `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`.
-- Inspect project & schema (no build/download): `nik inspect manifest --json` and `nik inspect schema --json`
+- Inspect project & manifest reference (no build/download): `nik inspect manifest --json` and `nik help manifest --json`
 - Inspect code & Free Pascal APIs: `nik inspect outline <file> --interface-only --json`, `nik inspect unit <Unit> --json`, `nik inspect symbol <Query> --scope sdk --json`
 - Build: `nik build --json` (release: `nik build -p release --json`)
 - List and run tests: `nik test --list --json` and `nik test --json`

@@ -198,7 +198,7 @@ Active builds, tests, and running `nik lsp` sessions hold per-slot locks and are
 
 ## `inspect`
 
-Read-only inspection of `nik.yaml`, manifest schemas, and Free Pascal & Object Pascal source code without compiling or downloading SDK components or packages.
+Read-only inspection of `nik.yaml` and Free Pascal & Object Pascal source code without compiling or downloading SDK components or packages.
 
 ### `manifest`
 
@@ -249,33 +249,6 @@ A missing `nik.yaml`, invalid YAML or an unknown profile ends with exit code `1`
 ```
 
 Each valid entry includes `profileUndefined` (`true` if the requested `--profile` is not declared in that manifest, falling back gracefully), while invalid manifests report `success: false` and `error` per entry without aborting the scan.
-
-### `schema`
-
-Print the canonical `nik.yaml` manifest schema directly from `nik`'s schema table, including types, defaults, compiler flag mappings, additive list keys, package restrictions, and allowed enum values. Works without an existing `nik.yaml` and never touches disk or network.
-
-```text
-nik inspect schema [FLAGS]
-```
-
-| Flag | Default | Description |
-| :--- | :--- | :--- |
-| `-s`, `--section <NAME>` | *(all sections)* | Show only the named schema section (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). |
-| `--json` | `false` | Output machine-readable JSON. |
-| `--json-schema` | `false` | Output a Draft-07 JSON Schema document (`https://nikrun.dev/schemas/nik-v1.schema.json`) for `nik.yaml`. Cannot be combined with `--json` or `--section` (exit code `2`). |
-
-#### `nik inspect schema --json`
-
-```json
-{"success":true,"schemaVersion":1,
- "sections":[{"name":"build","description":"Compiler dialect, search paths, defines, checks, warnings and optimization",
-              "keys":[{"name":"mode","kind":"enum","type":"enum","summary":"Syntax dialect (`-M`).",
-                       "default":"objfpc","fpcFlag":"-M<mode>","additive":false,
-                       "values":[{"value":"objfpc","description":"Modern Object Pascal with OOP/class semantics (recommended)."},
-                                 {"value":"fpc","description":"Classic Free Pascal dialect."}]}]}]}
-```
-
-Unknown section names fail with exit code `1` (and structured JSON on `stdout` with `--json`).
 
 ### `outline`
 
@@ -580,6 +553,71 @@ nik lsp --socket 10090 --log-file .nik/lsp.log
 ```
 
 Set the workspace root to the directory containing `nik.yaml`. `nik lsp` takes the project from `--manifest` or from the `nik.yaml` in the workspace folder the editor sends (`workspaceFolders`, `rootUri`), never from a parent folder or its own working directory; without a `nik.yaml` there, it runs without a project. Most clients find that folder through a root marker, for example `root_markers = { 'nik.yaml' }` in Neovim or `roots = ["nik.yaml"]` in Helix.
+
+## `export`
+
+Export static integration files generated from `nik`'s command tree and manifest table directly to `stdout` in their native target formats.
+
+### `completion`
+
+Generate a static shell tab-completion script for `bash`, `zsh`, `fish`, or `powershell` (`pwsh`).
+
+```text
+nik export completion <SHELL>
+```
+
+```bash
+# Bash
+source <(nik export completion bash)
+
+# Zsh
+nik export completion zsh > "${fpath[1]}/_nik"
+
+# Fish
+nik export completion fish > ~/.config/fish/completions/nik.fish
+
+# PowerShell
+nik export completion powershell | Out-String | Invoke-Expression
+```
+
+### `manifest-schema`
+
+Output the canonical Draft-07 JSON Schema document (`https://nikrun.dev/schemas/nik-v1.schema.json`) for `nik.yaml` directly to `stdout`, suitable for editors running `yaml-language-server` or standalone schema validation.
+
+```text
+nik export manifest-schema
+```
+
+```bash
+nik export manifest-schema > nik-v1.schema.json
+```
+
+## `help`
+
+Display help for any command or built-in reference topic (`manifest` / `nik.yaml`).
+
+```text
+nik help [<COMMAND|TOPIC>...] [--json]
+```
+
+| Invocation | Description |
+| :--- | :--- |
+| `nik help [<COMMAND>...]` | Show command usage, flags, and examples (or export declarative command metadata as JSON with `--json`). |
+| `nik help manifest [<SECTION>]` | Print the built-in `nik.yaml` reference (keys, types, defaults, compiler flag mappings, additive list keys, package restrictions, and enum values), optionally filtered to one section (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). Alias: `nik help nik.yaml [<SECTION>]`. |
+| `nik help manifest [<SECTION>] --json` | Emit the `nik.yaml` reference table as structured JSON. |
+
+#### `nik help manifest build --json`
+
+```json
+{"success":true,"schemaVersion":1,
+ "sections":[{"name":"build","description":"Compiler dialect, search paths, defines, checks, warnings and optimization",
+              "keys":[{"name":"mode","kind":"enum","type":"enum","summary":"Syntax dialect (`-M`).",
+                       "default":"objfpc","fpcFlag":"-M<mode>","additive":false,
+                       "values":[{"value":"objfpc","description":"Modern Object Pascal with OOP/class semantics (recommended)."},
+                                 {"value":"fpc","description":"Classic Free Pascal dialect."}]}]}]}
+```
+
+Unknown section names fail with exit code `1` (and structured JSON on `stdout` with `--json`).
 
 ## NDJSON Progress Stream (`--json-stream`)
 
