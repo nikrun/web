@@ -14,7 +14,6 @@ Accepted before or after any `<COMMAND>`:
 | :--- | :--- |
 | `--nikrun-home <DIR>` | Override the Nikrun root directory (defaults to `~/.nikrun` or `$NIKRUN_HOME`). |
 | `--no-color` | Disable ANSI colored output (also enabled automatically when `NO_COLOR` is non-empty or `stdout` is not a TTY). |
-| `-V`, `--version` | Print `nik` version, host target triplet, and compiler build info. |
 | `-h`, `--help` | Display global or command-specific help. |
 
 In interactive terminals (TTY), downloads and long-running operations display live progress bars and spinners; they are automatically disabled when `stdout` is redirected, `CI` is set, or `NO_COLOR` is non-empty.
@@ -490,12 +489,14 @@ Manage the standalone `nik` CLI installation itself in user scope (`~/.nikrun/bi
 nik self install [-q|--quiet] [--json]
 nik self update [-c|--channel <stable|insider>] [-v|--version <VER|TAG>] [--check] [--base-url <URL>] [-q|--quiet] [--json]
 nik self uninstall [--purge | --keep-data] [-q|--quiet] [--json]
+nik self version [--json]
 ```
 
 | Subcommand | Description |
 | :--- | :--- |
 | `install` | Copies the running `nik` binary into `~/.nikrun/bin` and registers user `PATH` (plus Windows *Installed Apps* in `HKCU`). |
 | `update` | Checks (`--check`) or downloads, SHA-256-verifies, and updates `nik` in place from the release channel index (`stable` or `insider`). |
+| `version` | Prints the `nik` version, host target triplet, and compiler build info (`--json`: `name`, `version`, `cpu`, `os`, `fpcVersion`). |
 | `uninstall` | Removes `~/.nikrun/bin/nik` and cleans up `PATH` / Windows Registry entries (`--purge` also deletes `~/.nikrun/sdk`, caches, and config; `--keep-data` keeps them without prompting). |
 
 ## `lsp`

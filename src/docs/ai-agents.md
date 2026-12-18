@@ -98,7 +98,7 @@ Every inspection, build, and test command supports `--json`, emitting determinis
 - `nik init --json`
 - `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk install [<ver>] --json` / `--json-stream`, `nik sdk update --json` / `--json-stream`
 - `nik pkg fetch --json` / `--json-stream`, `nik pkg update --json` / `--json-stream`, `nik pkg list --json`, `nik pkg info <url> --json`
-- `nik version --json`
+- `nik self version --json`
 
 ### Read-Only Code & Project Inspection (`nik inspect` & `nik help manifest`)
 

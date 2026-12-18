@@ -51,7 +51,7 @@ The script performs four steps:
 Open a new terminal session and verify the setup:
 
 ```bash
-nik --version
+nik self version
 ```
 
 #### Flags & Variables
