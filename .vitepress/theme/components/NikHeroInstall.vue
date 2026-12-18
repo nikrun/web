@@ -113,17 +113,17 @@ const cliRows = computed<MenuRow[]>(() => {
   const winGroup: MenuRow[] = [
     {
       kind: 'copy',
-      id: 'cli-win',
-      icon: 'windows',
-      iconLabel: 'Windows (PowerShell)',
-      command: CLI_COMMANDS.windows
-    },
-    {
-      kind: 'soon',
       id: 'cli-winget',
       icon: 'windows',
       iconLabel: 'Windows (WinGet)',
       command: 'winget install Nikrun.Cli'
+    },
+    {
+      kind: 'copy',
+      id: 'cli-win',
+      icon: 'windows',
+      iconLabel: 'Windows (PowerShell)',
+      command: CLI_COMMANDS.windows
     }
   ]
   const linuxGroup: MenuRow[] = [

@@ -1,6 +1,6 @@
 # Installation
 
-Set up the standalone `nik` CLI and **Nikrun for VS Code** (`nikrun.nikrun`) in seconds—from your terminal, the Visual Studio Marketplace, or through an AI coding agent. Everything runs strictly in user scope with no administrator or `root` privileges and never modifies system-wide Free Pascal configurations.
+Set up the standalone `nik` CLI and **Nikrun for VS Code** (`nikrun.nikrun`) in seconds—via WinGet, your terminal, the Visual Studio Marketplace, or through an AI coding agent. Everything runs strictly in user scope with no administrator or `root` privileges and never modifies system-wide Free Pascal configurations.
 
 <NikDocMedia id="isolation" />
 
@@ -61,7 +61,7 @@ Use environment variables or script flags to select the `insider` channel, insta
 | Flag / Variable | Platform | Description |
 | :--- | :--- | :--- |
 | `NIKRUN_CHANNEL`<br>`-c`<br>`--channel` | All | Release channel: `stable` (default) or `insider`. |
-| `NIKRUN_VERSION`<br>`-v`<br>`--version` | All | Exact version or Git tag to install (e.g. `0.11.0` or `v0.11.0`). |
+| `NIKRUN_VERSION`<br>`-v`<br>`--version` | All | Exact version or Git tag to install (e.g. `0.12.0` or `v0.12.0`). |
 | `NIKRUN_HOME` | All | Custom installation root (defaults to `~/.nikrun` or `%USERPROFILE%\.nikrun`). |
 | `NIKRUN_BIN_ONLY`<br>`--bin-only` / `-BinOnly` | All | Extract only `nik` (`nik.exe`) into `bin/`—skip `nik self install` (`PATH`, shell profile, and Windows Registry changes; useful in CI runners, see [CI/CD](/docs/ci) for `nikrun/github-setup`). |
 
@@ -72,7 +72,7 @@ Use environment variables or script flags to select the `insider` channel, insta
 $env:NIKRUN_CHANNEL = 'insider'; irm https://nikrun.dev/install.ps1 | iex
 
 # Install a specific version
-$env:NIKRUN_VERSION = '0.11.0'; irm https://nikrun.dev/install.ps1 | iex
+$env:NIKRUN_VERSION = '0.12.0'; irm https://nikrun.dev/install.ps1 | iex
 ```
 
 ```bash [Linux]
@@ -80,7 +80,7 @@ $env:NIKRUN_VERSION = '0.11.0'; irm https://nikrun.dev/install.ps1 | iex
 curl -fsSL https://nikrun.dev/install.sh | bash -s -- --channel insider
 
 # Install a specific version (binary only, without shell profile setup)
-curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.11.0 --bin-only
+curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.12.0 --bin-only
 ```
 
 ```bash [macOS]
@@ -88,7 +88,7 @@ curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.11.0 --bin-onl
 curl -fsSL https://nikrun.dev/install.sh | bash -s -- --channel insider
 
 # Install a specific version (binary only, without shell profile setup)
-curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.11.0 --bin-only
+curl -fsSL https://nikrun.dev/install.sh | bash -s -- --version 0.12.0 --bin-only
 ```
 
 :::

@@ -9,7 +9,7 @@ hero:
 
 features:
   - title: Free Pascal Setup in Seconds
-    details: Install <code>nik</code> with a single command strictly in user scope (<code>~/.nikrun</code>) — no admin privileges, no global <code>PATH</code> or <code>/etc/fpc.cfg</code> edits. Go from zero to your first Free Pascal project in seconds.
+    details: Install <code>nik</code> with a single command (WinGet or one-line script) strictly in user scope (<code>~/.nikrun</code>) — no admin privileges, no global <code>PATH</code> or <code>/etc/fpc.cfg</code> edits. Go from zero to your first Free Pascal project in seconds.
     link: /docs/installation
     linkText: Installation
   - title: Multi-Version & Multi-Arch SDK

@@ -499,14 +499,14 @@ nik sdk uninstall --sysroot <TRIPLET> [--json]
 Manage the standalone `nik` CLI installation itself in user scope (`~/.nikrun/bin`), unified across WinGet (`Nikrun.Cli`), `install.ps1` / `install.sh`, and manual `.zip` archives (see [Installation](/docs/installation)).
 
 ```text
-nik self install [--bin-only] [-q|--quiet] [--json]
+nik self install [-q|--quiet] [--json]
 nik self update [-c|--channel <stable|insider>] [-v|--version <VER|TAG>] [--check] [--base-url <URL>] [-q|--quiet] [--json]
 nik self uninstall [--purge | --keep-data] [-q|--quiet] [--json]
 ```
 
 | Subcommand | Description |
 | :--- | :--- |
-| `install` | Copies the running `nik` binary into `~/.nikrun/bin` and registers user `PATH` (plus Windows *Installed Apps* in `HKCU`), unless `--bin-only` is passed. |
+| `install` | Copies the running `nik` binary into `~/.nikrun/bin` and registers user `PATH` (plus Windows *Installed Apps* in `HKCU`). |
 | `update` | Checks (`--check`) or downloads, SHA-256-verifies, and updates `nik` in place from the release channel index (`stable` or `insider`). |
 | `uninstall` | Removes `~/.nikrun/bin/nik` and cleans up `PATH` / Windows Registry entries (`--purge` also deletes `~/.nikrun/sdk`, caches, and config; `--keep-data` keeps them without prompting). |
 

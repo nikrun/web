@@ -24,7 +24,7 @@ curl -fsSL https://nikrun.dev/install.sh | bash
 
 :::
 
-*(Open a new terminal session if `nik` is not yet on your session `PATH`. See [Installation](/docs/installation) for `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation.)*
+*(Open a new terminal session if `nik` is not yet on your session `PATH`. See [Installation](/docs/installation) for WinGet, `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation.)*
 
 ## 2. Install a Free Pascal Compiler
 

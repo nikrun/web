@@ -69,6 +69,6 @@ Nikrun builds directly on the upstream Free Pascal compiler while targeting a di
 
 ## Next Steps
 
-- [Installation](./installation) — Install the `nik` CLI on Windows, Linux, or macOS.
+- [Installation](./installation) — Install the `nik` CLI via WinGet, one-line script, or release archive on Windows, Linux, or macOS.
 - [Quickstart](./quickstart) — Install a Free Pascal Compiler and compile your first project in 60 seconds.
 - [Cross-Compiling](./cross-compiling) — Build for Windows and Linux across host platforms with `--target`.
