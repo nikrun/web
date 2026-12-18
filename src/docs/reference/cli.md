@@ -441,27 +441,24 @@ nik sdk install <VERSION|PATH> [FLAGS]
 | `--target <TRIPLET>` | *(none)* | Also install cross-compilation SDK components (Target Units, plus Cross-Tools and Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with a local `<PATH>`. |
 | `-f`, `--force` | `false` | Reinstall even if the matching SDK component is already installed. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots`, `docs`). |
+| `--json` | `false` | Output machine-readable JSON summary (`success`, `nikrunHome`, `sdks`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 #### `nik sdk install --json`
 
 ```json
 {"success":true,"nikrunHome":"/home/runner/.nikrun",
- "compilers":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","channel":"stable","fpc":{"version":"3.2.4"},
-           "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
-           "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
- "targetUnits":[],"crossTools":[],"sysroots":[],
- "docs":[{"id":"nikrun-fpc-docs-3.2.4-ac8463ae","channel":"stable","fpc":{"version":"3.2.4","ref":"release_3_2_4"},
-          "git":{"ref":"release_3_2_4","commit":"ac8463ae"},"builtAtUtc":"2026-12-15T20:35:14Z",
-          "installPath":"/home/runner/.nikrun/sdk/docs/nikrun-fpc-docs-3.2.4-ac8463ae"}]}
+ "sdks":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","channel":"stable","fpc":{"version":"3.2.4"},
+          "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
+          "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux",
+          "targets":[]}]}
 ```
 
-When `--target` (or a local component archive) is installed, the corresponding `targetUnits`, `crossTools`, `sysroots`, and `docs` arrays contain the installed component entries. (The `targets` field inside a Cross-Tools entry lists its supported target triplets.)
+`sdks` lists one entry per SDK touched by the operation; `targets` holds the target triplets installed by it (e.g. `["x86_64-linux"]` with `--target`). When only Target Units were installed for an existing SDK, `id` is `null` and `host`, `crossCpus`, and `installPath` are absent. Companions (Target Units, Cross-Tools, Sysroots, Documentation) are not reported separately.
 
 ### `update`
 
-Compares the upstream `git.commit` of installed Compilers, Target Units, and Documentation against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
+Compares the upstream `git.commit` of installed SDKs (including their Target Units and Documentation) against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
 
 ```text
 nik sdk update [<VERSION>] [FLAGS]
@@ -471,17 +468,19 @@ nik sdk update [<VERSION>] [FLAGS]
 | :--- | :--- | :--- |
 | `[<VERSION>]` | *(all installed)* | Specific installed FPC version to update. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`, `targetUnits`, `docs`). |
+| `--json` | `false` | Output machine-readable JSON (`success`, `nikrunHome`, `updatedCount`, `upToDateCount`, `sdks`; each entry has `channel`, `fpc`, `host`, `action`, `previousId`, `previousCommit`, `currentId`, `currentCommit`, `installPath`, `targets`, `removedPaths`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `info` & `uninstall`
 
-`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`). `uninstall` removes an installed Compiler (automatically pruning its Documentation, Target Units, and any unused Cross-Tools or Sysroots once no Compiler of that version remains) or removes cross-compilation Target Units (`--target`, automatically pruning any unused Linux Cross-Tools or Sysroots).
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`). `uninstall` removes an installed SDK (automatically pruning its Documentation, Target Units, and any unused Cross-Tools or Sysroots once no SDK of that version remains) or removes cross-compilation Target Units (`--target`, automatically pruning any unused Linux Cross-Tools or Sysroots).
 
 ```text
 nik sdk info <VERSION> [--json]
 nik sdk uninstall <VERSION> [--target <TRIPLET>] [--json]
 ```
+
+`uninstall --json` returns `{ "success", "removed": [<sdk entry>], "remaining": [<sdk entry>] }`, where entries have the same shape as in `install --json` (including `targets`).
 
 ## `self`
 
@@ -675,7 +674,7 @@ Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`
 | `step` | `phase`, `message` | Phase transition (`general`, `index`, `resolve`, `fetch`, `download`, `verify`, `extract`, `configure`, `cleanup`). |
 | `progress` | `phase`, `title`, `bytesRead`, `totalBytes`, `percent` | Throttled transfer progress (emits the initial update, percentage changes, updates spaced by at least 100 ms, and the final `100%`; `percent` is `null` when `totalBytes <= 0`). |
 | `log` | `level`, `message` | Informational note (`"info"`) or warning (`"warn"`) emitted during the operation. |
-| `done` | `success`, … | Terminal success event (`success: true`) carrying the same result fields as `--json` for that command (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots` for `sdk install`; `nikrunHome`, `updatedCount`, `upToDateCount`, `compilers` for `sdk update`; `manifestPath`, `lockPath`, `lockUpdated`, `packages` for `pkg fetch` / `pkg update`). |
+| `done` | `success`, … | Terminal success event (`success: true`) carrying the same result fields as `--json` for that command (`nikrunHome`, `sdks` for `sdk install`; `nikrunHome`, `updatedCount`, `upToDateCount`, `sdks` for `sdk update`; `manifestPath`, `lockPath`, `lockUpdated`, `packages` for `pkg fetch` / `pkg update`). |
 | `error` | `success`, `exitCode`, `error` | Terminal failure event (`success: false`) with exit status and error message. |
 
 ```text
@@ -683,7 +682,7 @@ Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`
 {"event":"step","phase":"download","message":"Downloading nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux.zip..."}
 {"event":"progress","phase":"download","title":"Downloading","bytesRead":5242880,"totalBytes":41943040,"percent":13}
 {"event":"log","level":"info","message":"Verified SHA-256 checksum."}
-{"event":"done","success":true,"nikrunHome":"/home/runner/.nikrun","compilers":[...],"targetUnits":[],"crossTools":[],"sysroots":[]}
+{"event":"done","success":true,"nikrunHome":"/home/runner/.nikrun","sdks":[...]}
 ```
 
 ## Exit Codes
