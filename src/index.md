@@ -5,7 +5,7 @@ title: Nikrun — Modern Toolchain for Free Pascal
 hero:
   name: Nikrun
   text: Modern, zero-config toolchain for Free Pascal
-  tagline: One standalone native binary (<code>nik</code>) uniting a portable multi-arch Free Pascal SDK, declarative builds (<code>nik.yaml</code>), decentralized packages, and a built-in Language Server strictly in user scope.
+  tagline: Build, test, and debug native Free Pascal in seconds — with the cohesive developer workflow of modern ecosystems. Unites a portable multi-arch SDK, declarative <code>nik.yaml</code> builds, and decentralized packages across the standalone <code>nik</code> CLI, the official VS Code extension, and AI coding agents, strictly in user scope.
 
 features:
   - title: Free Pascal Setup in Seconds

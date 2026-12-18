@@ -8,12 +8,22 @@ type MenuId = 'cli' | 'vscode' | 'agent'
 
 type RowIcon = 'windows' | 'linux' | 'macos' | 'download'
 
+type RowSyntax = 'shell' | 'prompt'
+
+type TokenKind = 'plain' | 'bin' | 'flag' | 'arg' | 'op'
+
+interface SyntaxToken {
+  kind: TokenKind
+  text: string
+}
+
 interface MenuRowCopy {
   kind: 'copy'
   id: string
   method?: string
   icon?: RowIcon
   iconLabel?: string
+  syntax?: RowSyntax
   command: string
 }
 
@@ -23,6 +33,7 @@ interface MenuRowSoon {
   method?: string
   icon?: RowIcon
   iconLabel?: string
+  syntax?: RowSyntax
   command: string
 }
 
@@ -210,11 +221,70 @@ const vscodeRows: MenuRow[] = [
   }
 ]
 
+const SHELL_SUBCOMMANDS = new Set(['install', 'add', 'mcp', 'skills', 'run', 'init', 'sdk', 'pkg'])
+
+function tokenizeRowCommand(command: string, syntax: RowSyntax = 'shell'): SyntaxToken[] {
+  const parts = command.split(/(\s+)/)
+
+  if (syntax === 'prompt') {
+    return parts
+      .filter((part) => part.length > 0)
+      .map((part): SyntaxToken => {
+        if (/^https?:\/\//.test(part)) return { kind: 'arg', text: part }
+        if (part === 'nik') return { kind: 'bin', text: part }
+        return { kind: 'plain', text: part }
+      })
+  }
+
+  const tokens: SyntaxToken[] = []
+  let expectBin = true
+  let prevSub = ''
+
+  for (const part of parts) {
+    if (!part) continue
+    if (/^\s+$/.test(part)) {
+      tokens.push({ kind: 'plain', text: part })
+      continue
+    }
+    if (part === '|' || part === '--') {
+      tokens.push({ kind: 'op', text: part })
+      expectBin = true
+      prevSub = ''
+      continue
+    }
+    if (expectBin) {
+      tokens.push({ kind: 'bin', text: part })
+      expectBin = false
+      prevSub = ''
+      continue
+    }
+    if (part.startsWith('-')) {
+      tokens.push({ kind: 'flag', text: part })
+      prevSub = ''
+      continue
+    }
+    if (
+      SHELL_SUBCOMMANDS.has(part) &&
+      prevSub !== 'add' &&
+      prevSub !== 'install'
+    ) {
+      tokens.push({ kind: 'flag', text: part })
+      prevSub = part
+      continue
+    }
+    tokens.push({ kind: 'arg', text: part })
+    prevSub = ''
+  }
+
+  return tokens
+}
+
 const agentRows: MenuRow[] = [
   {
     kind: 'copy',
     id: 'ag-prompt',
     method: 'prompt',
+    syntax: 'prompt',
     command: 'Read https://nikrun.dev/llms.txt and install the nik CLI and VS Code extension.'
   },
   { kind: 'divider', id: 'ag-div-1' },
@@ -338,7 +408,23 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="rootEl" class="nik-hero-install-group">
+  <div ref="rootEl" class="nik-hero-install-group" role="group" aria-label="Install Nikrun">
+    <div class="action nik-install-prefix" aria-hidden="true">
+      <span class="nik-install-prefix-text">Install</span>
+      <svg
+        class="nik-install-prefix-arrow"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    </div>
+
     <!-- 1. CLI Popover Button -->
     <div class="action nik-pop-anchor">
       <button
@@ -460,7 +546,13 @@ onUnmounted(() => {
                 />
               </svg>
             </span>
-            <span class="nik-pop-cmd">{{ row.command }}</span>
+            <span class="nik-pop-cmd">
+              <span
+                v-for="(tok, tIdx) in tokenizeRowCommand(row.command, row.syntax)"
+                :key="tIdx"
+                :class="`nik-tok-${tok.kind}`"
+              >{{ tok.text }}</span>
+            </span>
             <span class="nik-pop-action-wrap" aria-live="polite">
               <span
                 class="nik-pop-action"
@@ -506,7 +598,13 @@ onUnmounted(() => {
                 />
               </svg>
             </span>
-            <span class="nik-pop-cmd">{{ row.command }}</span>
+            <span class="nik-pop-cmd">
+              <span
+                v-for="(tok, tIdx) in tokenizeRowCommand(row.command, row.syntax)"
+                :key="tIdx"
+                :class="`nik-tok-${tok.kind}`"
+              >{{ tok.text }}</span>
+            </span>
             <span class="nik-pop-soon-label">Soon</span>
           </div>
 
@@ -618,7 +716,13 @@ onUnmounted(() => {
             @click="copyMenuRow(row)"
           >
             <span class="nik-pop-method">{{ row.method }}</span>
-            <span class="nik-pop-cmd">{{ row.command }}</span>
+            <span class="nik-pop-cmd">
+              <span
+                v-for="(tok, tIdx) in tokenizeRowCommand(row.command, row.syntax)"
+                :key="tIdx"
+                :class="`nik-tok-${tok.kind}`"
+              >{{ tok.text }}</span>
+            </span>
             <span class="nik-pop-action-wrap" aria-live="polite">
               <span
                 class="nik-pop-action"
@@ -746,7 +850,13 @@ onUnmounted(() => {
             @click="copyMenuRow(row)"
           >
             <span class="nik-pop-method">{{ row.method }}</span>
-            <span class="nik-pop-cmd">{{ row.command }}</span>
+            <span class="nik-pop-cmd">
+              <span
+                v-for="(tok, tIdx) in tokenizeRowCommand(row.command, row.syntax)"
+                :key="tIdx"
+                :class="`nik-tok-${tok.kind}`"
+              >{{ tok.text }}</span>
+            </span>
             <span class="nik-pop-action-wrap" aria-live="polite">
               <span
                 class="nik-pop-action"
@@ -813,6 +923,28 @@ onUnmounted(() => {
   display: contents;
 }
 
+.nik-install-prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  margin-right: 4px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--vp-c-text-2);
+  user-select: none;
+}
+
+.nik-install-prefix-arrow {
+  width: 13.5px;
+  height: 13.5px;
+  flex-shrink: 0;
+  color: var(--nik-accent-active);
+}
+
 .nik-pop-anchor {
   position: relative;
 }
@@ -824,25 +956,35 @@ onUnmounted(() => {
   gap: 8px;
   height: 38px;
   padding: 0 13px 0 15px;
-  border: none;
+  border: 1px solid var(--vp-button-brand-border);
   border-radius: 0;
-  background-color: var(--vp-c-text-1);
+  background-color: var(--vp-button-brand-bg);
   font-family: var(--vp-font-family-mono);
   font-size: 13px;
   font-weight: 600;
-  line-height: 38px;
+  line-height: 36px;
   letter-spacing: -0.01em;
-  color: var(--vp-c-bg);
+  color: var(--vp-button-brand-text);
   white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.18s ease,
-    color 0.18s ease,
-    opacity 0.18s ease;
+    border-color 0.18s ease,
+    color 0.18s ease;
 }
 
 .nik-solid-btn:hover {
-  opacity: 0.88;
+  border-color: var(--vp-button-brand-hover-border);
+  background-color: var(--vp-button-brand-hover-bg);
+  color: var(--vp-button-brand-hover-text);
+}
+
+.nik-solid-btn:active,
+.nik-solid-btn.is-open,
+.nik-solid-btn.is-open:hover {
+  border-color: var(--vp-button-brand-active-border);
+  background-color: var(--vp-button-brand-active-bg);
+  color: var(--vp-button-brand-active-text);
 }
 
 .nik-solid-btn:focus-visible {
@@ -850,17 +992,6 @@ onUnmounted(() => {
   z-index: 3;
   outline: 2px solid var(--nik-accent);
   outline-offset: 2px;
-}
-
-.nik-solid-btn.is-open {
-  opacity: 1;
-  background-color: var(--nik-accent);
-  color: #0f172a;
-}
-
-.nik-solid-btn.is-open:hover {
-  opacity: 1;
-  background-color: var(--nik-accent-hover);
 }
 
 .nik-solid-icon-wrap {
@@ -1011,6 +1142,22 @@ onUnmounted(() => {
   scrollbar-width: none;
 }
 
+.nik-tok-bin {
+  color: #6f42c1;
+}
+
+.nik-tok-flag {
+  color: #005cc5;
+}
+
+.nik-tok-arg {
+  color: #032f62;
+}
+
+.nik-tok-op {
+  color: #d73a49;
+}
+
 .nik-pop-cmd::-webkit-scrollbar {
   display: none;
 }
@@ -1098,6 +1245,26 @@ onUnmounted(() => {
 </style>
 
 <style>
+.dark .nik-install-prefix-arrow {
+  color: var(--nik-accent);
+}
+
+.dark .nik-pop-menu .nik-tok-bin {
+  color: #b392f0;
+}
+
+.dark .nik-pop-menu .nik-tok-flag {
+  color: #79b8ff;
+}
+
+.dark .nik-pop-menu .nik-tok-arg {
+  color: #9ecbff;
+}
+
+.dark .nik-pop-menu .nik-tok-op {
+  color: #f97583;
+}
+
 .dark .nik-pop-menu {
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
 }
