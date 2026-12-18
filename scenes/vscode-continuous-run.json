@@ -46,6 +46,6 @@
     { "action": "typeText", "text": "Nikrun", "delayMs": 85 },
     { "action": "pressKey", "key": "Control+S", "waitMs": 400 },
     { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "state": "hidden", "timeoutMs": 30000, "settleMs": 2200 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1400 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "holdLastMs": 1400 }
   ]
 }

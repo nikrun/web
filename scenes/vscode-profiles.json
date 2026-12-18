@@ -30,6 +30,6 @@
     { "action": "hoverElement", "selector": "[id='status.languageStatus']", "moveSteps": 16, "holdMs": 2400 },
     { "action": "clickElement", "selector": ".workbench-hover a, .monaco-hover a", "text": "Switch Profile", "waitMs": 1000 },
     { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "debug", "waitMs": 2800 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1500 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "holdLastMs": 1500 }
   ]
 }

@@ -41,7 +41,7 @@
     },
     {
       "action": "recordStop",
-      "formats": ["mp4", "webm"],
+      "formats": ["mp4"],
       "poster": true,
       "posterFrame": "last",
       "maxDurationSec": 9,

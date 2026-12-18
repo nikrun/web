@@ -38,6 +38,6 @@
     { "action": "waitForSelector", "selector": ".quick-input-list .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 15000, "settleMs": 900 },
     { "action": "clickElement", "selector": ".quick-input-list .monaco-list-row", "text": "3.2.4", "waitMs": 400 },
     { "action": "waitForSelector", "selector": ".part.sidebar .monaco-list-row:has-text(\"3.2.4\")", "timeoutMs": 120000, "settleMs": 2200 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "posterFrame": "last", "holdLastMs": 1600 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "posterFrame": "last", "holdLastMs": 1600 }
   ]
 }

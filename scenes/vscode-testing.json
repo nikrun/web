@@ -45,6 +45,6 @@
     { "action": "pressKey", "key": "Control+S", "waitMs": 500 },
     { "action": "clickElement", "selector": ".part.sidebar [aria-label='Run Tests']", "waitMs": 300 },
     { "action": "waitForSelector", "selector": ".part.sidebar .codicon-testing-failed-icon", "state": "hidden", "timeoutMs": 30000, "settleMs": 2400 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1400 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "holdLastMs": 1400 }
   ]
 }

@@ -37,6 +37,6 @@
     { "action": "clickElement", "selector": ".part.sidebar .monaco-list-row", "text": "Result", "subSelector": ".monaco-tl-twistie", "waitMs": 3200 },
     { "action": "hoverSymbol", "text": "Result", "occurrence": 1, "holdMs": 2200 },
     { "action": "pressKey", "key": "F5", "waitMs": 1400 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1200 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "holdLastMs": 1200 }
   ]
 }

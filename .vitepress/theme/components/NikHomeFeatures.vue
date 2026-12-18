@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { inBrowser, useData, withBase } from 'vitepress'
-import { computed, onMounted, onUnmounted, ref, watch, type ComponentPublicInstance } from 'vue'
+import { useData, withBase } from 'vitepress'
+import { computed, onMounted, ref } from 'vue'
+import { HOME_MEDIA, HOME_SHOTS, mediaFiles } from '../../media.mjs'
 import { enhanceOsCodeInHtml } from '../../os-paths.mjs'
+import { vLazyPlay } from '../composables/useLazyVideo'
 
 interface HomeFeature {
   title: string
@@ -12,94 +14,29 @@ interface HomeFeature {
   target?: string
 }
 
-type FeatureKind =
-  | 'isolation'
-  | 'sdks'
-  | 'builds'
-  | 'packages'
-  | 'vscode'
-  | 'ci'
+type MediaFiles = { video?: string; poster?: string; image?: string }
 
-type VideoSources = {
-  mp4: string
-  webm: string
-  poster: string
+interface CardMedia {
+  type: 'video' | 'image'
+  light: MediaFiles
+  dark: MediaFiles
 }
 
-type CardMedia =
-  | { type: 'image'; light: string; dark: string }
-  | { type: 'video'; light: VideoSources; dark: VideoSources }
+const { frontmatter, isDark } = useData()
 
-const FEATURE_KINDS: FeatureKind[] = [
-  'isolation',
-  'sdks',
-  'builds',
-  'packages',
-  'vscode',
-  'ci'
-]
+// The server cannot know the visitor's theme, so it renders both stills
+// (lazy, the hidden one is never fetched). After mounting, a single video
+// for the shown theme replaces them; its poster loads only near the viewport.
+const mounted = ref(false)
+onMounted(() => {
+  mounted.value = true
+})
 
-const MEDIA_BY_KIND: Record<FeatureKind, CardMedia> = {
-  isolation: {
-    type: 'video',
-    light: {
-      mp4: '/home-shots/isolation-light.mp4',
-      webm: '/home-shots/isolation-light.webm',
-      poster: '/home-shots/isolation-light-poster.png'
-    },
-    dark: {
-      mp4: '/home-shots/isolation-dark.mp4',
-      webm: '/home-shots/isolation-dark.webm',
-      poster: '/home-shots/isolation-dark-poster.png'
-    }
-  },
-  sdks: {
-    type: 'video',
-    light: {
-      mp4: '/home-shots/sdks-light.mp4',
-      webm: '/home-shots/sdks-light.webm',
-      poster: '/home-shots/sdks-light-poster.png'
-    },
-    dark: {
-      mp4: '/home-shots/sdks-dark.mp4',
-      webm: '/home-shots/sdks-dark.webm',
-      poster: '/home-shots/sdks-dark-poster.png'
-    }
-  },
-  builds: {
-    type: 'image',
-    light: '/home-shots/builds-light.png',
-    dark: '/home-shots/builds-dark.png'
-  },
-  packages: {
-    type: 'image',
-    light: '/home-shots/packages-light.png',
-    dark: '/home-shots/packages-dark.png'
-  },
-  vscode: {
-    type: 'video',
-    light: {
-      mp4: '/home-shots/vscode-light.mp4',
-      webm: '/home-shots/vscode-light.webm',
-      poster: '/home-shots/vscode-light-poster.png'
-    },
-    dark: {
-      mp4: '/home-shots/vscode-dark.mp4',
-      webm: '/home-shots/vscode-dark.webm',
-      poster: '/home-shots/vscode-dark-poster.png'
-    }
-  },
-  ci: {
-    type: 'image',
-    light: '/home-shots/ci-light.png',
-    dark: '/home-shots/ci-dark.png'
-  }
-}
-
-const { frontmatter } = useData()
-
-const prefersReducedMotion = ref(false)
-const videoEls = new Map<string, HTMLVideoElement>()
+const cardMedia: CardMedia[] = HOME_MEDIA.map(({ name, type }) => ({
+  type: type as CardMedia['type'],
+  light: mediaFiles(HOME_SHOTS, name, type, 'light'),
+  dark: mediaFiles(HOME_SHOTS, name, type, 'dark')
+}))
 
 const features = computed<HomeFeature[]>(() =>
   Array.isArray(frontmatter.value.features) ? frontmatter.value.features : []
@@ -122,45 +59,17 @@ const grid = computed(() => {
 })
 
 function mediaForIndex(index: number): CardMedia {
-  const kind = FEATURE_KINDS[index % FEATURE_KINDS.length]
-  return MEDIA_BY_KIND[kind]
+  return cardMedia[index % cardMedia.length]
 }
 
-function setVideoRef(key: string, el: Element | ComponentPublicInstance | null) {
-  if (el instanceof HTMLVideoElement) {
-    videoEls.set(key, el)
-  } else {
-    videoEls.delete(key)
-  }
+// The cards show the opposite theme's shot for contrast: dark shots on the light page.
+function shownFiles(media: CardMedia): MediaFiles {
+  return isDark.value ? media.light : media.dark
 }
 
-let motionQuery: MediaQueryList | null = null
-
-function onMotionChange(e: MediaQueryListEvent) {
-  prefersReducedMotion.value = e.matches
+function still(files: MediaFiles) {
+  return withBase((files.image ?? files.poster)!)
 }
-
-watch(prefersReducedMotion, (reduced) => {
-  if (!inBrowser) return
-  for (const video of videoEls.values()) {
-    if (reduced) {
-      video.pause()
-    } else {
-      video.play().catch(() => {})
-    }
-  }
-})
-
-onMounted(() => {
-  if (!inBrowser || typeof window.matchMedia !== 'function') return
-  motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-  prefersReducedMotion.value = motionQuery.matches
-  motionQuery.addEventListener('change', onMotionChange)
-})
-
-onUnmounted(() => {
-  motionQuery?.removeEventListener('change', onMotionChange)
-})
 </script>
 
 <template>
@@ -182,58 +91,38 @@ onUnmounted(() => {
             :target="feature.target"
           >
             <div class="nik-card-media" aria-hidden="true">
-              <template v-if="mediaForIndex(index).type === 'video'">
-                <video
-                  :ref="(el) => setVideoRef(`${index}-light`, el)"
-                  class="nik-card-shot is-light"
-                  :poster="withBase((mediaForIndex(index) as { light: VideoSources }).light.poster)"
-                  :autoplay="!prefersReducedMotion"
-                  loop
-                  muted
-                  playsinline
-                  preload="metadata"
-                >
-                  <source
-                    :src="withBase((mediaForIndex(index) as { light: VideoSources }).light.webm)"
-                    type="video/webm"
-                  />
-                  <source
-                    :src="withBase((mediaForIndex(index) as { light: VideoSources }).light.mp4)"
-                    type="video/mp4"
-                  />
-                </video>
-                <video
-                  :ref="(el) => setVideoRef(`${index}-dark`, el)"
-                  class="nik-card-shot is-dark"
-                  :poster="withBase((mediaForIndex(index) as { dark: VideoSources }).dark.poster)"
-                  :autoplay="!prefersReducedMotion"
-                  loop
-                  muted
-                  playsinline
-                  preload="metadata"
-                >
-                  <source
-                    :src="withBase((mediaForIndex(index) as { dark: VideoSources }).dark.webm)"
-                    type="video/webm"
-                  />
-                  <source
-                    :src="withBase((mediaForIndex(index) as { dark: VideoSources }).dark.mp4)"
-                    type="video/mp4"
-                  />
-                </video>
-              </template>
+              <video
+                v-if="mediaForIndex(index).type === 'video' && mounted"
+                :key="shownFiles(mediaForIndex(index)).video"
+                v-lazy-play
+                class="nik-card-shot"
+                :src="withBase(shownFiles(mediaForIndex(index)).video!)"
+                :data-poster="withBase(shownFiles(mediaForIndex(index)).poster!)"
+                :width="HOME_SHOTS.width"
+                :height="HOME_SHOTS.height"
+                loop
+                muted
+                playsinline
+                preload="none"
+              />
               <template v-else>
                 <img
                   class="nik-card-shot is-light"
-                  :src="withBase((mediaForIndex(index) as { light: string }).light)"
+                  :src="still(mediaForIndex(index).light)"
                   alt=""
+                  :width="HOME_SHOTS.width"
+                  :height="HOME_SHOTS.height"
                   loading="lazy"
+                  decoding="async"
                 />
                 <img
                   class="nik-card-shot is-dark"
-                  :src="withBase((mediaForIndex(index) as { dark: string }).dark)"
+                  :src="still(mediaForIndex(index).dark)"
                   alt=""
+                  :width="HOME_SHOTS.width"
+                  :height="HOME_SHOTS.height"
                   loading="lazy"
+                  decoding="async"
                 />
               </template>
             </div>

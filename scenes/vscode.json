@@ -42,6 +42,6 @@
     { "action": "pressKey", "key": "Control+Shift+K", "waitMs": 600 },
     { "action": "gotoDefinition", "text": "CreateFor", "holdMs": 2400 },
     { "action": "gotoLine", "line": 49, "waitMs": 2800 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "holdLastMs": 1500 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "holdLastMs": 1500 }
   ]
 }

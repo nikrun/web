@@ -38,6 +38,6 @@
     { "action": "wait", "ms": 2300 },
     { "action": "clickElement", "selector": ".part.sidebar [aria-label*='Coverage']", "waitMs": 800 },
     { "action": "clickSymbol", "text": "CreateFor", "occurrence": 1, "waitMs": 2600 },
-    { "action": "recordStop", "formats": ["mp4", "webm"], "poster": true, "posterFrame": "last", "holdLastMs": 1500 }
+    { "action": "recordStop", "formats": ["mp4"], "poster": true, "posterFrame": "last", "holdLastMs": 1500 }
   ]
 }
