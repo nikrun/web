@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { generateLlmsArtifacts } from '../scripts/generate-llms.mjs'
+import { dropIconsStylesheet, fontPreloadTags } from './head.mjs'
 import { enhanceMarkdownTables } from './markdown-tables.mts'
 import { type OsIconKey, renderOsIcon } from './os-icons.mts'
 
@@ -160,6 +161,17 @@ export default defineConfig({
     search: {
       provider: 'local'
     }
+  },
+
+  transformHead({ assets }) {
+    return fontPreloadTags(assets)
+  },
+
+  transformHtml(html, _id, { siteConfig }) {
+    return dropIconsStylesheet(html, {
+      base: siteConfig.site.base,
+      socialLinks: siteConfig.site.themeConfig.socialLinks
+    })
   },
 
   buildEnd(siteConfig) {
