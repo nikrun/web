@@ -138,7 +138,7 @@ When a workspace contains at least one `nik.yaml` (or `nik.yml`), clicking the *
 
 - **Projects:** lists all discovered `nik.yaml` manifests across subfolders and multi-root workspace folders, displaying project kind (`program`, `library`, or `package`), the active project marker, profiles, entry file, and resolved FPC/compiler status. Provides inline and toolbar actions to activate a project, switch profiles, build or clean-rebuild, and open `nik.yaml`.
 - **Dependencies:** lists direct, transitive, and `test`-scoped dependencies of the active project with resolved versions/commits and cache status (flagging uncached or missing packages). Provides toolbar and inline actions to fetch packages, update all or individual Git packages, open package directories, and reveal paths in the file explorer.
-- **SDK:** lists installed Free Pascal Compilers alongside Target Units, Cross-Tools, and Sysroots with per-component disk usage and update indicators, plus actions to install, update (single or all Compilers), uninstall SDK components, and reveal paths in the file explorer.
+- **SDK:** lists installed SDKs (one node each, with its installed targets as children) with disk usage and update indicators, plus actions to install, update (single or all SDKs), uninstall SDKs or individual targets, and reveal paths in the file explorer.
 
 <NikDocMedia id="vscode-sidebar" />
 

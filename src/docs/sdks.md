@@ -37,8 +37,8 @@ The full directory layout is described under [Directory Layout & `component.json
 ## Commands
 
 ```bash
-nik sdk list                 # List locally installed SDK components
-nik sdk list --remote        # List all prebuilt SDK components in the remote index
+nik sdk list                 # List installed SDKs (one row per SDK, with its installed targets)
+nik sdk list --remote        # List available prebuilt SDKs, plus a 'Cross targets' footer
 nik sdk install 3.2.4        # Download, verify SHA-256, and configure FPC 3.2.4 (+ Documentation)
 nik sdk install 3.3.1        # Install nightly trunk alongside 3.2.4
 nik sdk install 3.3.1 --target x86_64-linux  # Install Compiler + Target Units (+ Cross-Tools & Sysroot)
@@ -55,7 +55,7 @@ You can also install a downloaded `.zip` archive or extracted folder offline—`
 nik sdk install ./nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64.zip
 ```
 
-`nik sdk list` and `nik sdk info <version>` also report the disk space used by each installed SDK component as well as total storage across `~/.nikrun/` (exposed as `sizeBytes` and `totalSizeBytes` with `--json`). Both `nik sdk install` and `nik sdk update` support `--json` for a single structured summary and `--json-stream` for live NDJSON progress events (`step`, `progress`, `log`, `done`, `error`; see [CLI Reference](/docs/reference/cli#ndjson-progress-stream-json-stream)).
+`nik sdk list` and `nik sdk info <version>` also report the disk space used by each installed SDK as well as total storage across `~/.nikrun/` (exposed as `sizeBytes` and `totalSizeBytes` with `--json`). Both `nik sdk install` and `nik sdk update` support `--json` for a single structured summary and `--json-stream` for live NDJSON progress events (`step`, `progress`, `log`, `done`, `error`; see [CLI Reference](/docs/reference/cli#ndjson-progress-stream-json-stream)).
 
 ## Cross-Compilation Components
 

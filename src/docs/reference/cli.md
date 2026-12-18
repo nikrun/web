@@ -416,13 +416,15 @@ Discover, install, update, inspect, and remove the SDK components under `~/.nikr
 
 ### `list`
 
-Lists locally installed Compilers, Target Units, Cross-Tools, Sysroots, and Documentation components with commit hashes, per-component disk usage, and total storage (`sizeBytes` and `totalSizeBytes` in `--json`), or queries available remote builds (`--remote`, indicating installed and commit-update states). The JSON output groups them under `compilers`, `targetUnits`, `crossTools`, `sysroots`, and `docs`.
+Lists locally installed SDKs in one table with one row per SDK: channel, FPC version, host, commit, installed targets, and per-SDK disk usage, plus total storage (`sizeBytes` and `totalSizeBytes` in `--json`). With `--remote` it lists the available remote SDKs (indicating installed and commit-update states) and ends with a *Cross targets* footer of the target platforms you can add with `nik sdk install --target`. Target Units, Cross-Tools, Sysroots, and Documentation are companions of an SDK and are not listed separately.
+
+The JSON output is `{ success, nikrunHome, totalSizeBytes, sdks }` (remote: `{ success, schemaVersion, releaseTag, updatedAtUtc, sdks }`). Each `sdks` entry carries `id`, `channel`, `fpc`, `git`, `host`, `crossCpus`, `installPath`, `sizeBytes`, `updateAvailable`, and a `targets` array of target triplets (installed targets locally, available targets with `--remote`).
 
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDK components. |
-| `-c`, `--channel <CHANNEL>` | *(all)* | Filter Compilers, Target Units, and Documentation by release channel (`stable`, `insider`). |
-| `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`), tools version, or sysroot baseline. |
+| `-c`, `--channel <CHANNEL>` | *(all)* | Filter SDKs by release channel (`stable`, `insider`). |
+| `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`). |
 | `--target <TRIPLET>` | *(all)* | Filter by `<cpu>-<os>` platform triplet. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
 | `--json` | `false` | Output machine-readable JSON. |
