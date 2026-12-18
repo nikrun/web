@@ -3,6 +3,10 @@ import VPNavBarHamburger from 'vitepress/dist/client/theme-default/components/VP
 import VPNavBarMenu from 'vitepress/dist/client/theme-default/components/VPNavBarMenu.vue'
 import VPNavBarSearch from 'vitepress/dist/client/theme-default/components/VPNavBarSearch.vue'
 import VPNavBarTitle from 'vitepress/dist/client/theme-default/components/VPNavBarTitle.vue'
+import { ref } from 'vue'
+import NikLogo from './NikLogo.vue'
+
+const logo = ref<InstanceType<typeof NikLogo> | null>(null)
 
 defineProps<{
   isScreenOpen: boolean
@@ -17,7 +21,11 @@ defineEmits<{
   <div class="VPNavBar">
     <div class="wrapper">
       <div class="container">
-        <VPNavBarTitle class="nav-title" />
+        <VPNavBarTitle class="nav-title" @mouseenter="logo?.play()" @focusin="logo?.play()">
+          <template #nav-bar-title-before>
+            <NikLogo ref="logo" />
+          </template>
+        </VPNavBarTitle>
         <VPNavBarSearch class="nav-search" />
         <div class="nav-actions">
           <VPNavBarMenu />
