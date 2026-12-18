@@ -6,7 +6,7 @@ The Nikrun SDK is everything `nik` installs to build Free Pascal code: prebuilt,
 
 ## SDK Components
 
-The SDK consists of five kinds of SDK components. `nik build` installs missing Compiler and cross-compilation components automatically; `nik sdk` lets you manage all of them explicitly.
+The SDK consists of five kinds of SDK components. `nik build` and `nik sdk install` automatically download and manage any required companion components (Documentation, Target Units, Cross-Tools, and Sysroots) alongside your Compiler.
 
 | SDK component | Installed at | Contents |
 |---|---|---|
@@ -38,19 +38,15 @@ The full directory layout is described under [Directory Layout & `component.json
 
 ```bash
 nik sdk list                 # List locally installed SDK components
-nik sdk list --remote        # List all prebuilt Compilers, Target Units, Cross-Tools & Sysroots
-nik sdk install 3.2.4        # Download, verify SHA-256, and configure FPC 3.2.4
+nik sdk list --remote        # List all prebuilt SDK components in the remote index
+nik sdk install 3.2.4        # Download, verify SHA-256, and configure FPC 3.2.4 (+ Documentation)
 nik sdk install 3.3.1        # Install nightly trunk alongside 3.2.4
 nik sdk install 3.3.1 --target x86_64-linux  # Install Compiler + Target Units (+ Cross-Tools & Sysroot)
-nik sdk install --tools linux                # Install GNU Cross-Tools for Linux
-nik sdk install --sysroot aarch64-linux      # Install Linux ARM64 Sysroot
-nik sdk install 3.2.4 --docs                 # Install Free Pascal Documentation for 3.2.4
-nik sdk update               # Update all installed Compilers & Documentation to the newest remote commits
+nik sdk update               # Update all installed SDK components to the newest remote commits
 nik sdk update 3.3.1         # Update a single FPC version
 nik sdk info 3.2.4           # Inspect verified compiler, unit, source, and documentation paths
-nik sdk uninstall 3.2.2      # Remove an installed Compiler
-nik sdk uninstall 3.2.4 --docs               # Remove Documentation for 3.2.4
-nik sdk uninstall 3.3.1 --target x86_64-linux # Remove Target Units
+nik sdk uninstall 3.3.1 --target x86_64-linux # Remove Target Units (+ unused Cross-Tools & Sysroot)
+nik sdk uninstall 3.2.2      # Remove an installed Compiler (+ its Documentation & Target Units)
 ```
 
 You can also install a downloaded `.zip` archive or extracted folder offline—`nik sdk install` detects whether it is a Compiler, Target Units, Cross-Tools, Sysroot, or Documentation archive from the `kind` in its `component.json`:

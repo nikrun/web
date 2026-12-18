@@ -413,7 +413,7 @@ nik pkg info <URL> [--json]
 
 ## `sdk`
 
-Discover, install, update, inspect, and remove the SDK components under `~/.nikrun/sdk/`: portable Free Pascal Compilers (`compilers/`), Target Units (`targetunits/`), Cross-Tools (`crosstools/`), and Sysroots (`sysroots/`).
+Discover, install, update, inspect, and remove the SDK components under `~/.nikrun/sdk/`: portable Free Pascal Compilers (`compilers/`), Target Units (`targetunits/`), Cross-Tools (`crosstools/`), Sysroots (`sysroots/`), and Documentation (`docs/`).
 
 ### `list`
 
@@ -422,32 +422,23 @@ Lists locally installed Compilers, Target Units, Cross-Tools, Sysroots, and Docu
 | Flag | Default | Description |
 | :--- | :--- | :--- |
 | `-r`, `--remote` | `false` | Query remote `index.json` instead of locally installed SDK components. |
-| `-c`, `--channel <CHANNEL>` | *(all)* | Filter Compilers and Target Units by release channel (`stable`, `insider`). |
+| `-c`, `--channel <CHANNEL>` | *(all)* | Filter Compilers, Target Units, and Documentation by release channel (`stable`, `insider`). |
 | `--version <VER>` | *(all)* | Filter by FPC version (e.g. `3.2.4`, `3.3.1`), tools version, or sysroot baseline. |
-| `--os <OS>` | *(all)* | Filter by host/target OS (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | *(all)* | Filter by host/target CPU (`x86_64`, `aarch64`). |
-| `--target <TRIPLET>` | *(all)* | Filter cross-compilation components by `<cpu>-<os>` triplet. |
+| `--target <TRIPLET>` | *(all)* | Filter by `<cpu>-<os>` platform triplet. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--no-check` | `false` | Do not compare installed Compilers against the locally cached SDK index. |
 | `--json` | `false` | Output machine-readable JSON. |
 
 ### `install`
 
 ```text
-nik sdk install [<VERSION|PATH>] [FLAGS]
+nik sdk install <VERSION|PATH> [FLAGS]
 ```
 
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
-| `[<VERSION\|PATH>]` | *(required unless `--tools` or `--sysroot`)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local Compiler, Target Units, Cross-Tools, Sysroot, or Documentation `.zip` / directory (detected from the `kind` in its `component.json`). |
+| `<VERSION\|PATH>` | *(required)* | Exact FPC version (e.g. `3.2.4`, `3.3.1`) or path to a local Compiler, Target Units, Cross-Tools, Sysroot, or Documentation `.zip` / directory (detected from the `kind` in its `component.json`). Installing a remote FPC version automatically installs its matching Documentation. |
+| `--target <TRIPLET>` | *(none)* | Also install cross-compilation SDK components (Target Units, plus Cross-Tools and Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with a local `<PATH>`. |
 | `-f`, `--force` | `false` | Reinstall even if the matching SDK component is already installed. |
-| `--skip-verify` | `false` | Skip SHA-256 checksum verification. |
-| `--os <OS>` | Host OS | Target OS to use when resolving a standalone Compiler (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | Host CPU | Target CPU to use when resolving a standalone Compiler (`x86_64`, `aarch64`). |
-| `--target <TRIPLET>` | *(none)* | Install Compiler plus Target Units (and Cross-Tools / Sysroot for Linux targets) for `<cpu>-<os>`. Cannot be combined with `--os`, `--arch`, `--tools`, `--sysroot`, or `--docs`. |
-| `--tools <OS>` | *(none)* | Install GNU Cross-Tools for target OS (`linux`). Cannot be combined with `--target`, `--os`, `--arch`, `--sysroot`, or `--docs`. |
-| `--sysroot <TRIPLET>` | *(none)* | Install Sysroot for `<cpu>-<os>` (e.g. `x86_64-linux`). Cannot be combined with `--target`, `--os`, `--arch`, `--tools`, or `--docs`. |
-| `--docs` | `false` | Install Documentation for `<VERSION>`. Cannot be combined with `--target`, `--os`, `--arch`, `--tools`, or `--sysroot`. |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
 | `--json` | `false` | Output machine-readable JSON summary (`nikrunHome`, `compilers`, `targetUnits`, `crossTools`, `sysroots`, `docs`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
@@ -459,14 +450,17 @@ nik sdk install [<VERSION|PATH>] [FLAGS]
  "compilers":[{"id":"nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux","channel":"stable","fpc":{"version":"3.2.4"},
            "git":{"commit":"66940ee6"},"host":{"os":"linux","cpu":"x86_64","triplet":"x86_64-linux"},
            "crossCpus":["aarch64"],"installPath":"/home/runner/.nikrun/sdk/compilers/nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-linux"}],
- "targetUnits":[],"crossTools":[],"sysroots":[]}
+ "targetUnits":[],"crossTools":[],"sysroots":[],
+ "docs":[{"id":"nikrun-fpc-docs-3.2.4-ac8463ae","channel":"stable","fpc":{"version":"3.2.4","ref":"release_3_2_4"},
+          "git":{"ref":"release_3_2_4","commit":"ac8463ae"},"builtAtUtc":"2026-12-15T20:35:14Z",
+          "installPath":"/home/runner/.nikrun/sdk/docs/nikrun-fpc-docs-3.2.4-ac8463ae"}]}
 ```
 
-When `--target`, `--tools`, or `--sysroot` (or a local component archive) is installed, the corresponding `targetUnits`, `crossTools`, and `sysroots` arrays contain the installed component entries. (The `targets` field inside a Cross-Tools entry lists its supported target triplets.)
+When `--target` (or a local component archive) is installed, the corresponding `targetUnits`, `crossTools`, `sysroots`, and `docs` arrays contain the installed component entries. (The `targets` field inside a Cross-Tools entry lists its supported target triplets.)
 
 ### `update`
 
-Compares the upstream `git.commit` of installed Compilers against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
+Compares the upstream `git.commit` of installed Compilers, Target Units, and Documentation against remote `index.json` builds, installs newer commits, and removes superseded commit directories.
 
 ```text
 nik sdk update [<VERSION>] [FLAGS]
@@ -475,23 +469,17 @@ nik sdk update [<VERSION>] [FLAGS]
 | Argument / Flag | Default | Description |
 | :--- | :--- | :--- |
 | `[<VERSION>]` | *(all installed)* | Specific installed FPC version to update. |
-| `--skip-verify` | `false` | Skip SHA-256 checksum verification. |
-| `--os <OS>` | *(all)* | Filter target OS (`win64`, `linux`, `darwin`). |
-| `--arch <CPU>` | *(all)* | Filter target CPU (`x86_64`, `aarch64`). |
 | `--index-url <URL>` | Official `nikrun/sdk` index | Override remote `index.json` URL or local file path. |
-| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
+| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`, `targetUnits`, `docs`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `info` & `uninstall`
 
-`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`); `uninstall` removes an installed Compiler, Target Units (`--target`), Cross-Tools (`--tools`), Sysroot (`--sysroot`), or Documentation (`--docs`) from `~/.nikrun/sdk/`.
+`info` inspects verified toolchain paths, health status, and disk usage (`sizeBytes` in `--json`). `uninstall` removes an installed Compiler (automatically pruning its Documentation, Target Units, and any unused Cross-Tools or Sysroots once no Compiler of that version remains) or removes cross-compilation Target Units (`--target`, automatically pruning any unused Linux Cross-Tools or Sysroots).
 
 ```text
-nik sdk info <VERSION> [--os <OS>] [--arch <CPU>] [--json]
-nik sdk uninstall <VERSION> [--os <OS>] [--arch <CPU>] [--target <TRIPLET>] [--json]
-nik sdk uninstall <VERSION> --docs [--json]
-nik sdk uninstall --tools <OS> [--os <OS>] [--arch <CPU>] [--json]
-nik sdk uninstall --sysroot <TRIPLET> [--json]
+nik sdk info <VERSION> [--json]
+nik sdk uninstall <VERSION> [--target <TRIPLET>] [--json]
 ```
 
 ## `self`

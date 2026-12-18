@@ -66,21 +66,15 @@ You can also pre-install, inspect, or remove cross-compilation components with [
 nik sdk install 3.3.1 --target x86_64-linux
 nik sdk install 3.3.1 --target x86_64-win64
 
-# Install Linux Cross-Tools or a Sysroot independently
-nik sdk install --tools linux
-nik sdk install --sysroot aarch64-linux
-
-# Query installed and remote SDK components
+# Query installed and remote SDK components for a target
 nik sdk list --target x86_64-linux
 nik sdk list --remote --target aarch64-linux
 
-# Remove cross-compilation components without touching your native Compiler
+# Remove cross-compilation Target Units (automatically prunes unused Cross-Tools & Sysroots)
 nik sdk uninstall 3.3.1 --target x86_64-linux
-nik sdk uninstall --tools linux
-nik sdk uninstall --sysroot aarch64-linux
 ```
 
-Local archives and extracted directories passed to `nik sdk install <path>` are auto-detected by the `kind` in their `component.json` (`compiler`, `targetunits`, `crosstools`, or `sysroot`).
+Local archives and extracted directories passed to `nik sdk install <path>` are auto-detected by the `kind` in their `component.json` (`compiler`, `targetunits`, `crosstools`, `sysroot`, or `docs`).
 
 ## Outputs, Cache Isolation & Overlays
 
