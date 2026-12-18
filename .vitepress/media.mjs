@@ -1,4 +1,6 @@
 // Screenshots and screen recordings shown on the home page and in the docs.
+// Stills are WebP (screenshots lossless, video posters lossy), as the
+// scene-runner writes them.
 //
 // Every entry exists once per theme. The file names follow the scene ids in
 // scenes/*.json, which record them into the folders below.
@@ -74,8 +76,8 @@ export function mediaFiles(shots, name, type, theme) {
     throw new Error(`Unknown media theme "${theme}"`)
   }
   const base = `${shots.dir}/${name}-${theme}`
-  if (type === 'video') return { video: `${base}.mp4`, poster: `${base}-poster.png` }
-  if (type === 'image') return { image: `${base}.png` }
+  if (type === 'video') return { video: `${base}.mp4`, poster: `${base}-poster.webp` }
+  if (type === 'image') return { image: `${base}.webp` }
   throw new Error(`Unknown media type "${type}"`)
 }
 

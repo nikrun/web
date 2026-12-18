@@ -17,20 +17,20 @@ import {
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const publicDir = path.join(root, 'src', 'public')
 
-test('mediaFiles derives one MP4 and one poster per video and theme', () => {
+test('mediaFiles derives one MP4 and one WebP poster per video and theme', () => {
   assert.deepEqual(mediaFiles(DOC_SHOTS, 'sdks', 'video', 'dark'), {
     video: '/docs-shots/sdks-dark.mp4',
-    poster: '/docs-shots/sdks-dark-poster.png'
+    poster: '/docs-shots/sdks-dark-poster.webp'
   })
   assert.deepEqual(mediaFiles(HOME_SHOTS, 'vscode', 'video', 'light'), {
     video: '/home-shots/vscode-light.mp4',
-    poster: '/home-shots/vscode-light-poster.png'
+    poster: '/home-shots/vscode-light-poster.webp'
   })
 })
 
-test('mediaFiles derives one image per screenshot and theme', () => {
+test('mediaFiles derives one WebP image per screenshot and theme', () => {
   assert.deepEqual(mediaFiles(DOC_SHOTS, 'ci', 'image', 'light'), {
-    image: '/docs-shots/ci-light.png'
+    image: '/docs-shots/ci-light.webp'
   })
 })
 
