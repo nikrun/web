@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import { inBrowser, onContentUpdated, useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme-without-fonts'
-import { nextTick, onMounted, onUnmounted, watch } from 'vue'
+import { defineAsyncComponent, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { normalizeOs } from '../../os-paths.mjs'
 import { OS_STORAGE_KEY, useOs, type TargetOs } from '../composables/useOs'
-import NikHeroInstall from './NikHeroInstall.vue'
+const NikHeroInstall = defineAsyncComponent(() => import('./NikHeroInstall.vue'))
 import NikTooltip from './NikTooltip.vue'
 
 const { isDark } = useData()
