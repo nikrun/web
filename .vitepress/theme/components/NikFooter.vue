@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inBrowser, useData, useRoute } from 'vitepress'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { createFooterVisibility } from '../../footer-visibility.mjs'
 import NikFooterOptions from './NikFooterOptions.vue'
 
 const { theme, frontmatter } = useData()
@@ -8,33 +9,25 @@ const route = useRoute()
 const footerEl = ref<HTMLElement | null>(null)
 
 let resizeObserver: ResizeObserver | null = null
-let rafId = 0
+let visibility: ReturnType<typeof createFooterVisibility> | null = null
 
-function updateFooterVisible() {
-  if (!inBrowser) return
-  if (!footerEl.value) {
-    document.documentElement.style.setProperty('--nik-footer-visible', '0px')
-    return
-  }
-  const rect = footerEl.value.getBoundingClientRect()
-  const visible = Math.max(0, Math.min(rect.height, window.innerHeight - rect.top))
-  document.documentElement.style.setProperty('--nik-footer-visible', `${Math.round(visible)}px`)
-}
-
-function scheduleUpdate() {
-  if (!inBrowser || rafId) return
-  rafId = window.requestAnimationFrame(() => {
-    rafId = 0
-    updateFooterVisible()
-  })
+function schedule() {
+  visibility?.schedule()
 }
 
 onMounted(() => {
-  updateFooterVisible()
-  window.addEventListener('scroll', updateFooterVisible, { passive: true })
-  window.addEventListener('resize', updateFooterVisible, { passive: true })
+  visibility = createFooterVisibility({
+    style: document.documentElement.style,
+    viewportHeight: () => window.innerHeight,
+    footer: () => footerEl.value,
+    requestFrame: (fn: FrameRequestCallback) => window.requestAnimationFrame(fn),
+    cancelFrame: (id: number) => window.cancelAnimationFrame(id)
+  })
+  visibility.update()
+  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('resize', schedule, { passive: true })
   if (typeof ResizeObserver !== 'undefined') {
-    resizeObserver = new ResizeObserver(scheduleUpdate)
+    resizeObserver = new ResizeObserver(schedule)
     resizeObserver.observe(document.body)
     if (footerEl.value) {
       resizeObserver.observe(footerEl.value)
@@ -44,20 +37,17 @@ onMounted(() => {
 
 onUnmounted(() => {
   if (!inBrowser) return
-  if (rafId) {
-    window.cancelAnimationFrame(rafId)
-    rafId = 0
-  }
-  window.removeEventListener('scroll', updateFooterVisible)
-  window.removeEventListener('resize', updateFooterVisible)
+  window.removeEventListener('scroll', schedule)
+  window.removeEventListener('resize', schedule)
   resizeObserver?.disconnect()
-  document.documentElement.style.removeProperty('--nik-footer-visible')
+  visibility?.stop()
+  visibility = null
 })
 
 watch(
   () => route.path,
   () => {
-    nextTick(scheduleUpdate)
+    nextTick(schedule)
   }
 )
 </script>
