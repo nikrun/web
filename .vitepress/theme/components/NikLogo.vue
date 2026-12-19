@@ -64,11 +64,6 @@ defineExpose({ play })
   flex-shrink: 0;
 }
 
-:global(.dark) .nik-logo {
-  --logo-eye: #facc15;
-  --logo-mouth: #f1f5f9;
-}
-
 .eye {
   fill: var(--logo-eye);
   transform-box: fill-box;
@@ -120,5 +115,12 @@ defineExpose({ play })
   0%, 46% { transform: translateX(0); animation-timing-function: cubic-bezier(.34,1.56,.64,1); }
   58%, 66% { transform: translateX(10px); animation-timing-function: ease-in-out; }
   76%, 100% { transform: translateX(0); }
+}
+</style>
+
+<style>
+html.dark .nik-logo {
+  --logo-eye: #facc15;
+  --logo-mouth: #f1f5f9;
 }
 </style>
