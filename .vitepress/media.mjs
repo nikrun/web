@@ -25,7 +25,7 @@ export const DOC_MEDIA = {
   },
   packages: {
     type: 'image',
-    alt: 'Cryptographic nik.lock dependency lockfile open in VS Code'
+    alt: 'Dependencies declared in a nik.yaml project manifest open in VS Code'
   },
   vscode: {
     type: 'video',

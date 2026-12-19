@@ -2,15 +2,15 @@
 
 Go from zero to a compiled native Free Pascal & Object Pascal executable in a few commands.
 
-## 1. Install the `nik` CLI
+## 1. Install the CLI
 
-Install the standalone `nik` CLI strictly into your user directory (`~/.nikrun`) with no administrator or `root` privileges:
+Install the standalone `nik` CLI into your user directory (`~/.nikrun`), with no administrator or root privileges:
 
 ::: code-group
 
 ```powershell [Windows]
 winget install Nikrun.Cli
-# or via PowerShell bootstrap script:
+# or with the install script:
 irm https://nikrun.dev/install.ps1 | iex
 ```
 
@@ -24,21 +24,21 @@ curl -fsSL https://nikrun.dev/install.sh | bash
 
 :::
 
-*(Open a new terminal session if `nik` is not yet on your session `PATH`. See [Installation](/docs/installation) for WinGet, `insider` pre-release channels, version pinning, manual `.zip` archives, and uninstallation.)*
+Open a new terminal if `nik` is not yet on your `PATH`. [Installation](/docs/installation) covers the Insider channel, version pinning, manual download, and uninstalling.
 
-## 2. Install a Free Pascal Compiler
+## 2. Install a Compiler
 
-Download and verify Free Pascal `3.2.4` into `~/.nikrun/sdk/compilers/`:
+Download and verify Compiler 3.2.4 in `~/.nikrun/sdk/compilers/`:
 
 ```bash
 nik sdk install 3.2.4
 ```
 
-*(Optional: if you skip this step, `nik build` automatically downloads and SHA-256-verifies the Free Pascal Compiler version pinned in `nik.yaml`. Installing a Compiler upfront ensures `nik init` picks that version by default—and lets you install trunk `3.3.1` alongside it via `nik sdk install 3.3.1`.)*
+This step is optional. If you skip it, `nik build` automatically downloads and SHA-256-verifies the Compiler version pinned in `nik.yaml`. Installing a Compiler upfront makes `nik init` pick that version by default. You can install trunk 3.3.1 alongside it with `nik sdk install 3.3.1`.
 
 ## 3. Initialize a Project
 
-Scaffold a new executable project directory:
+Scaffold a new program project in its own folder:
 
 ```bash
 nik init hello-nikrun
@@ -74,7 +74,7 @@ program:
     unitPaths: [src]
 ```
 
-## 4. Build the Project
+## 4. Build and Run the Project
 
 Compile using the default `debug` profile:
 
@@ -88,7 +88,7 @@ Compile an optimized `release` binary (smart-linked and stripped):
 nik build -p release
 ```
 
-Intermediate `.ppu` and `.o` files are isolated in `.nik/cache/`, and the compiled executable is written to `.nik/bin/`:
+Compiler intermediates go to the build cache in `.nik/cache/`, and the executable is written to `.nik/bin/`:
 
 ::: code-group
 
@@ -112,13 +112,68 @@ To build and start the program in one step, use `nik run` (arguments for your pr
 nik run
 ```
 
-## 5. Open in VS Code
+## 5. Test the Project
 
-Install the official **[Nikrun — Free Pascal & Object Pascal](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)** (`nikrun.nikrun`) extension from the Visual Studio Marketplace and open the project folder:
+Add a test unit next to the code it tests. Its file name ends in `.test.pas`:
+
+```pascal
+// src/main.test.pas
+unit main.test;
+{$mode objfpc}{$H+}
+interface
+uses fpcunit, testregistry;
+
+type
+  TSmokeTests = class(TTestCase)
+  published
+    procedure TestMath;
+  end;
+
+implementation
+
+procedure TSmokeTests.TestMath;
+begin
+  AssertEquals(4, 2 + 2);
+end;
+
+initialization
+  RegisterTest(TSmokeTests);
+end.
+```
+
+Run it:
+
+```bash
+nik test
+```
+
+`nik` finds the test unit, generates a runner, and reports the results. See [Testing](/docs/testing).
+
+## 6. Use a Package
+
+Add a dependency to `nik.yaml`. This example uses a package from GitHub:
+
+```yaml
+dependencies:
+  lsp-protocol: https://github.com/nikrun/lsp-protocol@^0.2.0
+```
+
+The next `nik build` fetches it and writes `nik.lock`. Commit both files. See [Packages](/docs/packages).
+
+## 7. Open in VS Code
+
+Install the official [Nikrun extension](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) and open the project folder:
 
 ```bash
 code --install-extension nikrun.nikrun
 code .
 ```
 
-`nik lsp` starts automatically using `nik.yaml`—giving you live compiler diagnostics, RTL code navigation, zero-config `F5` debugging, a Test Explorer with code coverage, and Language Status switchers for compiler versions and profiles with zero extra configuration. See [VS Code Extension](/docs/vscode) for details.
+The extension reads `nik.yaml` and gives you diagnostics, code navigation, debugging with `F5`, and a Test Explorer. See [VS Code](/docs/vscode).
+
+## Next Steps
+
+- [Project](/docs/projects): profiles, targets, and the rest of `nik.yaml`.
+- [Packages](/docs/packages): version constraints and the lockfile.
+- [Cross-Compiling](/docs/cross-compiling): build for another CPU or operating system.
+- [CI/CD](/docs/ci): run the same commands on GitHub or GitLab.

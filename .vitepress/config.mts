@@ -122,21 +122,21 @@ export default defineConfig({
           ]
         },
         {
-          text: 'Core Workflow',
+          text: 'Guides',
           items: [
-            { text: 'SDK', link: '/docs/sdks' },
             { text: 'Project', link: '/docs/projects' },
+            { text: 'Packages', link: '/docs/packages' },
             { text: 'Building', link: '/docs/builds' },
-            { text: 'Cross-Compiling', link: '/docs/cross-compiling' },
             { text: 'Running', link: '/docs/running' },
             { text: 'Testing', link: '/docs/testing' },
-            { text: 'Packages', link: '/docs/packages' }
+            { text: 'Cross-Compiling', link: '/docs/cross-compiling' },
+            { text: 'SDK', link: '/docs/sdks' }
           ]
         },
         {
-          text: 'Editor & Automation',
+          text: 'Tools & Integrations',
           items: [
-            { text: 'VS Code Extension', link: '/docs/vscode' },
+            { text: 'VS Code', link: '/docs/vscode' },
             { text: 'CI/CD', link: '/docs/ci' },
             { text: 'AI Agents', link: '/docs/ai-agents' }
           ]
@@ -147,6 +147,7 @@ export default defineConfig({
             { text: 'CLI', link: '/docs/reference/cli' },
             { text: 'Manifest & Lockfile', link: '/docs/reference/manifest' },
             { text: 'Paths & Environment', link: '/docs/reference/environment' },
+            { text: 'Glossary', link: '/docs/reference/glossary' },
             { text: 'Changelog', link: '/docs/reference/changelog' },
             { text: 'FAQ & Licensing', link: '/docs/reference/faq' },
             { text: 'Online Presences', link: '/docs/reference/online-presences' }

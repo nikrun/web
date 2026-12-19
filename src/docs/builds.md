@@ -1,9 +1,11 @@
 # Building
 
-`nik build` resolves `nik.yaml`, provisions any missing SDK components (downloading and SHA-256-verifying them into `~/.nikrun/sdk/` automatically if not yet installed), fetches any missing dependencies, and compiles `program` or `library` projects directly via the Compiler's `ppc*` backend.
+After this page you can compile a project, a single file, or a remote repository with `nik build`, find the output, and understand when `nik` reuses its build cache.
+
+`nik build` reads `nik.yaml`, installs any missing SDK components (downloaded and checksum-verified automatically), fetches missing dependencies, and compiles programs and libraries.
 
 > [!NOTE]
-> Source-only `package` projects do not define a binary target. Their units are compiled when building a consuming `program` or `library` project (and checked continuously by `nik lsp`).
+> A project of type package produces no binary. Its units are compiled when you build a program or library that depends on it, and `nik lsp` checks them continuously.
 
 ## Basic Usage
 
@@ -12,38 +14,30 @@ nik build                        # Build with the default 'debug' profile
 nik build -p release             # Build with the 'release' profile
 nik build --target x86_64-win64  # Cross-compile for Windows x64
 nik build --target x86_64-linux  # Cross-compile for Linux x86_64
-nik build --clean                # Delete the active profile's build cache and force rebuild (-B)
+nik build --clean                # Delete the build cache and force a full rebuild
 nik build --build-version v1.2.3 # Use another version than nik.yaml's for this build (CI tags)
-nik build --verbose              # Print the exact ppc* command line and all notes/hints
+nik build --verbose              # Print the exact compiler command line and all notes and hints
 nik build -m path/to/nik.yaml    # Build a project in another directory
 nik build tools/gen.pas          # Build a single Pascal file (binary in ./bin)
 nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight from a web URL
 ```
 
-`nik build` takes an optional **source**: a project directory or `nik.yaml`, a single Pascal file, or an `https://` URL of a Git repository (or of a file or directory inside it). To build and start a program in one step, use [`nik run`](/docs/running), which accepts the same sources. To target another CPU or operating system, pass `--target <cpu>-<os>` (or set `toolchain.target` in `nik.yaml`); see [Cross-Compiling](/docs/cross-compiling).
+`nik build` takes an optional source: a project directory or `nik.yaml`, a single Pascal file, or an `https://` URL of a Git repository (or of a file or directory inside it). To build and start a program in one step, use [`nik run`](./running), which accepts the same sources. To build for another CPU or operating system, pass `--target <cpu>-<os>` (or set `toolchain.target` in `nik.yaml`). See [Cross-Compiling](./cross-compiling).
 
 ## Output Binaries
 
-`nik` automatically appends the native target extension (and `lib` prefix on Unix shared libraries) when `output` in `nik.yaml` omits a file extension. When cross-compiling without an explicit `output`, binaries are isolated under `.nik/bin/<targetTriplet>/`:
+`nik` appends the native extension (and the `lib` prefix for shared libraries on Linux and macOS) when `output` in `nik.yaml` has no file extension. When you cross-compile without an explicit `output`, binaries go to a separate folder per target, for example `.nik/bin/x86_64-win64/`.
 
-| Project Type | output in nik.yaml | Windows (win64) | Linux (linux) | macOS (darwin) |
+| Project Type | Default output | Windows | Linux | macOS |
 | :--- | :--- | :--- | :--- | :--- |
-| **`program`** | `.nik/bin/my-app` *(default)* | `.nik\bin\my-app.exe` | `.nik/bin/my-app` | `.nik/bin/my-app` |
-| **`library`** | `.nik/bin/my-plugin` *(default)* | `.nik\bin\my-plugin.dll` | `.nik/bin/libmy-plugin.so` | `.nik/bin/libmy-plugin.dylib` |
+| **program** | `.nik/bin/my-app` | `.nik\bin\my-app.exe` | `.nik/bin/my-app` | `.nik/bin/my-app` |
+| **library** | `.nik/bin/my-plugin` | `.nik\bin\my-plugin.dll` | `.nik/bin/libmy-plugin.so` | `.nik/bin/libmy-plugin.dylib` |
 
-## Version, Icon & File Properties
+To embed the version, an icon, or Windows file properties, see [Project](./projects#version-icon-and-file-properties). `--build-version` replaces the version for a single build. A tag such as `v0.2.0-build.16-channel.stable` becomes the string `ProjectVersion` and the numeric file version `0.2.0.16`.
 
-`nik build` can put the data of `nik.yaml` into your program:
+## Build Cache
 
-- **Version and project data in code:** `uses nikmanifest;` gives your program the generated constants `ProjectName`, `ProjectVersion`, `ProjectVersionMajor`/`Minor`/`Patch`/`Build`, `BuildProfile`, `BuildTarget` and more (see [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest)).
-- **Windows icon, file properties and manifest:** the optional [`windows:`](/docs/reference/manifest#windows) section is compiled into the `.exe` or `.dll` on Windows targets and linked by the same `uses nikmanifest;` line. If the section is set but nothing uses the unit, `nik build` warns, because the resource would not be linked.
-- **Version for a single build:** `--build-version <VERSION>` replaces `version` for that build. A tag such as `v0.2.0-build.16-channel.stable` becomes the string `ProjectVersion` and the numeric file version `0.2.0.16`.
-
-## Cache (`.nik/cache/`)
-
-Free Pascal never scatters `.ppu`, `.o`, or `.or` files into your `src/` or `packages/` folders when invoked through `nik`.
-
-All intermediate compilation artifacts are written to a project-local **Build Cache** directory scoped by Compiler identifier, profile name, and role (`cli-build`, `cli-test`, `lsp-build`, `lsp-test`):
+`nik` never writes compiler intermediates into your source folders. They go to the project-local build cache in `.nik/cache/`, separated by compiler, profile, and purpose (build, test, or language server):
 
 ```text
 <project>/
@@ -51,62 +45,62 @@ All intermediate compilation artifacts are written to a project-local **Build Ca
     ├── bin/
     │   └── my-app(.exe)
     └── cache/
-        └── nikrun-fpc-sdk-3.2.4-66940ee6-x86_64-win64/
+        └── <compiler>/
             ├── debug/
             │   ├── cli-build/
-            │   │   ├── units/         # compiled .ppu, .o, and fingerprint
-            │   │   └── gen/           # generated unit nikmanifest (+ Windows resource)
             │   ├── cli-test/
-            │   │   ├── units/         # test units and compiled test runner binary
-            │   │   ├── gen/           # generated test nikmanifest (+ Windows resource)
-            │   │   └── runner/        # generated fpcunit runner sources
-            │   ├── lsp-build/         # nik lsp main check units, overlay/, codetools/, project/
-            │   └── lsp-test/          # nik lsp test check units, overlay/, codetools/, runner/
+            │   ├── lsp-build/
+            │   └── lsp-test/
             └── release/
                 └── cli-build/
-                    └── ...
 ```
 
-The `gen/` directories inside each slot hold what `nik` generates for a build (the unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest), `fpc-cross-<targetTriplet>.cfg` for cross-builds, and, with a `windows:` section, the compiled resource). They are never part of your source tree, and they are rewritten only when their content changes or when `--clean` is passed.
+Because of this separation:
 
-Because the build cache is isolated per directory, Compiler, profile (cross-builds append `-<targetTriplet>`), and role:
-
-- Switching between `debug`, `release`, `3.3.1`, and `--target` cross-builds never invalidates or corrupts previously compiled units.
-- Background `nik lsp` checks never collide with or poison terminal `nik build` and `nik test` runs.
+- Switching between profiles, compiler versions, and cross-builds never invalidates previously compiled units.
+- Background `nik lsp` checks never interfere with `nik build` and `nik test` in the terminal.
 - Separate Git worktrees never collide.
-- Downloaded packages in `~/.nikrun/cache/pkg/` remain strictly read-only—their `.ppu` files are compiled into the consuming project's `.nik/cache/` directory.
+- Downloaded packages in `~/.nikrun/cache/pkg/` stay read-only. Their units are compiled into the build cache of the project that uses them.
 
-### Automatic Cache Refresh on `nik.yaml` Changes
+### Automatic Refresh
 
-On its own, the Free Pascal compiler only compares `.pas` source timestamps against existing `.ppu` files—so editing `defines`, dialect switches, optimization levels, or search paths in `nik.yaml` without touching source files could otherwise leave stale `.ppu` units in place.
+You never need `--clean` after editing `nik.yaml`, switching profiles, or building in CI on a fresh checkout. `nik` detects changes that affect compiled units (the compiler, defines, dialect switches, optimization, checks, debug format, search paths) and empties the cached units automatically.
 
-`nik` fingerprints the inputs that compiled units actually depend on—the Compiler binary, its `fpc.cfg`, the target platform, and all unit-affecting compiler flags—and automatically empties that slot's `units/` cache when any of them change:
+Changes that only affect metadata or linking (`version`, `description`, `--build-version`, `output`, `libraryPaths`, `linkLibraries`, `linkerArgs`, `stripSymbols`) keep the cached units. `nik` regenerates only what changed and relinks the binary.
 
-- **Compile-affecting changes** (`defines`, dialect/mode switches, optimization, checks, debug format, search paths) refresh cached units automatically without requiring `--clean`.
-- **Metadata and link-only changes** (`version`, `description`, `--build-version`, `output`, `libraryPaths`, `linkLibraries`, `linkerArgs`, `stripSymbols`) keep all cached `.ppu` units intact—only `nikmanifest` is regenerated (if used) and the binary is relinked.
+Use `nik build --clean` to force a full rebuild, for example when stray compiled files lie in your source folders or when you troubleshoot checksum errors from the compiler.
 
-You never need `--clean` after editing `nik.yaml`, switching profiles, or running in CI on a fresh checkout (`nik build --locked` already starts with an empty cache). Reserve `nik build --clean` (which deletes the slot cache **and** passes `-B` to `ppc*`) for forcing a full rebuild when stray `.ppu` / `.o` files exist directly in source folders outside `.nik/cache/` or when troubleshooting compiler `.ppu` checksum issues.
+### Pruning and Cleaning
 
-### Automatic Pruning & `nik clean`
+After a successful `nik build` or `nik test`, `nik` removes outdated cache entries, at most once every 24 hours:
 
-To prevent old Compiler snapshots and unused build profiles from accumulating in `.nik/cache/`, `nik` runs a best-effort stale prune at most once every 24 hours after successful project builds (`nik build`) and test builds (`nik test`):
+- Caches of compilers that are no longer installed.
+- Cache entries unused for more than 14 days. Change the limit with [`NIKRUN_CACHE_MAX_AGE_DAYS`](./reference/environment#cli). Set it to `0` to disable age-based pruning.
+- Entries that another build, test run, or `nik lsp` session is currently using are skipped.
 
-- Removes caches belonging to Compilers that are no longer installed in `~/.nikrun/sdk/compilers/`.
-- Removes slots unused for more than **14 days** (configurable via [`NIKRUN_CACHE_MAX_AGE_DAYS`](/docs/reference/environment#cli); set to `0` to disable age-based pruning while still removing orphaned Compiler caches).
-- Skips any slot currently locked by another build, test run, or active `nik lsp` session.
-
-You can also clean `.nik/cache/` manually at any time with [`nik clean`](/docs/reference/cli#clean):
+To clean the cache manually, use [`nik clean`](./reference/cli#clean):
 
 ```bash
-nik clean                  # Remove all unlocked cache slots (like cargo clean)
-nik clean --stale          # Remove only orphaned Compiler caches and expired slots
-nik clean --dry-run        # Preview removable slots and freed space without deleting
+nik clean                  # Remove all unlocked cache entries (like cargo clean)
+nik clean --stale          # Remove only orphaned compiler caches and expired entries
+nik clean --dry-run        # Preview removable entries and freed space without deleting
 ```
 
-## Locked & Offline Mode
+## Locked and Offline Mode
 
 | Flag | Behavior |
 | :--- | :--- |
-| *(default)* | Automatically installs missing SDK components into `~/.nikrun/sdk/`, downloads missing packages into `~/.nikrun/cache/pkg/`, and writes or updates `nik.lock` if needed. |
-| `--locked` | Requires `nik.lock` to exist and match `nik.yaml` without modification. Fails immediately if `nik.lock` is missing or out of sync (recommended for CI). |
-| `--offline` | Uses only locally installed SDK components in `~/.nikrun/sdk/` and cached packages in `~/.nikrun/cache/pkg/` without network access, and never rewrites `nik.lock`. |
+| *(default)* | Installs missing SDK components into `~/.nikrun/sdk/`, downloads missing packages into `~/.nikrun/cache/pkg/`, and writes or updates `nik.lock` if needed. |
+| `--locked` | Requires `nik.lock` to exist and match `nik.yaml`. Fails immediately if it is missing or out of sync. Recommended for CI. |
+| `--offline` | Uses only installed SDK components and cached packages, needs no network, and never rewrites `nik.lock`. |
+
+```bash
+nik build --locked               # CI: fail if nik.lock is out of date
+nik build --offline              # No network access
+```
+
+## Next Steps
+
+- [Running](./running): build and start a program in one step.
+- [Testing](./testing): run your unit tests with `nik test`.
+- [Cross-Compiling](./cross-compiling): build for another CPU or operating system.

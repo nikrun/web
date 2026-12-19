@@ -1,18 +1,20 @@
 # Project
 
-Every Nikrun project is configured by a single **Project Manifest** named `nik.yaml` (or `nik.yml`) in the project root. `nik` never modifies `nik.yaml` behind your back—it is strictly owned by you and committed to version control.
+After this page you can create a Nikrun project, describe it in `nik.yaml`, and adjust it per profile and target. You can also add an icon, file properties, and the version to your program.
+
+Every project is configured by a single Project Manifest named `nik.yaml` (or `nik.yml`) in the project root. You own this file and commit it to version control. `nik` never modifies it behind your back.
 
 <NikDocMedia id="builds" />
 
 ## Types
 
-A `nik.yaml` file declares `schemaVersion: 1` and **exactly one** top-level project type:
+A `nik.yaml` declares `schemaVersion: 1` and exactly one top-level project type:
 
-| Project Type | Scaffold Command | Entry Source | Compiled Output |
+| Project Type | Scaffold Command | Entry Source | Output |
 | :--- | :--- | :--- | :--- |
-| **`program`** | `nik init <dir>` *(default)* | **Required** (`program MyApp;`) | Native executable (`.nik/bin/<name>` or `.nik\bin\<name>.exe`) |
-| **`library`** | `nik init <dir> --lib` | **Required** (`library MyLib;`) | Native shared library (`.dll`, `lib<name>.so`, or `lib<name>.dylib`; `-Cg` PIC enabled automatically on Unix) |
-| **`package`** | `nik init <dir> --pkg` | **Disallowed** | None — source units compiled directly into consuming `program` or `library` projects |
+| **program** | `nik init <dir>` (default) | Required (`program MyApp;`) | Native executable |
+| **library** | `nik init <dir> --lib` | Required (`library MyLib;`) | Native shared library (`.dll`, `.so`, or `.dylib`) |
+| **package** | `nik init <dir> --pkg` | None | None. Its source units are compiled into the program or library that depends on it. |
 
 ```bash
 nik init my-app                  # Application (program)
@@ -20,7 +22,9 @@ nik init my-plugin --lib         # Shared library (library)
 nik init my-utils --pkg          # Reusable unit collection (package)
 ```
 
-## Example `nik.yaml`
+For where the output ends up, see [Building](./builds#output-binaries).
+
+## Example Manifest
 
 ```yaml
 # yaml-language-server: $schema=https://nikrun.dev/schemas/nik-v1.schema.json
@@ -65,38 +69,53 @@ program:
           asErrors: true
 ```
 
-## Profiles (`debug`, `release` & Custom)
+Every supported key is listed in the [Manifest Reference](./reference/manifest).
 
-Profiles customize compiler or toolchain settings for different workflows (selected via `nik build -p <profile>`, defaulting to `debug`).
+## Profiles
 
-`debug` and `release` provide built-in baseline defaults even if omitted from `nik.yaml`:
+A profile is a named build configuration. Select one with `nik build -p <profile>`. The default is `debug`.
 
-| Setting | Built-in debug Default | Built-in release Default | Custom Profile Baseline |
+The profiles `debug` and `release` have built-in defaults, even if `nik.yaml` does not mention them:
+
+| Setting | debug | release | Custom profile |
 | :--- | :--- | :--- | :--- |
 | `defines` | `[DEBUG]` | `[RELEASE]` | `[]` |
-| `debugInfo` | `dwarf2` (`-gl -gw2`) | `none` (`-g-`) | `none` |
-| `assertions` | `true` (`-Sa`) | `false` (`-Sa-`) | *(compiler default)* |
-| `checks` | `[range, overflow, io]` | *(disabled)* | *(disabled)* |
-| `optimization` | *(compiler default)* | `2` (`-O2`) | *(compiler default)* |
-| `smartLink` | `false` | `true` (`-CX -XX`) | `false` |
-| `stripSymbols` | `false` | `true` (`-Xs`) | `false` |
+| `debugInfo` | `dwarf2` | `none` | `none` |
+| `assertions` | `true` | `false` | compiler default |
+| `checks` | `[range, overflow, io]` | disabled | disabled |
+| `optimization` | compiler default | `2` | compiler default |
+| `smartLink` | `false` | `true` | `false` |
+| `stripSymbols` | `false` | `true` | `false` |
 
-You can also switch `toolchain.fpc` inside a profile—for example, defining a `trunk` profile with `toolchain: { fpc: "3.3.1" }` to test compatibility against Free Pascal trunk.
+A profile can also select another compiler version. This example tests your code against Free Pascal trunk:
 
-## Platform Targets (`targets:`)
+```yaml
+profiles:
+  trunk:
+    toolchain:
+      fpc: "3.3.1"
+```
 
-The `targets:` section applies platform-specific settings automatically based on the target CPU and OS. Supported target keys:
+```bash
+nik build -p trunk
+```
 
-- **OS family:** `unix` (matches both `linux` and `darwin`)
+## Targets
+
+The `targets:` section applies settings depending on the CPU and operating system you build for. It accepts these keys:
+
+- **OS family:** `unix` (matches Linux and macOS)
 - **OS:** `windows` (or `win64`), `linux`, `macos` (or `darwin`)
 - **CPU:** `x86_64`, `aarch64`
-- **Exact triplet:** `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`
+- **Exact target:** `x86_64-win64`, `aarch64-win64`, `x86_64-linux`, `aarch64-linux`, `x86_64-darwin`, `aarch64-darwin`
 
-## Icon, File Properties & Version in Code
+To build for another target, see [Cross-Compiling](./cross-compiling).
 
-Two small features cover what most applications need besides compiling:
+## Version, Icon and File Properties
 
-**Windows icon and file properties.** Add a `windows:` section to a `program` or `library` to give the `.exe` an icon, fill the **Details** tab of its properties (company, description, copyright, file version) and embed an application manifest (DPI awareness, UTF-8, long paths, UAC level). Values you leave out are derived from `name`, `description` and `version`. The section is ignored on Linux and macOS.
+Two features cover what most applications need besides compiling.
+
+**Windows icon and file properties.** Add a `windows:` section to a program or library to give the executable an icon, fill the Details tab of its properties (company, description, copyright, file version), and embed an application manifest (DPI awareness, UTF-8, long paths, UAC level). Values you leave out are derived from `name`, `description`, and `version`. Linux and macOS ignore the section.
 
 ```yaml
 program:
@@ -114,7 +133,7 @@ program:
       utf8: true
 ```
 
-**Project data in your code.** `nik` generates a unit named `nikmanifest` with constants such as `ProjectName`, `ProjectVersion`, `BuildProfile` and `BuildTarget`. Add it to the `uses` clause of your program: it prints the version from `nik.yaml` without a second copy in the source, and on Windows the same line links the icon and file properties.
+**Project data in your code.** `nik` generates a unit named `nikmanifest` with constants such as `ProjectName`, `ProjectVersion`, `BuildProfile`, and `BuildTarget`. Add it to the `uses` clause of your program. It prints the version from `nik.yaml` without a second copy in the source, and on Windows the same line links the icon and file properties.
 
 ```pascal
 program my_app;
@@ -129,19 +148,24 @@ begin
 end.
 ```
 
-In CI, build with `nik build -p release --build-version v0.2.0-build.16-channel.stable` to put the release tag into the program and its Windows file properties without editing `nik.yaml`. All keys, defaults and constants are listed in the [`nik.yaml` Reference](./reference/manifest#windows).
+In CI, you can put a release tag into the program and its Windows file properties without editing `nik.yaml`:
 
-## Precedence Order & List Merging
+```bash
+nik build -p release --build-version v0.2.0-build.16-channel.stable
+```
 
-When resolving `nik.yaml`, settings are layered in exact order from lowest to highest priority:
+All keys, defaults, and constants are listed in the [Manifest Reference](./reference/manifest#windows).
 
-1. **Built-in profile defaults** (`debug` or `release`)
-2. **Base project section** (`program`, `library`, or `package`)
-3. **Matching `targets` sections** in order of specificity:
-   `unix` → OS (`windows`/`linux`/`darwin`) → CPU (`x86_64`/`aarch64`) → exact `<cpu>-<os>` triplet
-4. **Active `profiles.<name>` section**
+## Precedence and List Merging
 
-**List merging:** List fields (`unitPaths`, `includePaths`, `libraryPaths`, `objectPaths`, `resourcePaths`, `modeSwitches`, `defines`, `undefines`, `warnings.suppress`, `linkLibraries`, `linkerArgs`, `fpcArgs`, and in the `windows` section `info.flags`, `manifest.supportedOS` and `resources`) **append** items across layers. Place `"$reset"` as the first item in a list to clear inherited values before adding new ones:
+`nik` layers the settings in this order, from lowest to highest priority:
+
+1. Built-in profile defaults (`debug` or `release`)
+2. The base project section (`program`, `library`, or `package`)
+3. Matching `targets:` sections, from general to specific: OS family, OS, CPU, exact target
+4. The active profile section
+
+List fields such as `unitPaths`, `defines`, `modeSwitches`, `linkLibraries`, and `fpcArgs` append their items across layers. To discard inherited values, put `"$reset"` as the first item:
 
 ```yaml
 profiles:
@@ -150,9 +174,11 @@ profiles:
       defines: ["$reset", RELEASE, NDEBUG]
 ```
 
-## Custom Template (`~/.nikrun/template.yaml`)
+The full list of mergeable fields is in the [Manifest Reference](./reference/manifest).
 
-To pre-populate your preferred license, author list, dialect switches, or profiles whenever you run `nik init`, create `~/.nikrun/template.yaml` (or pass `nik init --template <file>`):
+## Custom Template
+
+To pre-populate your preferred license, authors, dialect switches, or profiles in every new project, create `~/.nikrun/template.yaml`. You can also pass a file with `nik init --template <file>`:
 
 ```yaml
 schemaVersion: 1
@@ -168,8 +194,12 @@ template:
     modeSwitches: [advancedRecords, typeHelpers]
 ```
 
-`nik init` copies these values into the new project's `nik.yaml` once at creation time. Existing projects never read `~/.nikrun/template.yaml`, keeping builds reproducible across machines.
+`nik init` copies these values into the new `nik.yaml` once. Existing projects never read the template, so builds stay reproducible across machines.
 
-`nik init` also writes `# yaml-language-server: $schema=https://nikrun.dev/schemas/nik-v1.schema.json` on line 1 of `nik.yaml`, enabling autocomplete, hover docs, and schema validation in any editor with YAML language support (even without the Nikrun VS Code extension).
+`nik init` also writes the schema comment on line 1 of `nik.yaml`. It enables autocomplete, hover documentation, and validation in any editor with YAML support, even without the Nikrun VS Code extension.
 
-For every supported key and compiler flag mapping, see the [`nik.yaml` Reference](./reference/manifest).
+## Next Steps
+
+- [Packages](./packages): add dependencies from Git, archives, or local folders.
+- [Building](./builds): compile your project and understand the build cache.
+- [Manifest Reference](./reference/manifest): every key in `nik.yaml`.

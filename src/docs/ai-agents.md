@@ -1,33 +1,33 @@
 # AI Agents
 
-`nik` is built for both interactive terminals and AI coding agents, pairing a built-in MCP server (`nik mcp`) and structured `--json` output with LLM-ready documentation.
+This page shows how to set up an AI coding agent for a Nikrun project and what the agent can use. Nikrun gives agents three things: documentation in Markdown, an Agent Skill with Nikrun conventions, and a built-in MCP server (`nik mcp`). All inspection, build, and test commands also print structured JSON.
 
 ## LLM-Ready Documentation
 
-Nikrun publishes machine-readable Markdown endpoints on [nikrun.dev](https://nikrun.dev) so AI agents and doc indexers can read current documentation without scraping HTML:
+Nikrun publishes Markdown endpoints on [nikrun.dev](https://nikrun.dev), so agents and documentation indexers can read current documentation without scraping HTML:
 
-- **`https://nikrun.dev/llms.txt`** — Curated Markdown index of every documentation page with concise summaries (following the [llmstxt.org](https://llmstxt.org) convention).
-- **`https://nikrun.dev/llms-full.txt`** — The complete Nikrun documentation concatenated into a single clean Markdown document.
-- **Per-page Markdown (`https://nikrun.dev/docs/<page>.md`)** — Every documentation page is served as clean Markdown without HTML chrome (for example, `https://nikrun.dev/docs/reference/manifest.md` or `https://nikrun.dev/docs/reference/cli.md`).
+- **`https://nikrun.dev/llms.txt`** is a curated index of every documentation page with short summaries, following the [llmstxt.org](https://llmstxt.org) convention.
+- **`https://nikrun.dev/llms-full.txt`** is the complete documentation in a single Markdown document.
+- **`https://nikrun.dev/docs/<page>.md`** serves each documentation page as clean Markdown without HTML, for example `https://nikrun.dev/docs/reference/manifest.md` or `https://nikrun.dev/docs/reference/cli.md`.
 
 ## Official Agent Skill
 
-Install the official Nikrun Agent Skill ([`nikrun/skills`](https://github.com/nikrun/skills)) so coding agents immediately follow Nikrun conventions (`--json`, declarative `nik.yaml` dependencies, no direct `fpc` calls, and Free Pascal RTL grounding) even offline:
+The official [Nikrun Agent Skill](https://github.com/nikrun/skills) teaches coding agents the Nikrun conventions, even offline: use `--json`, declare dependencies in `nik.yaml`, never call `fpc` directly, and ground answers in the Free Pascal RTL sources. Install it with:
 
 ```bash
 npx skills add nikrun/skills
 ```
 
-You can also copy [`skills/nikrun/`](https://github.com/nikrun/skills/tree/main/skills/nikrun) manually into your agent or repository skills directory (for example `.agents/skills/nikrun/` or `.claude/skills/nikrun/`).
+You can also copy the [skills/nikrun](https://github.com/nikrun/skills/tree/main/skills/nikrun) folder into the skills directory of your agent or repository, for example `.agents/skills/nikrun/` or `.claude/skills/nikrun/`.
 
 ## MCP Server (`nik mcp`)
 
-`nik mcp` runs Nikrun's built-in Model Context Protocol (MCP) JSON-RPC 2.0 server over newline-delimited JSON-RPC (NDJSON) on `stdio` (default) or a loopback TCP socket (`--socket <port>`). It registers as server `nik` and exposes six read-only (`readOnlyHint: true`) tools for manifest/schema inspection, Free Pascal AST/SDK unit and symbol lookup, and fast `-Cn` compiler checks—without linking binaries or shelling out to build artifacts.
+`nik mcp` runs Nikrun's built-in Model Context Protocol (MCP) server. It speaks JSON-RPC 2.0 as newline-delimited JSON (NDJSON) on standard input and output, or on a loopback TCP socket. The server registers as `nik` and offers six read-only tools. They inspect the Project Manifest, look up Free Pascal units and symbols, and run a fast compiler check. They never link a binary.
 
 ### Client Configuration
 
 > [!TIP]
-> In Visual Studio Code, the official [**Nikrun for VS Code**](/docs/vscode#built-in-mcp-server-vs-code-chat) (`nikrun.nikrun`) extension registers `nik mcp` automatically with VS Code Chat in Nikrun workspaces (`nikrun.mcp.enabled`)—no manual `mcp.json` configuration needed.
+> In VS Code, the [Nikrun extension](/docs/vscode#built-in-mcp-server-vs-code-chat) registers the server with VS Code Chat automatically in every Nikrun project. You do not need an `mcp.json` file.
 
 ::: code-group
 
@@ -60,66 +60,107 @@ claude mcp add nik -- nik mcp
 
 :::
 
-Pass `--manifest <path>` or `--profile <name>` in `args` when you want to pin a default project manifest or build profile, `--socket <port>` to listen on `127.0.0.1:<port>` for a single client, or `--log-file <path>` to record JSON-RPC trace logs. See the [CLI reference](/docs/reference/cli#mcp) for all flags.
+Add flags to `args` to change the defaults:
+
+- `--manifest <path>` pins a default Project Manifest.
+- `--profile <name>` pins a default Profile.
+- `--socket <port>` listens on `127.0.0.1:<port>` for a single client instead of using standard input and output.
+- `--log-file <path>` records JSON-RPC trace logs.
+
+See the [CLI reference](/docs/reference/cli#mcp) for all flags.
 
 ### Available Tools
 
-| Tool | Key Parameters | Description |
-| :--- | :--- | :--- |
-| `project_overview` | `manifest?`, `profile?` | Inspect resolved `nik.yaml` metadata, artifact kind, available profiles, entry point, target/host triplets, and installed Free Pascal Compiler status. |
-| `manifest_schema` | `section?` | Return `nik.yaml` schema keys, value types, defaults, enum values, and FPC flags without reading project files (`root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`). |
-| `inspect_outline` | `file`, `manifest?`, `profile?`, `test_context?`, `interface_only?` | Parse a Free Pascal file (`.pas`, `.pp`, `.lpr`) and return its module kind/name, `interface`/`implementation` `uses` clauses, and hierarchical symbols with 1-based ranges. |
-| `inspect_unit` | `unit`, `manifest?`, `profile?`, `test_context?`, `include_source?`, `include_outline?` | Resolve a Free Pascal unit across the project, dependencies, or installed Free Pascal Compiler (`rtl`/`packages`) and return its file, `uses` list, interface bounds, optional verbatim `interface` source (`include_source`), and parsed interface symbol outline (`include_outline`, default `true`). |
-| `lookup_symbol` | `query`, `unit?`, `scope?`, `exact?`, `all_sections?`, `limit?`, `manifest?`, `profile?`, `test_context?` | Search Free Pascal declarations (`query` or `Unit.Symbol`) across `project`, `deps`, `sdk`, or `all`, returning declaration file/line, Pascal signature, and PasDoc documentation (`limit` `1`–`200`, default `25`). |
-| `check_project` | `file?`, `manifest?`, `profile?`, `test_context?`, `clean?` | Run a fast syntax and type check (`-Cn`, no executable linked) for a specific Pascal file or the whole project/package test target and return structured compiler diagnostics (`diagnostics`, counts, `linesCompiled`, `durationMs`). Uses the isolated LSP check cache and requires the pinned Compiler to be installed. |
+Parameters marked with `?` are optional.
 
-::: info Read-only & check-only boundary
-`nik mcp` never downloads SDK components or packages, edits `nik.lock`, links executables, or runs test suites. Keep using `nik build --json`, `nik pkg fetch --json`, and `nik test --json` to fetch dependencies, produce build artifacts, or run tests.
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| `project_overview` | `manifest?`, `profile?` | Shows the resolved Project Manifest: project type, available Profiles, entry point, target and host, and whether the pinned Compiler is installed. |
+| `manifest_schema` | `section?` | Returns the `nik.yaml` keys, value types, defaults, enum values, and compiler flags without reading project files. Sections: `root`, `artifact`, `toolchain`, `build`, `warnings`, `dependencies`, `test`, `targets`, `profiles`, `overlay`, `windows`, `windows.info`, `windows.manifest`. |
+| `inspect_outline` | `file`, `manifest?`, `profile?`, `test_context?`, `interface_only?` | Parses a Free Pascal file (`.pas`, `.pp`, `.lpr`) and returns its module kind and name, the `uses` clauses of the interface and implementation sections, and the symbols as a hierarchy with 1-based ranges. |
+| `inspect_unit` | `unit`, `manifest?`, `profile?`, `test_context?`, `include_source?`, `include_outline?` | Finds a unit in the project, its dependencies, or the Compiler's standard units (`rtl`, `packages`). Returns its file, `uses` list, interface bounds, optionally the verbatim interface source (`include_source`), and the interface symbols (`include_outline`, default `true`). |
+| `lookup_symbol` | `query`, `unit?`, `scope?`, `exact?`, `all_sections?`, `limit?`, `manifest?`, `profile?`, `test_context?` | Searches Free Pascal declarations by name or as `Unit.Symbol`. `scope` is `project`, `deps`, `sdk`, or `all`. Returns the declaration file and line, the Pascal signature, and the PasDoc documentation. `limit` ranges from 1 to 200 (default 25). |
+| `check_project` | `file?`, `manifest?`, `profile?`, `test_context?`, `clean?` | Runs a fast syntax and type check (`-Cn`, no executable linked) for one file or for the whole project or package test target. Returns compiler diagnostics (`diagnostics`, counts, `linesCompiled`, `durationMs`). It uses the isolated language server cache and needs the pinned Compiler to be installed. |
+
+::: info Read-only boundary
+`nik mcp` never downloads SDK components or packages, edits `nik.lock`, links executables, or runs tests. To do any of that, run `nik build --json`, `nik pkg fetch --json`, or `nik test --json`.
 :::
 
-## Headless & Isolation Guarantees
+## Headless Behavior
 
-When `stdout` is redirected (pipes or agent subprocesses), `CI` is set, or `NO_COLOR` is non-empty, `nik` automatically:
+When `stdout` is redirected (a pipe or an agent subprocess), `CI` is set, or `NO_COLOR` is non-empty, `nik` automatically:
 
-- Disables cursor-rewriting progress spinners and ANSI color escapes.
-- Never blocks on interactive prompts (`nik run <url>` fails closed without a TTY unless `--trust` is passed).
-- Isolates compiled unit outputs in `.nik/cache/<sdkId>/<profile>/<slot>` so parallel Git worktrees and concurrent coding agents never collide.
-- Emits **compact single-line JSON** on redirected `stdout` for minimal token overhead (while formatting 2-space indented JSON in interactive terminals), and emits preflight/argument errors as JSON on `stdout` with an empty `stderr`.
+- Turns off progress spinners and ANSI colors.
+- Never waits for interactive prompts. For example, `nik run <url>` fails without a terminal unless you pass `--trust`.
+- Writes compiled units to `.nik/cache/<sdkId>/<profile>/<slot>`, so parallel Git worktrees and concurrent agents never collide.
+- Prints compact single-line JSON to keep token use low. In an interactive terminal the JSON is indented by 2 spaces. Preflight and argument errors appear as JSON on `stdout`, and `stderr` stays empty.
 
-## JSON Output (`--json`)
+## Recommended Agent Workflow
 
-Every inspection, build, and test command supports `--json`, emitting deterministic JSON to `stdout`:
+If the MCP server is connected, call its tools directly. Otherwise use the matching `nik inspect ... --json` commands.
 
-- `nik inspect manifest --json`, `nik inspect manifest --recursive --json`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json` *(read-only project and AST/SDK code inspection without compiling or downloading)*
-- `nik help manifest [<section>] --json` *(built-in `nik.yaml` key, default, enum, and compiler-flag reference; Draft-07 JSON Schema export: `nik export manifest-schema`)*
+1. **Inspect the project and the manifest reference.** Call `project_overview` and `manifest_schema`, or run `nik inspect manifest --json` and `nik help manifest [<section>] --json`. You get the project type, entry point, compiler version, target, whether the pinned Compiler is installed, and the exact `nik.yaml` keys, defaults, and enum values. None of these steps change anything.
+2. **Check and build with `nik`, never with `fpc`.** Call `check_project` while editing for a fast type check. Run `nik build --json` to produce binaries. It installs the pinned Compiler and any SDK components, applies `nik.yaml` overlays, and returns structured diagnostics.
+3. **Discover tests, then run the ones you need.** Run `nik test --list --json` to see the test IDs (`<unit>.<Class>.<Method>`), then `nik test "<filter>" --json`.
+4. **Manage dependencies in `nik.yaml`.** `nik` has no `add` or `remove` command. Edit `dependencies:` directly, using `./` or `../` paths or `https://...@<semver|commit>` URLs, then run `nik pkg fetch --json` or `nik build --json`.
+5. **Look up Free Pascal APIs instead of guessing.** Do not assume Delphi APIs for Free Pascal 3.2.2 to 3.3.1, and do not read whole implementation files to find a signature. Use `inspect_outline` (or `nik inspect outline <file> --interface-only --json`), `inspect_unit` (or `nik inspect unit <Unit> --no-source --outline --json`), and `lookup_symbol` (or `nik inspect symbol <Query> --unit <Unit> --json`, or `--scope sdk --exact --json`). They return exact signatures and PasDoc comments from the project, its dependencies, and the pinned Compiler.
+
+### AGENTS.md Snippet
+
+Add this block to the `AGENTS.md` of your repository so coding agents follow the Nikrun conventions:
+
+```markdown
+## Build and Test (Nikrun)
+This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
+- If the `nik` MCP server (`nik mcp`) is connected, prefer `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`.
+- Inspect project & manifest reference (no build/download): `nik inspect manifest --json` and `nik help manifest --json`
+- Inspect code & Free Pascal APIs: `nik inspect outline <file> --interface-only --json`, `nik inspect unit <Unit> --json`, `nik inspect symbol <Query> --scope sdk --json`
+- Build: `nik build --json` (release: `nik build -p release --json`)
+- List and run tests: `nik test --list --json` and `nik test --json`
+- Never invoke `fpc` or `lazbuild` directly; edit `dependencies` in `nik.yaml` and run `nik pkg fetch --json`.
+- Documentation index for LLMs: https://nikrun.dev/llms.txt
+```
+
+## Next Steps
+
+- [CLI Reference](/docs/reference/cli): all commands, flags, and JSON schemas.
+- [VS Code](/docs/vscode): the extension that registers the MCP server for you.
+- [Testing](/docs/testing): write and run tests that agents can target.
+
+## Reference
+
+### JSON Output
+
+Every inspection, build, and test command accepts `--json` and prints deterministic JSON to `stdout`:
+
+- `nik inspect manifest --json`, `nik inspect manifest --recursive --json`, `nik inspect outline <file> --json`, `nik inspect unit <unit> --json`, `nik inspect symbol <query> --json`. These read the project and the code without compiling or downloading anything.
+- `nik help manifest [<section>] --json` prints the `nik.yaml` keys, defaults, enum values, and compiler flags. `nik export manifest-schema` exports a Draft-07 JSON Schema.
 - `nik build --json`
 - `nik test --json`, `nik test --list --json`, `nik test --json-stream`
 - `nik clean --json`, `nik clean --stale --dry-run --json`
 - `nik init --json`
-- `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk install [<ver>] --json` / `--json-stream`, `nik sdk update --json` / `--json-stream`
-- `nik pkg fetch --json` / `--json-stream`, `nik pkg update --json` / `--json-stream`, `nik pkg list --json`, `nik pkg info <url> --json`
+- `nik sdk list --json`, `nik sdk info <ver> --json`, `nik sdk install [<ver>] --json` or `--json-stream`, `nik sdk update --json` or `--json-stream`
+- `nik pkg fetch --json` or `--json-stream`, `nik pkg update --json` or `--json-stream`, `nik pkg list --json`, `nik pkg info <url> --json`
 - `nik self version --json`
 
-### Read-Only Code & Project Inspection (`nik inspect` & `nik help manifest`)
-
-`nik inspect` exposes `nik`'s manifest resolver and `nik lsp` AST/SDK code intelligence directly as stateless one-shot CLI commands—no compilation, no `nik.lock` edits, and no SDK downloads:
+Examples for the inspect commands:
 
 ```bash
-nik inspect manifest --json                               # Resolved kind, profiles, SDK & entry
-nik inspect manifest --recursive --json                   # Discover & inspect all manifests in a tree
-nik help manifest build --json                            # Exact nik.yaml schema keys, defaults & enums
-nik export manifest-schema                                # Export Draft-07 JSON Schema for nik.yaml
-nik inspect outline src/app.pas --interface-only --json   # Hierarchical symbols & uses without implementation noise
-nik inspect unit fpjson --no-source --outline --json      # Resolve unit (project -> deps -> SDK) & parse interface
+nik inspect manifest --json                               # Resolved project type, profiles, Compiler, and entry point
+nik inspect manifest --recursive --json                   # Find and inspect all manifests in a tree
+nik help manifest build --json                            # Exact nik.yaml keys, defaults, and enums
+nik export manifest-schema                                # Draft-07 JSON Schema for nik.yaml
+nik inspect outline src/app.pas --interface-only --json   # Symbols and uses clauses without implementation code
+nik inspect unit fpjson --no-source --outline --json      # Find a unit (project, dependencies, SDK) and parse its interface
 nik inspect symbol TJSONObject.FindPath --unit fpjson --json
 nik inspect symbol FormatDateTime --scope sdk --exact --json
 ```
 
 See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
-### `nik build` Schema
+### Build JSON Output
 
-`nik build --json` parses raw Free Pascal (`ppc* -vq`) and linker output into structured diagnostics with exact file paths, line numbers, columns, numeric FPC message codes, and severities (`fatal`, `error`, `warning`, `note`, `hint`). When a build fails, the JSON object also includes `compilerOutput` containing the raw compiler/linker output:
+`nik build --json` turns the raw Free Pascal compiler and linker output into structured diagnostics with file path, line, column, numeric message code, and severity (`fatal`, `error`, `warning`, `note`, `hint`). When a build fails, the JSON also contains `compilerOutput` with the raw output:
 
 ```json
 {
@@ -171,50 +212,12 @@ See the [CLI reference](/docs/reference/cli#inspect) for flags and JSON schemas.
 
 ### Testing JSON Output
 
-`nik test` auto-discovers fpcunit test units, builds a runner with the project's pinned Free Pascal Compiler, and runs it. Exit code `0` means all tests passed; `1` means a test failed or leaked memory; a compiler exit code signals a build failure; `2` is a usage error.
+`nik test --json` prints one report with the build result, a summary, memory leaks, optional coverage, and the status of every test. For a failed test it includes the message, expected and actual values, file, line, and a stack trace, so an agent can go straight to the failing assertion. `nik test --json-stream` prints one JSON object per line while the tests run, which suits progress display and early abort. `nik test --list --json` lists the tests without compiling. Exit codes are `0` (all passed), `1` (a test failed or leaked memory), the compiler's exit code (build failure), and `2` (usage error).
 
-```bash
-nik test --locked --json                       # One structured report on stdout
-nik test --locked --coverage --json            # Include statement, branch, declaration & per-test coverage
-nik test --list --json                         # Discover tests without compiling (no Compiler needed)
-nik test --json-stream                         # NDJSON events while tests run
-nik test --json nik.pkg.semver.test            # Run a single unit, class, or test id
-```
+See the [CLI reference](/docs/reference/cli#test) for the complete schemas and [Testing](/docs/testing) for writing tests.
 
-- **`--json`** returns `success`, `exitCode`, `build.diagnostics` (compiler errors on build failure), `build.compilerOutput` (raw compiler/linker output on build failure), `summary` (`total`, `passed`, `failed`, `errors`, `ignored`), `leaks.unfreedBlocks`, optional `coverage`, and per-test `status` with `failure.message`, `failure.expected`/`failure.actual`, `failure.file`, `failure.line`, and symbolized `failure.stackTrace`, so agents can jump straight to the failing assertion.
-- **`--json-stream`** emits one JSON object per line (`build` — including `compilerOutput` when the build fails — `start`, `output`, `pass`, `fail`, `ignore`, `summary`), ideal for progress display and early abort.
-- Preflight errors (for example, a missing manifest) are emitted as JSON on `stdout` with an empty `stderr`.
+### Live Progress Streaming
 
-See the [CLI reference](/docs/reference/cli#test) for complete schemas and [Testing](/docs/testing) for writing tests.
-
-### Live Progress Streaming (`--json-stream`)
-
-Long-running toolchain and package commands (`nik sdk install`, `nik sdk update`, `nik pkg fetch`, and `nik pkg update`) accept `--json-stream` to emit immediately flushed NDJSON events (`step`, `progress`, `log`, `done`, `error`) on `stdout` without unformatted text output. `--json` stays a single final JSON summary object, and combining `--json` with `--json-stream` fails with exit code `2`.
+The long-running commands `nik sdk install`, `nik sdk update`, `nik pkg fetch`, and `nik pkg update` accept `--json-stream`. They print NDJSON events (`step`, `progress`, `log`, `done`, `error`) on `stdout`, flushed line by line. `--json` prints a single summary object at the end. Combining `--json` with `--json-stream` fails with exit code `2`.
 
 See the [NDJSON Progress Stream reference](/docs/reference/cli#ndjson-progress-stream-json-stream) for event schemas and phase values.
-
-## Recommended Agent Workflow
-
-When the `nik` MCP server (`nik mcp`) is configured, call its tools (`project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`) directly instead of shelling out to `nik inspect`; fall back to the equivalent `nik inspect ... --json` commands when MCP is not connected.
-
-1. **Inspect the project & manifest reference without side effects:** Call `project_overview` / `manifest_schema` (or run `nik inspect manifest --json` / `nik help manifest [<section>] --json`) to read the resolved `kind`, `entryPath`, `fpcVersion`, `targetTriplet`, whether the pinned Compiler is installed, and exact `nik.yaml` keys, defaults, or enum values.
-2. **Fast check or build with `nik`, never raw `fpc`:** Call `check_project` during edits for fast `-Cn` type checking, and run `nik build --json` when producing binaries so `nik` provisions the exact pinned Compiler (and any cross-compilation SDK components), applies `nik.yaml` overlays, and returns structured diagnostics.
-3. **Discover and run targeted tests:** Run `nik test --list --json` first to inspect available `<unit>.<Class>.<Method>` IDs, then run filtered suites with `nik test "<filter>" --json`.
-4. **Manage packages declaratively:** `nik` has no `add`/`remove` subcommands. Edit `dependencies:` in `nik.yaml` directly (using `./`/`../` paths or `https://...@<semver|commit>` URLs), then run `nik pkg fetch --json` or `nik build --json`.
-5. **Ground Free Pascal APIs with MCP or `nik inspect`:** Avoid guessing Delphi APIs for Free Pascal `3.2.2`–`3.3.1` or reading entire implementation files just to find a signature. Use `inspect_outline` (`nik inspect outline <file> --interface-only --json`), `inspect_unit` (`nik inspect unit <Unit> --no-source --outline --json`), and `lookup_symbol` (`nik inspect symbol <Query> --unit <Unit> --json` / `--scope sdk --exact --json`) to retrieve exact signatures and PasDoc comments from the project, dependencies, and pinned Compiler (`source/rtl` and `source/packages`).
-
-### Project `AGENTS.md` Snippet
-
-Drop this compact block into a repository's `AGENTS.md` so coding agents immediately follow Nikrun conventions:
-
-```markdown
-## Build & Test (Nikrun)
-This Free Pascal & Object Pascal project is managed with the `nik` CLI (`nik.yaml` / `nik.lock`).
-- If the `nik` MCP server (`nik mcp`) is connected, prefer `project_overview`, `manifest_schema`, `inspect_outline`, `inspect_unit`, `lookup_symbol`, and `check_project`.
-- Inspect project & manifest reference (no build/download): `nik inspect manifest --json` and `nik help manifest --json`
-- Inspect code & Free Pascal APIs: `nik inspect outline <file> --interface-only --json`, `nik inspect unit <Unit> --json`, `nik inspect symbol <Query> --scope sdk --json`
-- Build: `nik build --json` (release: `nik build -p release --json`)
-- List and run tests: `nik test --list --json` and `nik test --json`
-- Never invoke `fpc` or `lazbuild` directly; edit `dependencies` in `nik.yaml` and run `nik pkg fetch --json`.
-- Documentation index for LLMs: https://nikrun.dev/llms.txt
-```

@@ -550,7 +550,7 @@ A document whose file name matches the [test convention](/docs/testing#test-unit
 
 ### Editor Integration
 
-For Visual Studio Code, install the [VS Code Extension](/docs/vscode), which launches `nik lsp` automatically. Any other editor with an LSP client (Neovim, Helix, Zed, Sublime Text, Emacs) can launch `nik lsp` directly over `stdio` or TCP:
+For Visual Studio Code, install the [VS Code extension](/docs/vscode), which launches `nik lsp` automatically. Any other editor with an LSP client (Neovim, Helix, Zed, Sublime Text, Emacs) can launch `nik lsp` directly over `stdio` or TCP:
 
 ```bash
 # Standard input/output (default)
@@ -578,7 +578,7 @@ nik dap [FLAGS]
 | `-m`, `--manifest <PATH>` | *(cwd / program)* | Explicit path to `nik.yaml` or project directory. |
 | `--log-file <PATH>` | — | Append DAP messages and debugger backend trace logs to `<PATH>`. |
 
-Editors such as [Nikrun for VS Code](/docs/vscode#debugging) compile the project with `nik build` (or `nik test --no-run` when debugging tests) and launch `nik dap` automatically on `F5`. Ensure your profile uses DWARF debug info (`debugInfo: dwarf2`, `dwarf3`, or `external`; enabled by default in the `debug` profile).
+Editors such as the [VS Code extension](/docs/vscode#debugging) compile the project with `nik build` (or `nik test --no-run` when debugging tests) and launch `nik dap` automatically on `F5`. Ensure your profile uses DWARF debug info (`debugInfo: dwarf2`, `dwarf3`, or `external`; enabled by default in the `debug` profile).
 
 ## `mcp`
 

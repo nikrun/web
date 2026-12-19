@@ -1,7 +1,7 @@
 {
   "$schema": "../../scene-runner/schema/scene.schema.json",
   "id": "packages",
-  "description": "Cryptographic nik.lock dependency lockfile in VS Code",
+  "description": "Dependencies declared in a nik.yaml project manifest in VS Code",
   "workspace": "../../cli",
   "crop": {
     "region": "workbench",
@@ -9,7 +9,9 @@
     "height": 354
   },
   "steps": [
-    { "action": "openFile", "path": "nik.lock", "line": 1, "waitMs": 600 },
+    { "action": "openFile", "path": "nik.yaml", "line": 56, "waitMs": 600 },
+    { "action": "waitForLsp", "timeoutMs": 6000, "settleMs": 600 },
+    { "action": "gotoLine", "line": 64, "waitMs": 400 },
     { "action": "screenshot" }
   ]
 }
