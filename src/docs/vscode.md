@@ -1,23 +1,23 @@
 # VS Code Extension
 
-**Nikrun — Free Pascal & Object Pascal** ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) · [`nikrun/vscode`](https://github.com/nikrun/vscode)) is the official Visual Studio Code extension for Nikrun. It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer with continuous run and code coverage, zero-config MCP integration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
+**Nikrun — Free Pascal & Object Pascal** is the official Visual Studio Code extension for Nikrun — [install it from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun). It gives you live diagnostics, semantic highlighting, code navigation, `F5` debugging, instant builds, a Test Explorer with continuous run and code coverage, zero-config MCP integration for VS Code Chat, a Nikrun sidebar (Projects, Dependencies, SDK), Language Status switchers, and `nik.yaml` validation—without manually configuring compiler, SDK, or source paths.
 
 ## Install
 
-**Nikrun for VS Code** requires the [`nik` CLI](/docs/installation) (**0.6.0 or newer** — install on Windows via `winget install Nikrun.Cli` or `irm https://nikrun.dev/install.ps1 | iex`, and on Linux/macOS via `curl -fsSL https://nikrun.dev/install.sh | bash`) in `~/.nikrun/bin` or on `PATH` (or configured via [`nikrun.cliPath`](#settings)).
-
-- **Visual Studio Marketplace / VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install** — or install directly from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) (publisher: [`nikrun`](https://marketplace.visualstudio.com/publishers/nikrun)).
+- **Visual Studio Marketplace:** Open the [extension page on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun) and click **Install**.
+- **VS Code UI:** Open the **Extensions** view (<NikOs win="Ctrl+Shift+X" linux="Ctrl+Shift+X" macos="Cmd+Shift+X" />), search for **`nikrun.nikrun`** (*Nikrun — Free Pascal & Object Pascal*), and click **Install**.
 - **Terminal (`code` CLI):**
   ```bash
   code --install-extension nikrun.nikrun
   ```
-- **`insider` Pre-Releases & Offline `.vsix`:** Pre-release `.vsix` packages built from the latest verified commits (alongside `stable` `.vsix` archives and CycloneDX SBOMs) are also available on [GitHub Releases](https://github.com/nikrun/vscode/releases) (`code --install-extension nikrun-vscode-<version>.vsix` or **Extensions: Install from VSIX...**).
 
-The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`). To start a new project directly from VS Code, run `Nikrun: Initialize Project (nik init)` from the Command Palette (or use the `{}` Language Status prompt when no `nik.yaml` is present).
+Pre-release `.vsix` packages (`insider`) built from the latest verified commits, alongside `stable` `.vsix` archives and CycloneDX SBOMs, are available on [GitHub Releases](https://github.com/nikrun/vscode/releases). Install one with `code --install-extension nikrun-vscode-<version>.vsix` or **Extensions: Install from VSIX...**.
 
 ## How It Works
 
-The extension itself contains no separate Pascal parser, compiler logic, or manifest reader. It delegates everything to your installed `nik` CLI for the active project and profile: editor intelligence via [`nik lsp`](/docs/reference/cli#lsp), debugging via `nik dap`, and builds and tests via [`nik build`](/docs/reference/cli#build) and [`nik test`](/docs/reference/cli#test).
+The extension activates automatically when a workspace contains `nik.yaml` / `nik.yml` or when you open an Object Pascal file (`.pas`, `.pp`, `.lpr`, `.dpr`, `.inc`). It contains no separate Pascal parser, compiler logic, or manifest reader and delegates everything to your installed `nik` CLI for the active project and profile: editor intelligence via [`nik lsp`](/docs/reference/cli#lsp), debugging via `nik dap`, and builds and tests via [`nik build`](/docs/reference/cli#build) and [`nik test`](/docs/reference/cli#test).
+
+The extension therefore requires the `nik` CLI; follow the [installation guide](/docs/installation) first. It finds `nik` in `~/.nikrun/bin` or on `PATH` (or via [`nikrun.cliPath`](#settings)).
 
 Because every feature reads `nik.yaml`, `nik.lock`, and your installed SDK components through the same `nik` binary, the editor, debugger, Test Explorer, and terminal builds always share the exact same view of units, packages, defines, and compilers.
 
