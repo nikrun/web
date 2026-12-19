@@ -83,6 +83,8 @@ Every `nik build` invocation starts with `-n @<compiler>/fpc.cfg -vq -viwn -vb -
 | `linkerArgs` | `string[]` | `[]` | `-k<arg>` |
 | `fpcArgs` | `string[]` | `[]` | Appended verbatim before the entry source file |
 
+`longStrings` applies until a source file sets `{$mode}`: Free Pascal then resets long strings to the default of that mode, which is off in every mode except `delphi` and `delphiunicode`. After `{$mode objfpc}`, `string` is a 255-character `ShortString` in that file, even with `longStrings: true`. Put `{$H+}` after the `{$mode}` directive (a `{$H+}` before it has no effect), or leave the mode to `nik.yaml`. `nik lsp` shows a warning on such a `{$mode}` directive.
+
 Search-path directories (`unitPaths`, explicit `includePaths`, `libraryPaths`, `objectPaths`, and `resourcePaths`, as well as package [`unitPaths` and `includePaths`](#dependencies-mapping-keys)) are checked segment by segment on disk for active overlays: a missing directory emits a warning (on `stderr`, in top-level `warnings[]` with `--json`, and as a warning diagnostic in `nik lsp` highlighting only the first missing path segment) without blocking builds of checkouts where empty folders do not exist yet, whereas an entry that resolves to a file instead of a directory fails with an error.
 
 ### `windows`
