@@ -60,12 +60,13 @@ Every `nik build` invocation starts with `-n @<compiler>/fpc.cfg -vq -viwn -vb -
 | `cpuType` | `string` (e.g. `COREAVX2`) | `native` | `-Cp<cpuType>` (when not `native` / `default`) |
 | `fpuType` | `string` (e.g. `AVX2`) | `default` | `-Cf<fpuType>` (when not `default`) |
 | `stackSize` | `integer` (bytes) | *(unset)* | `-Cs<bytes>` |
-| `unitPaths` | `string[]` | `[]` | `-Fu<path>` |
+| `unitPaths` | `string[]` (directories or [patterns](#search-path-patterns)) | `[]` | `-Fu<path>` |
 | `includePaths` | `string[]` | `[]` | `-Fi<path>` (in addition to `unitPaths` while `includePathsFromUnitPaths` is `true`) |
 | `includePathsFromUnitPaths` | `boolean` | `true` | `true` → every `unitPaths` entry is also passed as `-Fi<path>` (unit paths first, then `includePaths`, duplicates removed); `false` → only `includePaths` |
 | `libraryPaths` | `string[]` | `[]` | `-Fl<path>` |
 | `objectPaths` | `string[]` | `[]` | `-Fo<path>` |
 | `resourcePaths` | `string[]` | `[]` | Adds to both `-Fi<path>` and `-Fo<path>` |
+| `excludePaths` | `string[]` | `[]` | Removes directories that the [patterns](#search-path-patterns) of the five lists above find, together with everything below them |
 | `defines` | `string[]` | Profile-dependent | `-d<SYMBOL>` |
 | `undefines` | `string[]` | `[]` | `-u<SYMBOL>` (emitted before `-d`) |
 | `debugInfo` | `none` \| `lineinfo` \| `dwarf2` \| `dwarf3` \| `stabs` \| `external` \| `true` \| `false` | `dwarf2` (`debug`), `none` (`release`) | `none`/`false` → `-g-`; `lineinfo` → `-gl`; `dwarf2`/`true` → `-gl -gw2`; `dwarf3` → `-gl -gw3`; `stabs` → `-gl -gs`; `external` → `-gl -gw2 -Xg` |
@@ -86,6 +87,29 @@ Every `nik build` invocation starts with `-n @<compiler>/fpc.cfg -vq -viwn -vb -
 `longStrings` applies until a source file sets `{$mode}`: Free Pascal then resets long strings to the default of that mode, which is off in every mode except `delphi` and `delphiunicode`. After `{$mode objfpc}`, `string` is a 255-character `ShortString` in that file, even with `longStrings: true`. Put `{$H+}` after the `{$mode}` directive (a `{$H+}` before it has no effect), or leave the mode to `nik.yaml`. `nik lsp` shows a warning on such a `{$mode}` directive.
 
 Search-path directories (`unitPaths`, explicit `includePaths`, `libraryPaths`, `objectPaths`, and `resourcePaths`, as well as package [`unitPaths` and `includePaths`](#dependencies-mapping-keys)) are checked segment by segment on disk for active overlays: a missing directory emits a warning (on `stderr`, in top-level `warnings[]` with `--json`, and as a warning diagnostic in `nik lsp` highlighting only the first missing path segment) without blocking builds of checkouts where empty folders do not exist yet, whereas an entry that resolves to a file instead of a directory fails with an error.
+
+#### Search-path patterns
+
+Every entry of `unitPaths`, `includePaths`, `libraryPaths`, `objectPaths` and `resourcePaths` can be a pattern instead of a directory:
+
+| Pattern | Matches |
+| :--- | :--- |
+| `src/*` | Every directory directly in `src` (not `src` itself) |
+| `src/**` | `src` and every directory below it, at any depth |
+| `src/**/tests` | Every directory named `tests` below `src`, `src/tests` included |
+| `vendor/fmt-*` | Every directory in `vendor` whose name starts with `fmt-` |
+
+`*` matches any characters within one path segment; `**` must be a whole segment and matches zero or more directory levels. A wildcard never enters a directory whose name starts with `.`, a `node_modules` directory, a directory with its own `nik.yaml` (that is another package) or a symbolic link. `nik` expands every pattern into plain directories before anything else uses the list, so the compiler, `nik test` discovery, `nik lsp` and the debugger see the same directories: a pattern's directories come parent first and in alphabetical order, at the position of the pattern. Entries without a wildcard are kept as written. `?`, `[`, `]`, `{`, `}` and a leading `!` are rejected; use `excludePaths` to leave directories out.
+
+```yaml
+build:
+  unitPaths: [src/**]
+  excludePaths: [src/legacy, "src/**/fixtures"]
+```
+
+`excludePaths` uses the same syntax, relative to the project directory, and applies to the pattern results of all five lists after overlays (`test`, `targets`, `profiles`) are merged; an overlay adds to it, `$reset` clears it. An excluded directory is removed together with everything below it. Entries written without a wildcard are never removed: `nik` keeps them and warns. `nik` also warns about a pattern that matches no directory and about an `excludePaths` entry that leaves nothing out. When two directories found by a pattern hold a unit with the same name, `nik build` fails, because Free Pascal would silently use the first one: leave one of them out with `excludePaths`.
+
+In `nik lsp`, a pattern shows the number of directories it matches as an inlay hint (the full list on hover), the key shows the total after `excludePaths`, and a new or removed directory updates the result without reloading the window.
 
 ### `windows`
 
@@ -203,8 +227,9 @@ When a dependency in `dependencies:` is written as a YAML mapping instead of a c
 | `tag` | `string` | Git tag to pin (e.g. `2.4-stable`). Resolves `refs/tags/<tag>` without SemVer/MVS comparison and pins the commit in `nik.lock`. Mutually exclusive with `version`, `rev`, and `branch`. |
 | `subpath` | `string` | Relative subdirectory inside a multi-package repository or archive. |
 | `sha256` | `string` | Expected 64-character hex SHA-256 checksum for archive dependencies. |
-| `unitPaths` | `string[]` | Explicit unit search paths (`-Fu`, relative to package root) for legacy packages that do not ship `nik.yaml` (or to override a package's unit/include paths while keeping its link paths). |
-| `includePaths` | `string[]` | Explicit include search paths (`-Fi`, relative to package root; in addition to `unitPaths` while `includePathsFromUnitPaths` is `true`). |
+| `unitPaths` | `string[]` | Explicit unit search paths (`-Fu`, relative to package root) for legacy packages that do not ship `nik.yaml` (or to override a package's unit/include paths while keeping its link paths). Accepts [patterns](#search-path-patterns) such as `source/**`. |
+| `includePaths` | `string[]` | Explicit include search paths (`-Fi`, relative to package root; in addition to `unitPaths` while `includePathsFromUnitPaths` is `true`). Accepts patterns. |
+| `excludePaths` | `string[]` | Directories, relative to package root, removed from the pattern results of this dependency's `unitPaths` and `includePaths`, together with everything below them. |
 | `includePathsFromUnitPaths` | `boolean` | Default `true`: every `unitPaths` entry of this dependency is also passed as `-Fi` (before `includePaths`, duplicates removed). Set `false` to keep `-Fu` and `-Fi` strictly separate for this dependency (including in the package-root fallback without `nik.yaml`). |
 
 ---

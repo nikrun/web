@@ -25,7 +25,7 @@ my-app/
     └── nik.pkg.semver.test.pas
 ```
 
-`nik test` scans the folder of `entry` and the folders listed in `build.unitPaths` and `test.build.unitPaths` inside the project. The scan is not recursive. For a `package` without `entry`, only the unit paths are scanned. Dependencies and the folders `.nik`, `.git`, and `node_modules` are always skipped.
+`nik test` scans the folder of `entry` and the folders listed in `build.unitPaths` and `test.build.unitPaths` inside the project. The scan is not recursive: to search a whole tree, list it as a [pattern](/docs/reference/manifest#search-path-patterns) such as `tests/**`. For a `package` without `entry`, only the unit paths are scanned. Dependencies and the folders `.nik`, `.git`, and `node_modules` are always skipped.
 
 > [!NOTE]
 > `nik build` never compiles test units, because `entry` does not reach them. Two test units with the same name in different folders are an error, and both paths are reported.

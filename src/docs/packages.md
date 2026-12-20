@@ -169,7 +169,7 @@ Every other Git server, including `ssh://` and `file:///` URLs, works with a pla
 
 ## Source Search Paths
 
-A repository or archive without its own `nik.yaml` needs to be told where its source files are. Set `unitPaths` and, if needed, `includePaths` in the expanded form, relative to the package root. Library paths, object paths, resource paths, and linked libraries from the package's own `nik.yaml` are kept.
+A repository or archive without its own `nik.yaml` needs to be told where its source files are. Set `unitPaths` and, if needed, `includePaths` in the expanded form, relative to the package root. Both accept [patterns](/docs/reference/manifest#search-path-patterns) such as `Source/**`, and `excludePaths` leaves directories of the pattern results out. Library paths, object paths, resource paths, and linked libraries from the package's own `nik.yaml` are kept.
 
 ```yaml
 dependencies:
