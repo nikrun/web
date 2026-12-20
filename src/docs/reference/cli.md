@@ -364,7 +364,7 @@ Download and verify all dependencies declared across `nik.yaml` (`dependencies`,
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
 | `--locked` | `false` | Require `nik.lock` to be in sync without modifying it. |
 | `--offline` | `false` | Verify strictly against `~/.nikrun/cache/pkg` without network access. |
-| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
+| `--json` | `false` | Output machine-readable JSON (`success`, `manifestPath`, `lockPath`, `lockUpdated`, `packages`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `update`
@@ -375,7 +375,7 @@ Upgrade locked SemVer versions in `nik.lock` to the newest compatible Git tags w
 | :--- | :--- | :--- |
 | `[<NAME>]` | *(all packages)* | Specific dependency alias from `nik.yaml` to upgrade. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` or project directory. |
-| `--json` | `false` | Output machine-readable JSON (`nikrunHome`, `updatedCount`, `upToDateCount`, `compilers`). |
+| `--json` | `false` | Output machine-readable JSON (`success`, `manifestPath`, `lockPath`, `lockUpdated`, `packages`). |
 | `--json-stream` | `false` | Emit live NDJSON progress events on `stdout` (mutually exclusive with `--json`; see [NDJSON Progress Stream](#ndjson-progress-stream-json-stream)). |
 
 ### `list`
