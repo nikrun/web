@@ -102,7 +102,7 @@ A Compiler is a self-contained, relocatable Free Pascal compiler for one version
 | Binutils | `bin/<cpu>-<os>/` | Host assembler and linker that the compiler calls. |
 | Configuration | `bin/<cpu>-<os>/` | Generated, isolated `fpc.cfg` for this Compiler. |
 | Precompiled units | `units/<cpu>-<os>/` | `.ppu` and `.o` files for the RTL and standard packages. |
-| Sources | `source/` | RTL and standard package sources, used by `nik lsp` for code navigation. |
+| Sources | `source/` | RTL and standard package sources, used by `nik lsp` for code navigation. Installed read-only, so that an edit saved there does not change every project on this Compiler. |
 | Component Manifest | `component.json` | Version, upstream Git commit, host, cross-compilers, and relative paths. |
 | Licenses | `licenses/` | Upstream Free Pascal and binutils license notices. |
 
@@ -123,7 +123,7 @@ Every extracted Compiler has the same layout on Windows, Linux, and macOS:
 
 ### Isolated Configuration and Direct Compiler Calls
 
-1. **Per-Compiler `fpc.cfg`:** `nik sdk install` generates a self-contained `fpc.cfg` in `bin/<cpu>-<os>/`. It resolves Xcode SDK sysroots through `xcrun` on macOS and multiarch library paths on Linux. When cross-compiling, `nik build --target` writes an isolated `fpc-cross-<targetTriplet>.cfg` into the project's `.nik/cache/.../gen/` directory. It points to your Compiler, Target Units, and any required Cross-Tools or Sysroot.
+1. **Per-Compiler `fpc.cfg`:** `nik sdk install` generates a self-contained `fpc.cfg` in `bin/<cpu>-<os>/`. Before each build, `nik` brings its paths in line with where the Compiler really lies, following junctions and symbolic links, so a moved `~/.nikrun` or a linked `sdk` folder keeps working. It resolves Xcode SDK sysroots through `xcrun` on macOS and multiarch library paths on Linux. When cross-compiling, `nik build --target` writes an isolated `fpc-cross-<targetTriplet>.cfg` into the project's `.nik/cache/.../gen/` directory. It points to your Compiler, Target Units, and any required Cross-Tools or Sysroot.
 2. **Direct compiler calls:** In Free Pascal, `fpc` is a thin wrapper that looks up a CPU backend (`ppcx64`, `ppca64`, or `ppcross*`) on `PATH`. `nik build` and `nik lsp` skip it and call `paths.ppc` (or `paths.crossCompilers.<targetCpu>`) directly with `-n @<cfg>`. A global `/etc/fpc.cfg` or `~/.fpc.cfg` is always ignored.
 
 ### Offline Installation
