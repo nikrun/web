@@ -133,7 +133,7 @@ function still(files: MediaFiles) {
 
               <div v-if="feature.linkText" class="link-text">
                 <p class="link-text-value">
-                  {{ feature.linkText }}
+                  <span class="link-text-label">{{ feature.linkText }}</span>
                   <span class="vpi-arrow-right link-text-icon" />
                 </p>
               </div>
@@ -284,16 +284,23 @@ function still(files: MediaFiles) {
   align-items: center;
   font-size: 14px;
   font-weight: 500;
-  color: var(--vp-c-brand-1);
-  text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-color: var(--nik-accent);
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  color: var(--vp-c-text-1);
 }
 
-.VPFeature.link:hover .link-text-value {
+.link-text-label {
+  text-decoration-line: underline;
   text-decoration-style: solid;
+  text-decoration-color: var(--nik-accent);
+  text-underline-offset: 3px;
+  text-decoration-thickness: var(--nik-line-size);
+  transition:
+    text-decoration-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.VPFeature.link:hover .link-text-label {
+  background-color: var(--vp-c-brand-soft);
+  text-decoration-color: var(--nik-accent-hover);
 }
 
 .link-text-icon {

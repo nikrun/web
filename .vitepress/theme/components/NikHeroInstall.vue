@@ -944,7 +944,7 @@ onUnmounted(() => {
   width: 13.5px;
   height: 13.5px;
   flex-shrink: 0;
-  color: var(--nik-accent-active);
+  color: var(--nik-accent);
 }
 
 .nik-pop-anchor {
@@ -1247,10 +1247,6 @@ onUnmounted(() => {
 </style>
 
 <style>
-.dark .nik-install-prefix-arrow {
-  color: var(--nik-accent);
-}
-
 .dark .nik-pop-menu .nik-tok-bin {
   color: #b392f0;
 }

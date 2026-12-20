@@ -12,10 +12,12 @@
 
   --vp-nav-logo-height: 40px;
 
-  /* Pure Emblem Turbo Yellow accent across both Light and Dark themes */
-  --nik-accent: #facc15;
-  --nik-accent-hover: #fde047;
-  --nik-accent-active: #eab308;
+  /* Theme-adapted Turbo Gold (#e5a000 on light, #facc15 on dark — matching
+     nikrun-icon-light.svg and nikrun-icon-dark.svg) and uniform 2px line weight */
+  --nik-accent: #e5a000;
+  --nik-accent-hover: #b45309;
+  --nik-accent-active: #ca8a04;
+  --nik-line-size: 2px;
 
   --vp-c-bg: #ffffff;
   --vp-c-bg-alt: #f8fafc;
@@ -26,8 +28,8 @@
   --vp-c-text-2: #475569;
   --vp-c-text-3: #64748b;
 
-  /* In Light Mode, active text stays high-contrast deep ink (#0f172a),
-     paired with crisp 2px --nik-accent (#facc15) geometric indicator lines. */
+  /* Active text stays high-contrast primary ink, paired with crisp 2px
+     --nik-accent geometric indicator lines across all navigation & links. */
   --vp-c-brand-1: #0f172a;
   --vp-c-brand-2: #0f172a;
   --vp-c-brand-3: #0f172a;
@@ -78,9 +80,13 @@
   --vp-c-text-2: #94a3b8;
   --vp-c-text-3: #64748b;
 
-  --vp-c-brand-1: #facc15;
-  --vp-c-brand-2: #fde047;
-  --vp-c-brand-3: #eab308;
+  --nik-accent: #facc15;
+  --nik-accent-hover: #fde047;
+  --nik-accent-active: #eab308;
+
+  --vp-c-brand-1: #e2e8f0;
+  --vp-c-brand-2: #e2e8f0;
+  --vp-c-brand-3: #e2e8f0;
   --vp-c-brand-soft: rgba(250, 204, 21, 0.14);
 
   --vp-c-border: #263244;
@@ -122,7 +128,7 @@ body {
 }
 
 /* ==========================================================================
-   Sharp Geometry & Unified #FACC15 Indicator Lines (No Active Background Fill)
+   Sharp Geometry & Unified 2px Indicator System (Navbar, Sidebar, TOC, Links)
    ========================================================================== */
 
 .VPButton,
@@ -137,28 +143,64 @@ body {
   border-radius: 0 !important;
 }
 
-/* Top Navbar active item: crisp 2px bottom line, no background tint */
-.VPNavBarMenuLink {
-  position: relative;
+/* Top Navbar items: muted inactive text (--vp-c-text-2, 400), bold primary
+   active text (--vp-c-text-1, 600) with crisp 2px underline directly below */
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink {
+  height: calc(var(--vp-nav-height) - 1px);
+  line-height: 20px;
+  color: var(--vp-c-text-2);
+  font-weight: 400;
 }
 
-.VPNavBarMenuLink.active {
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink > span {
+  transition: background-color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink:hover {
+  color: var(--vp-c-text-1);
+}
+
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink:hover > span {
+  background-color: var(--vp-c-brand-soft);
+}
+
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink.active {
+  color: var(--vp-c-text-1);
   font-weight: 600;
 }
 
-.VPNavBarMenuLink.active::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
-  height: 2px;
-  background-color: var(--nik-accent);
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink.active > span {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--nik-accent);
+  text-underline-offset: 4px;
+  text-decoration-thickness: var(--nik-line-size);
 }
 
-/* Left Sidebar items: crisp 2px left indicator line, no background tint */
+.VPNavBar .VPNavBarMenu .VPNavBarMenuLink.active:hover > span {
+  text-decoration-color: var(--nik-accent-hover);
+}
+
+/* Left Sidebar items: same 400 -> 600 weight & --vp-c-text-2 -> --vp-c-text-1
+   hierarchy, tight hover highlight, and crisp 2px left indicator line */
 .VPSidebarItem.level-1 > .item {
   padding-left: 12px;
+}
+
+.VPSidebar .VPSidebarItem:not(.level-0) > .item > .link {
+  padding: 6px 0;
+}
+
+.VPSidebar .VPSidebarItem:not(.level-0) .link > .text {
+  flex-grow: 0;
+  padding: 0;
+  line-height: 20px;
+  font-weight: 400;
+  transition: color 0.25s, background-color 0.15s ease;
+}
+
+.VPSidebar .VPSidebarItem:not(.level-0).is-link > .item > .link:hover > .text {
+  background-color: var(--vp-c-brand-soft);
 }
 
 .VPSidebarItem.level-1 > .item > .indicator,
@@ -167,7 +209,7 @@ body {
 .VPSidebarItem.level-4 > .item > .indicator,
 .VPSidebarItem.level-5 > .item > .indicator {
   border-radius: 0 !important;
-  width: 2px;
+  width: var(--nik-line-size);
 }
 
 .VPSidebarItem.level-1 > .item > .indicator {
@@ -180,61 +222,51 @@ body {
   background-color: var(--nik-accent) !important;
 }
 
-.VPSidebarItem.is-active > .item .link > .text {
+.VPSidebar .VPSidebarItem.is-active > .item .link > .text {
   font-weight: 600;
 }
 
-/* Right-hand "On this page" TOC outline marker */
+/* Right-hand "On this page" TOC outline marker & matching 20px hover highlight */
 .VPDocAsideOutline .outline-marker {
   background-color: var(--nik-accent) !important;
   border-radius: 0 !important;
+  width: var(--nik-line-size);
+}
+
+.VPDocAsideOutline .outline-link {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.VPDocAsideOutline .outline-link:hover {
+  background: linear-gradient(var(--vp-c-brand-soft), var(--vp-c-brand-soft))
+    no-repeat 0 50% / 100% 20px;
 }
 
 .VPDocAsideOutline .outline-link.active {
   font-weight: 600;
 }
 
-/* Documentation Prose Links & Prev/Next Pager — exact same 1px dotted
-   line geometry as tooltips (.nik-os-code), differentiated by #FACC15 yellow */
+/* Documentation Prose Links — same 2px solid --nik-accent line geometry and
+   --vp-c-brand-soft hover highlight, distinct from 1px dotted tooltips */
 .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge) {
-  color: var(--vp-c-text-1);
-  font-weight: 500;
   text-decoration-line: underline;
-  text-decoration-style: dotted;
+  text-decoration-style: solid;
   text-decoration-color: var(--nik-accent);
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
-  border-bottom: none;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  text-decoration-thickness: var(--nik-line-size);
+  transition:
+    text-decoration-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge):hover {
-  color: var(--vp-c-text-1);
-  text-decoration-style: solid;
-  text-decoration-color: var(--nik-accent);
-}
-
-.dark .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge) {
-  color: var(--nik-accent);
-  text-decoration-color: var(--nik-accent);
-}
-
-.dark .vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge):hover {
-  color: var(--nik-accent-hover);
-  text-decoration-style: solid;
+  background-color: var(--vp-c-brand-soft);
   text-decoration-color: var(--nik-accent-hover);
 }
 
 .VPDocFooter .pager-link:hover {
   border-color: var(--nik-accent);
-}
-
-.VPDocFooter .pager-link .title {
-  color: var(--vp-c-text-1);
-}
-
-.dark .VPDocFooter .pager-link .title {
-  color: var(--nik-accent);
 }
 
 /* ==========================================================================
@@ -272,19 +304,17 @@ body {
    Unified Inline Code & Compact Code Blocks
    ========================================================================== */
 
-:is(.vp-doc, .vp-doc .custom-block, .VPHero, .VPFeatures) :not(pre, a) > code {
+:is(.vp-doc, .vp-doc .custom-block, .VPHero, .VPFeatures) :not(pre) > code {
   border-radius: var(--nik-code-radius);
   padding: 2px var(--nik-code-px);
   background-color: var(--vp-code-bg);
   font-size: var(--vp-code-font-size);
   color: var(--vp-code-color);
+  transition: background-color 0.15s ease;
 }
 
-.vp-doc a > code {
-  border-radius: var(--nik-code-radius);
-  padding: 2px var(--nik-code-px);
-  font-size: var(--vp-code-font-size);
-  color: inherit;
+.vp-doc a:not(.header-anchor):not(.VPBadge):not(.nik-release-badge):hover > code {
+  background-color: var(--vp-c-brand-soft);
 }
 
 .vp-doc :not(pre) > code {
@@ -675,8 +705,12 @@ body {
 
 .VPBadge.fix {
   border-color: transparent;
-  color: var(--vp-c-brand-1);
+  color: var(--vp-c-text-1);
   background-color: var(--vp-c-brand-soft);
+}
+
+.dark .VPBadge.fix {
+  color: var(--nik-accent);
 }
 
 .VPBadge.security {
