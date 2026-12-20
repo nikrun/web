@@ -134,7 +134,7 @@ export default defineConfig({
           ]
         },
         {
-          text: 'Tools & Integrations',
+          text: 'Integrations',
           items: [
             { text: 'VS Code', link: '/docs/vscode' },
             { text: 'CI/CD', link: '/docs/ci' },

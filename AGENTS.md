@@ -12,13 +12,13 @@ The sidebar in `.vitepress/config.mts` follows the lifecycle of a project. Keep 
 | :--- | :--- | :--- |
 | Getting Started | Overview, Installation, Quickstart | Understand, install, first project (build, run, test, package) |
 | Guides | Project, Packages, Building, Running, Testing, Cross-Compiling, SDK | One user goal per page, in the order people need them |
-| Tools & Integrations | VS Code, CI/CD, AI Agents | The same workflow in editor, CI, and agents |
+| Integrations | VS Code, CI/CD, AI Agents | The same workflow in editor, CI, and agents |
 | Reference | CLI, Manifest & Lockfile, Paths & Environment, Glossary, Changelog, FAQ & Licensing, Online Presences | Lookup material, complete and terse |
 
 Rules:
 
 - **Guides answer one user goal.** Start every page with one or two sentences that say what the reader can do afterwards.
-- **Guides are ordered.** Every guide and tool page ends with a `Next Steps` section with two or three links to the logically following pages.
+- **Guides are ordered.** Every guide and integration page ends with a `Next Steps` section with two or three links to the logically following pages.
 - **Reference is for lookup.** Internals (directory layouts, `component.json`, `index.json`, NDJSON event details, settings and command tables) belong in the reference, or in a clearly marked `Reference` section at the end of a guide.
 - **The overview tells the story.** It explains how the pieces fit together and the few core ideas. It does not define terms in tables; the glossary does.
 - **Quickstart reaches the whole workflow:** install, compiler, init, build and run, test, add a package, editor.
