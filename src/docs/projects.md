@@ -138,8 +138,6 @@ program:
 ```pascal
 program my_app;
 
-{$mode objfpc}{$H+}
-
 uses
   nikmanifest;
 

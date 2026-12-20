@@ -171,8 +171,6 @@ Every `program` and `library` build (also `nik run` and `nik test`) gets a gener
 ```pascal
 program my_app;
 
-{$mode objfpc}{$H+}
-
 uses
   nikmanifest;
 
