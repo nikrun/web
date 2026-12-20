@@ -484,7 +484,7 @@ nik sdk uninstall <VERSION> [--target <TRIPLET>] [--json]
 
 ## `self`
 
-Manage the standalone `nik` CLI installation itself in user scope (`~/.nikrun/bin`), unified across WinGet (`Nikrun.Cli`), `install.ps1` / `install.sh`, and manual `.zip` archives (see [Installation](/docs/installation)).
+Manage the standalone `nik` CLI installation itself in user scope (`~/.nikrun/bin`), unified across `install.ps1` / `install.sh` and manual `.zip` archives. See [Installation](/docs/installation).
 
 ```text
 nik self install [-q|--quiet] [--json]

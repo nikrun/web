@@ -1,6 +1,6 @@
 # Installation
 
-Install the standalone `nik` CLI with WinGet or from the terminal. Everything runs in user scope, needs no administrator or root privileges, and never changes system-wide Free Pascal configuration. This page covers three parts: the CLI, the VS Code extension, and AI agents. Each part explains installation and, where it applies, update and uninstall.
+Install the standalone `nik` CLI from the terminal. Everything runs in user scope, needs no administrator or root privileges, and never changes system-wide Free Pascal configuration. This page covers three parts: the CLI, the VS Code extension, and AI agents. Each part explains installation and, where it applies, update and uninstall.
 
 <NikDocMedia id="isolation" />
 
@@ -17,11 +17,9 @@ Releases of the CLI and the VS Code extension come in two channels:
 
 #### Package Manager
 
-On Windows 10 and 11 (x64 and ARM64), install the latest stable release with the Windows Package Manager:
-
-```powershell
-winget install Nikrun.Cli
-```
+::: info Currently unavailable
+Installation via Windows Package Manager (`winget install Nikrun.Cli`) is currently unavailable. On Windows, install `nik` from the [terminal](#terminal) or use a [manual download](#manual-download).
+:::
 
 #### Terminal
 
@@ -116,8 +114,6 @@ nik self update                    # Update on your current channel
 nik self update --channel insider  # Switch to the insider channel
 ```
 
-On Windows, an installation made with WinGet can also be updated with `winget upgrade Nikrun.Cli`.
-
 ### Uninstall
 
 `nik self uninstall` stops running `nik` processes such as the language server, removes `~/.nikrun/bin/nik`, and cleans up your user `PATH` (and the Windows *Installed Apps* entry).
@@ -134,7 +130,7 @@ nik self uninstall --purge --quiet  # Remove all of ~/.nikrun without prompting
 | `-q`, `--quiet` | Suppress prompts and status output. Data is kept unless `--purge` is given. |
 | `--json` | Emit machine-readable JSON. |
 
-On Windows, you can also uninstall from *Installed Apps* or with `winget uninstall Nikrun.Cli`.
+On Windows, you can also uninstall from *Installed Apps*.
 
 ## VS Code Extension
 

@@ -35,6 +35,7 @@ interface MenuRowSoon {
   iconLabel?: string
   syntax?: RowSyntax
   command: string
+  statusLabel?: string
 }
 
 interface MenuRowLink {
@@ -124,17 +125,18 @@ const cliRows = computed<MenuRow[]>(() => {
   const winGroup: MenuRow[] = [
     {
       kind: 'copy',
-      id: 'cli-winget',
-      icon: 'windows',
-      iconLabel: 'Windows (WinGet)',
-      command: 'winget install Nikrun.Cli'
-    },
-    {
-      kind: 'copy',
       id: 'cli-win',
       icon: 'windows',
       iconLabel: 'Windows (PowerShell)',
       command: CLI_COMMANDS.windows
+    },
+    {
+      kind: 'soon',
+      id: 'cli-winget',
+      icon: 'windows',
+      iconLabel: 'Windows (WinGet)',
+      command: 'winget install Nikrun.Cli',
+      statusLabel: 'Currently unavailable'
     }
   ]
   const linuxGroup: MenuRow[] = [
@@ -605,7 +607,7 @@ onUnmounted(() => {
                 :class="`nik-tok-${tok.kind}`"
               >{{ tok.text }}</span>
             </span>
-            <span class="nik-pop-soon-label">Soon</span>
+            <span class="nik-pop-soon-label">{{ row.statusLabel ?? 'Soon' }}</span>
           </div>
 
           <a

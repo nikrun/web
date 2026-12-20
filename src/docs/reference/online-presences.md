@@ -10,7 +10,7 @@ Canonical list of official domains, source code namespaces, and marketplace publ
 | **GitHub Organization** | [https://github.com/nikrun](https://github.com/nikrun) | Primary source repositories, issue tracker, security advisories, CI/CD pipelines, and signed/checksummed release artifacts ([`nikrun/cli`](https://github.com/nikrun/cli), [`nikrun/sdk`](https://github.com/nikrun/sdk), [`nikrun/vscode`](https://github.com/nikrun/vscode), [`nikrun/github-setup`](https://github.com/nikrun/github-setup), [`nikrun/examples`](https://github.com/nikrun/examples)). |
 | **GitLab Group** | [https://gitlab.com/nikrun](https://gitlab.com/nikrun) | Official GitLab presence, repository mirrors, [GitLab CI](/docs/ci#gitlab-ci) reference projects, and Free Pascal staging repositories used as SDK build origins for fast-tracked bugfixes. |
 | **Visual Studio Marketplace** | [https://marketplace.visualstudio.com/publishers/nikrun](https://marketplace.visualstudio.com/publishers/nikrun) | Official publisher account (`nikrun`) distributing **Nikrun for VS Code** ([`nikrun.nikrun`](https://marketplace.visualstudio.com/items?itemName=nikrun.nikrun)). |
-| **Windows Package Manager (WinGet)** | [`Nikrun.Cli`](https://github.com/microsoft/winget-pkgs/tree/master/manifests/n/Nikrun/Cli) | Official WinGet package (`winget install Nikrun.Cli`) installing `nik.exe` (`x64` and `ARM64`) into `~/.nikrun/bin` via `nik self install`. |
+| **Windows Package Manager (WinGet)** | `Nikrun.Cli` | Official WinGet package identifier (`winget install Nikrun.Cli`, currently unavailable). |
 
 ## GitHub and GitLab Roles
 
@@ -35,6 +35,6 @@ Nikrun operates **only** the domain and namespaces listed above. Any other domai
 
 Every official download is cryptographically verified before execution or extraction:
 
-- **CLI Installation (WinGet `Nikrun.Cli`, `nikrun.dev/install.ps1` and `install.sh`, and `nik self update`):** Verify downloaded `nik` release archives against SHA-256 checksums published in `manifest.json` on [`nikrun/cli` Releases](https://github.com/nikrun/cli/releases) (see [Installation](/docs/installation)).
+- **CLI Installation (`nikrun.dev/install.ps1` and `install.sh`, and `nik self update`):** Verify downloaded `nik` release archives against SHA-256 checksums published in `manifest.json` on [`nikrun/cli` Releases](https://github.com/nikrun/cli/releases) (see [Installation](/docs/installation)).
 - **SDK Components (`nik sdk`):** Verify every Compiler, Target Units, Cross-Tools, Sysroot, and Documentation archive against SHA-256 digests in `index.json` on [`nikrun/sdk` Releases](https://github.com/nikrun/sdk/releases) and validate `component.json` provenance (see [SDK](/docs/sdks)).
 - **Packages (`nik pkg`):** Pin exact 40-character Git commits and cross-platform file-tree or archive `sha256` digests in `nik.lock`.
