@@ -231,7 +231,7 @@ packages:
     integrity: sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
 ```
 
-For Git packages, `integrity` is a hash over all file paths and contents. It is the same on Windows, Linux, and macOS, whether the package was downloaded as an archive or fetched with `git`.
+For Git packages, `integrity` is a hash over all file paths and contents. The files are those of the archive a Git host serves for the commit: the `.gitattributes` rules `export-ignore` and `export-subst` apply, and text files have LF line endings. The hash is therefore the same on Windows, Linux, and macOS, whether the package was downloaded as an archive or fetched with `git`.
 
 Downloaded packages are unpacked once into a read-only, user-wide package cache in `~/.nikrun/cache/pkg/`. `nik` fetches Git tags over HTTPS and downloads release archives directly from GitHub, GitLab, and Codeberg/Gitea. It falls back to the `git` program only for SSH and custom Git servers.
 
