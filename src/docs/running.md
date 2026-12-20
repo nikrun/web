@@ -37,7 +37,7 @@ nik run https://github.com/owner/repo/blob/main/app.pas     # One file of a repo
 nik run https://github.com/owner/repo/tree/main/tools/gen   # A folder with its own nik.yaml
 ```
 
-GitHub (including `raw.githubusercontent.com` links), GitLab, and Codeberg/Gitea/Forgejo links are understood, as is any other Git host with a plain repository URL. Only `https://` is accepted.
+URLs of single files and folders work for the [known Git hosts](/docs/packages#git-hosts): GitHub (including `raw.githubusercontent.com` links), GitLab, and Codeberg/Gitea/Forgejo, each with its own URL form. Any other Git host works with a plain repository URL. Only `https://` is accepted.
 
 `nik` downloads the same way as for [Packages](./packages) and stores the repository read-only, so running the same commit again needs no download. With `--offline`, only a commit that is already cached can be used. Give it as `…repo@<commit>` or in the URL.
 

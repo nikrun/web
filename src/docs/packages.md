@@ -153,6 +153,20 @@ dependencies:
   vendor-sdk: https://packages.example.com/pascal/vendor-sdk-2.1.0.zip
 ```
 
+### Git Hosts
+
+`nik` knows three Git hosts by their hostname. A self-hosted server counts too when the first part of its hostname is the host's name, for example `gitlab.example.com` or `forgejo.example.org`.
+
+| Host | Hostname | Web URL of a file or folder |
+| :--- | :--- | :--- |
+| GitHub | `github.com` | `/blob/…`, `/tree/…`, `/raw/…`, and `raw.githubusercontent.com` links |
+| GitLab | `gitlab.com`, `gitlab.*` | `/-/blob/…`, `/-/tree/…`, `/-/raw/…` |
+| Gitea, Forgejo, Codeberg | `codeberg.org`, `gitea.*`, `forgejo.*` | `/src/branch/…`, `/src/tag/…`, `/src/commit/…`, and the same with `/raw/` |
+
+From these hosts, `nik` downloads the archive of a commit over HTTPS instead of cloning the repository. [`nik run`](/docs/running#running-code-from-a-url) also accepts their web URLs of single files and folders, such as `https://gitlab.com/group/repo/-/blob/main/app.pas`. Each host accepts only its own form: a GitHub-style URL on a GitLab server is not a file URL, nor the other way round.
+
+Every other Git server, including `ssh://` and `file:///` URLs, works with a plain repository URL. `nik` then uses the `git` program.
+
 ## Source Search Paths
 
 A repository or archive without its own `nik.yaml` needs to be told where its source files are. Set `unitPaths` and, if needed, `includePaths` in the expanded form, relative to the package root. Library paths, object paths, resource paths, and linked libraries from the package's own `nik.yaml` are kept.
@@ -233,7 +247,7 @@ packages:
 
 For Git packages, `integrity` is a hash over all file paths and contents. The files are those of the archive a Git host serves for the commit: the `.gitattributes` rules `export-ignore` and `export-subst` apply, and text files have LF line endings. The hash is therefore the same on Windows, Linux, and macOS, whether the package was downloaded as an archive or fetched with `git`.
 
-Downloaded packages are unpacked once into a read-only, user-wide package cache in `~/.nikrun/cache/pkg/`. `nik` fetches Git tags over HTTPS and downloads release archives directly from GitHub, GitLab, and Codeberg/Gitea. It falls back to the `git` program only for SSH and custom Git servers.
+Downloaded packages are unpacked once into a read-only, user-wide package cache in `~/.nikrun/cache/pkg/`. `nik` fetches Git tags over HTTPS and downloads release archives directly from the [known Git hosts](#git-hosts). It falls back to the `git` program only for SSH and other Git servers.
 
 ## Publishing Your Own Package
 
