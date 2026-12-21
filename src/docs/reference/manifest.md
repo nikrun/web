@@ -109,7 +109,7 @@ build:
 
 `excludePaths` uses the same syntax, relative to the project directory, and applies to the pattern results of all five lists after overlays (`test`, `targets`, `profiles`) are merged; an overlay adds to it, `$reset` clears it. An excluded directory is removed together with everything below it. Entries written without a wildcard are never removed: `nik` keeps them and warns. `nik` also warns about a pattern that matches no directory and about an `excludePaths` entry that leaves nothing out. When two directories found by a pattern hold a unit with the same name, `nik build` fails, because Free Pascal would silently use the first one: leave one of them out with `excludePaths`.
 
-In `nik lsp`, a pattern shows the number of directories it matches as an inlay hint (the full list on hover), the key shows the total after `excludePaths`, and a new or removed directory updates the result without reloading the window.
+In `nik lsp`, a pattern shows as an inlay hint how many directories it adds to the search path after `excludePaths`, and how many `excludePaths` leaves out (`→ 19 folders (1 excluded)`; both lists on hover). A pattern in `excludePaths` shows how many directories it leaves out, a list with several entries shows its total on the key, and a new or removed directory updates the result without reloading the window.
 
 ### `windows`
 
