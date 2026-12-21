@@ -3,14 +3,27 @@
   "id": "builds",
   "description": "Declarative nik.yaml project manifest in VS Code",
   "workspace": "../../example/hello",
+  "sidebarWidth": 185,
   "crop": {
     "region": "workbench",
     "width": 854,
     "height": 354
   },
+  "overlay": {
+    "cursor": true
+  },
   "steps": [
-    { "action": "openFile", "path": "nik.yaml", "line": 1, "waitMs": 600 },
-    { "action": "waitForLsp", "timeoutMs": 6000, "settleMs": 600 },
+    { "action": "openFile", "path": "nik.yaml", "line": 4, "waitMs": 300 },
+    { "action": "pressKey", "key": "End", "waitMs": 80 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 60 },
+    { "action": "pressKey", "key": "Control+ArrowDown", "waitMs": 200 },
+    { "action": "waitForLsp", "timeoutMs": 10000, "settleMs": 1500 },
+    { "action": "hoverSymbol", "text": "advancedRecords", "holdMs": 800 },
     { "action": "screenshot" }
   ]
 }
