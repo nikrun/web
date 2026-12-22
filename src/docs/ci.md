@@ -113,7 +113,7 @@ To keep downloaded SDK components and packages between workflow runs, combine th
 | Kind | Name | Description |
 | :--- | :--- | :--- |
 | **Input** | `channel` | Release channel to install: `stable` (default) or `insider`. |
-| **Input** | `version` | Specific `nik` version or Git tag, for example `0.2.0` or `v0.2.0`. |
+| **Input** | `version` | Specific `nik` version or Git tag, for example `0.17.0` or `v0.17.0`. |
 | **Input** | `nikrun-home` | Custom `NIKRUN_HOME` root directory. The action exports it to `GITHUB_ENV` when set. |
 | **Output** | `version` | Resolved `nik` version tag, as reported by `nik self version`. |
 | **Output** | `nik-path` | Absolute path to the installed `nik` binary (`nik.exe` on Windows). |
