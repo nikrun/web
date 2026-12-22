@@ -31,14 +31,14 @@ function makeValidSchemaJson(overrides = {}) {
 
 test('selectSchemaAsset prefers exact tag filename and falls back to suffix', () => {
   const release = {
-    tag_name: 'v0.6.0-build.36-channel.stable',
+    tag_name: 'v0.6.0',
     assets: [
       {
         name: 'other-nik-yaml-schema.json',
         browser_download_url: 'https://example.invalid/other.json'
       },
       {
-        name: 'nikrun-cli-v0.6.0-build.36-channel.stable-nik-yaml-schema.json',
+        name: 'nikrun-cli-v0.6.0-nik-yaml-schema.json',
         browser_download_url: 'https://example.invalid/exact.json'
       }
     ]
@@ -49,7 +49,7 @@ test('selectSchemaAsset prefers exact tag filename and falls back to suffix', ()
   )
 
   const fallbackRelease = {
-    tag_name: 'v0.6.0-build.37-channel.insider',
+    tag_name: 'v0.6.1-insider.37',
     assets: [
       { name: 'missing-url-nik-yaml-schema.json' },
       {
@@ -67,35 +67,35 @@ test('selectSchemaAsset prefers exact tag filename and falls back to suffix', ()
 test('selectLatestSchemaRelease prefers newest stable over newer insider and falls back to insider', () => {
   const releases = [
     {
-      tag_name: 'v0.6.0-build.40-channel.insider',
+      tag_name: 'v0.6.1-insider.40',
       prerelease: true,
       published_at: '2026-12-12T00:00:00Z',
       assets: [
         {
-          name: 'nikrun-cli-v0.6.0-build.40-channel.insider-nik-yaml-schema.json',
+          name: 'nikrun-cli-v0.6.1-insider.40-nik-yaml-schema.json',
           browser_download_url: 'https://example.invalid/insider-40.json'
         }
       ]
     },
     {
-      tag_name: 'v0.6.0-build.36-channel.stable',
+      tag_name: 'v0.6.0',
       prerelease: false,
       published_at: '2026-12-11T00:00:00Z',
       assets: [
         {
-          name: 'nikrun-cli-v0.6.0-build.36-channel.stable-nik-yaml-schema.json',
+          name: 'nikrun-cli-v0.6.0-nik-yaml-schema.json',
           browser_download_url: 'https://example.invalid/stable-36.json'
         }
       ]
     },
     {
-      tag_name: 'v0.6.0-build.38-channel.stable',
+      tag_name: 'v0.6.1',
       draft: true,
       prerelease: false,
       published_at: '2026-12-12T01:00:00Z',
       assets: [
         {
-          name: 'nikrun-cli-v0.6.0-build.38-channel.stable-nik-yaml-schema.json',
+          name: 'nikrun-cli-v0.6.1-nik-yaml-schema.json',
           browser_download_url: 'https://example.invalid/draft-38.json'
         }
       ]
@@ -103,11 +103,11 @@ test('selectLatestSchemaRelease prefers newest stable over newer insider and fal
   ]
 
   const picked = selectLatestSchemaRelease(releases)
-  assert.equal(picked?.tag, 'v0.6.0-build.36-channel.stable')
+  assert.equal(picked?.tag, 'v0.6.0')
   assert.equal(picked?.channel, 'stable')
 
   const insiderOnly = selectLatestSchemaRelease([releases[0], releases[2]])
-  assert.equal(insiderOnly?.tag, 'v0.6.0-build.40-channel.insider')
+  assert.equal(insiderOnly?.tag, 'v0.6.1-insider.40')
   assert.equal(insiderOnly?.channel, 'insider')
 
   assert.equal(selectLatestSchemaRelease([releases[2]]), null)
@@ -145,12 +145,12 @@ test('fetchSchema downloads and writes schema or skips cleanly before first asse
           headers: { get: () => null },
           json: async () => [
             {
-              tag_name: 'v0.6.0-build.36-channel.stable',
+              tag_name: 'v0.6.0',
               prerelease: false,
               published_at: '2026-12-11T00:00:00Z',
               assets: [
                 {
-                  name: 'nikrun-cli-v0.6.0-build.36-channel.stable-nik-yaml-schema.json',
+                  name: 'nikrun-cli-v0.6.0-nik-yaml-schema.json',
                   browser_download_url: 'https://downloads.example/schema.json'
                 }
               ]
@@ -169,7 +169,7 @@ test('fetchSchema downloads and writes schema or skips cleanly before first asse
 
     const res = await fetchSchema({ outPath, fetchImpl: fetchMock })
     assert.equal(res.written, true)
-    assert.equal(res.tag, 'v0.6.0-build.36-channel.stable')
+    assert.equal(res.tag, 'v0.6.0')
     assert.equal(res.channel, 'stable')
     assert.ok(fs.existsSync(outPath))
     assert.equal(JSON.parse(fs.readFileSync(outPath, 'utf8')).$id, EXPECTED_SCHEMA_ID)
@@ -179,7 +179,7 @@ test('fetchSchema downloads and writes schema or skips cleanly before first asse
       headers: { get: () => null },
       json: async () => [
         {
-          tag_name: 'v0.5.0-build.34-channel.stable',
+          tag_name: 'v0.5.0',
           prerelease: false,
           assets: []
         }

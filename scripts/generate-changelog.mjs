@@ -135,12 +135,14 @@ export function selectReleaseNotesAsset(release, assetPrefix = '') {
 }
 
 export function resolveChannel(release) {
-  const tag = typeof release?.tag_name === 'string' ? release.tag_name : ''
-  const match = tag.match(/-channel\.([a-zA-Z0-9_-]+)$/)
-  if (match) {
-    return match[1].toLowerCase()
+  const tag = typeof release?.tag_name === 'string' ? release.tag_name.trim() : ''
+  if (/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-insider\.(?:0|[1-9]\d*)$/i.test(tag)) {
+    return 'insider'
   }
-  return release?.prerelease ? 'insider' : 'stable'
+  if (/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag)) {
+    return release?.prerelease ? 'insider' : 'stable'
+  }
+  return ''
 }
 
 export function extractSemver(tag) {
@@ -149,7 +151,7 @@ export function extractSemver(tag) {
 }
 
 export function extractBuildNumber(tag) {
-  const match = String(tag || '').match(/-build\.(\d+)/)
+  const match = String(tag || '').match(/-insider\.(\d+)$/i)
   return match ? Number(match[1]) : 0
 }
 

@@ -64,11 +64,11 @@ jobs:
         run: nik test --locked
 ```
 
-To stamp a release with its CI tag, pass the tag with `--build-version`. The tag becomes `ProjectVersion` in the generated unit [nikmanifest](/docs/reference/manifest#generated-unit-nikmanifest) and the file version of the Windows `.exe` (see [windows](/docs/reference/manifest#windows)). `nik.yaml` stays untouched:
+To stamp a release with its CI build metadata, pass a SemVer version with `--build-version`. The version becomes `ProjectVersion` in the generated unit [nikmanifest](/docs/reference/manifest#generated-unit-nikmanifest) and the file version of the Windows `.exe` (see [windows](/docs/reference/manifest#windows)). `nik.yaml` stays untouched:
 
 ```yaml
       - name: Build Release
-        run: nik build -p release --locked --build-version "v1.4.2-build.${{ github.run_number }}-channel.stable"
+        run: nik build -p release --locked --build-version "1.4.2+build.${{ github.run_number }}"
 ```
 
 ### Cross-Compiling from a Single Runner

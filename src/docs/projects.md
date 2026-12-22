@@ -146,10 +146,10 @@ begin
 end.
 ```
 
-In CI, you can put a release tag into the program and its Windows file properties without editing `nik.yaml`:
+In CI, you can put a build version into the program and its Windows file properties without editing `nik.yaml`:
 
 ```bash
-nik build -p release --build-version v0.2.0-build.16-channel.stable
+nik build -p release --build-version 0.2.0+build.16
 ```
 
 All keys, defaults, and constants are listed in the [Manifest Reference](./reference/manifest#windows).

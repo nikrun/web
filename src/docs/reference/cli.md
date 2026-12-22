@@ -54,7 +54,7 @@ nik build [FLAGS] [SOURCE]
 | `--sysroot <DIR>` | *(`$NIKRUN_SYSROOT` or managed Sysroot component)* | Target sysroot directory override for Linux cross-linking. |
 | `-m`, `--manifest <PATH>` | `./nik.yaml` | Path to `nik.yaml` (`nik.yml`) or project directory. |
 | `--clean` | `false` | Delete the active profile's build cache (`.nik/cache/...`) and pass `-B` to `ppc*`. |
-| `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version` for this build, for example a CI tag such as `v0.2.0-build.16-channel.stable`. It feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the Windows `VERSIONINFO` (see [`windows`](/docs/reference/manifest#windows)). |
+| `--build-version <VERSION>` | *(`version` from `nik.yaml`)* | Use `<VERSION>` instead of `version` for this build, for example `0.2.0+build.16` or `0.2.0-insider.16`. It feeds the generated unit [`nikmanifest`](/docs/reference/manifest#generated-unit-nikmanifest) and the Windows `VERSIONINFO` (see [`windows`](/docs/reference/manifest#windows)). |
 | `--locked` | `false` | Require `nik.lock` to exist and match `nik.yaml` without modifying it. |
 | `--offline` | `false` | Use only locally installed SDK components and cached packages in `~/.nikrun` without network access. |
 | `-v`, `--verbose` | `false` | Print full `ppc*` command line and include compiler notes and hints. |

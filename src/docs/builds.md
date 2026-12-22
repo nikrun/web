@@ -33,7 +33,7 @@ nik build https://github.com/owner/repo/blob/main/app.pas   # Build straight fro
 | **program** | `.nik/bin/my-app` | `.nik\bin\my-app.exe` | `.nik/bin/my-app` | `.nik/bin/my-app` |
 | **library** | `.nik/bin/my-plugin` | `.nik\bin\my-plugin.dll` | `.nik/bin/libmy-plugin.so` | `.nik/bin/libmy-plugin.dylib` |
 
-To embed the version, an icon, or Windows file properties, see [Project](./projects#version-icon-and-file-properties). `--build-version` replaces the version for a single build. A tag such as `v0.2.0-build.16-channel.stable` becomes the string `ProjectVersion` and the numeric file version `0.2.0.16`.
+To embed the version, an icon, or Windows file properties, see [Project](./projects#version-icon-and-file-properties). `--build-version` replaces the version for a single build. A SemVer version such as `0.2.0+build.16` (or `0.2.0-insider.16`) becomes the string `ProjectVersion` and the numeric file version `0.2.0.16`.
 
 ## Build Cache
 

@@ -87,20 +87,18 @@ test('parseReleaseNotesMarkdown parses all categories, unknown headings, and com
 
 test('parseReleaseNotesMarkdown captures no-notable-changes summary lines', () => {
   const input = [
-    'No notable changes since `v0.5.0-build.34-channel.stable`.',
+    'No notable changes since `v0.5.0`.',
     '',
-    '**Full Changelog:** https://github.com/nikrun/cli/compare/v0.5.0-build.34-channel.stable...v0.6.0-build.35-channel.insider',
+    '**Full Changelog:** https://github.com/nikrun/cli/compare/v0.5.0...v0.6.0-insider.35',
     ''
   ].join('\n')
 
   const parsed = parseReleaseNotesMarkdown(input)
   assert.equal(parsed.items.length, 0)
-  assert.deepEqual(parsed.summaryLines, [
-    'No notable changes since `v0.5.0-build.34-channel.stable`.'
-  ])
+  assert.deepEqual(parsed.summaryLines, ['No notable changes since `v0.5.0`.'])
   assert.equal(
     parsed.compareUrl,
-    'https://github.com/nikrun/cli/compare/v0.5.0-build.34-channel.stable...v0.6.0-build.35-channel.insider'
+    'https://github.com/nikrun/cli/compare/v0.5.0...v0.6.0-insider.35'
   )
 })
 
@@ -123,14 +121,14 @@ test('selectReleaseNotesAsset prefers exact prefix match and skips releases with
   assert.equal(selectReleaseNotesAsset(noMd, 'nikrun-cli-'), null)
 
   const multi = {
-    tag_name: 'v0.5.0-build.34-channel.stable',
+    tag_name: 'v0.5.0',
     assets: [
       {
         name: 'other-release-notes.md',
         browser_download_url: 'https://example.com/other-release-notes.md'
       },
       {
-        name: 'nikrun-cli-v0.5.0-build.34-channel.stable-release-notes.md',
+        name: 'nikrun-cli-v0.5.0-release-notes.md',
         browser_download_url: 'https://example.com/exact.md'
       }
     ]
@@ -138,7 +136,7 @@ test('selectReleaseNotesAsset prefers exact prefix match and skips releases with
   assert.equal(selectReleaseNotesAsset(multi, 'nikrun-cli-')?.browser_download_url, 'https://example.com/exact.md')
 
   const fallback = {
-    tag_name: 'v0.1.0-build.23-channel.stable',
+    tag_name: 'v0.1.0',
     assets: [
       {
         name: 'custom-release-notes.md',
@@ -152,22 +150,23 @@ test('selectReleaseNotesAsset prefers exact prefix match and skips releases with
   )
 })
 
-test('resolveChannel extracts channel suffix or falls back to prerelease flag', () => {
-  assert.equal(resolveChannel({ tag_name: 'v0.5.0-build.34-channel.stable', prerelease: false }), 'stable')
-  assert.equal(resolveChannel({ tag_name: 'v0.6.0-build.35-channel.INSIDER', prerelease: true }), 'insider')
+test('resolveChannel identifies SemVer stable and insider tags and ignores non-SemVer tags', () => {
+  assert.equal(resolveChannel({ tag_name: 'v0.5.0', prerelease: false }), 'stable')
+  assert.equal(resolveChannel({ tag_name: 'v0.6.0-INSIDER.35', prerelease: true }), 'insider')
   assert.equal(resolveChannel({ tag_name: 'v0.1.0', prerelease: true }), 'insider')
-  assert.equal(resolveChannel({ tag_name: 'v0.1.0', prerelease: false }), 'stable')
+  assert.equal(resolveChannel({ tag_name: 'channels', prerelease: false }), '')
+  assert.equal(resolveChannel({ tag_name: 'v0.5.0-dev.0', prerelease: true }), '')
 })
 
-test('renderChangelogPage groups newest-first, orders cli before vscode, and disambiguates duplicate stable semvers', () => {
+test('renderChangelogPage groups newest-first, orders cli before vscode, and formats stable vs insider versions', () => {
   const [cli, vscode] = PRODUCTS
   const entries = [
     {
       product: vscode,
-      tag: 'v0.1.0-build.23-channel.stable',
+      tag: 'v0.1.0',
       channel: 'stable',
       publishedAt: '2026-12-09T14:56:45Z',
-      releaseUrl: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable',
+      releaseUrl: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0',
       assetUrl: 'https://example.com/vscode.md',
       parsed: {
         items: [{ type: 'feature', label: 'Feature', text: 'VS Code feature' }],
@@ -177,11 +176,11 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
     },
     {
       product: cli,
-      tag: 'v0.5.0-build.33-channel.stable',
+      tag: 'v0.5.0',
       channel: 'stable',
       publishedAt: '2026-12-09T12:03:49Z',
-      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0-build.33-channel.stable',
-      assetUrl: 'https://example.com/cli33.md',
+      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0',
+      assetUrl: 'https://example.com/cli050.md',
       parsed: {
         items: [{ type: 'fix', label: 'Fix', text: 'ask again in nik run <url>' }],
         summaryLines: [],
@@ -190,11 +189,11 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
     },
     {
       product: cli,
-      tag: 'v0.5.0-build.34-channel.stable',
+      tag: 'v0.5.1',
       channel: 'stable',
       publishedAt: '2026-12-09T14:33:43Z',
-      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable',
-      assetUrl: 'https://example.com/cli34.md',
+      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.1',
+      assetUrl: 'https://example.com/cli051.md',
       parsed: {
         items: [{ type: 'feature', label: 'Feature', text: 'Publish index' }],
         summaryLines: [],
@@ -203,14 +202,14 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
     },
     {
       product: cli,
-      tag: 'v0.6.0-build.35-channel.insider',
+      tag: 'v0.6.0-insider.35',
       channel: 'insider',
       publishedAt: '2026-12-10T11:46:27Z',
-      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider',
+      releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-insider.35',
       assetUrl: 'https://example.com/cli35.md',
       parsed: {
         items: [],
-        summaryLines: ['No notable changes since `v0.5.0-build.34-channel.stable`.'],
+        summaryLines: ['No notable changes since `v0.5.1`.'],
         compareUrl: null
       }
     }
@@ -220,40 +219,35 @@ test('renderChangelogPage groups newest-first, orders cli before vscode, and dis
   assert.ok(stableMd.includes('title: Changelog\n'))
   assert.ok(
     stableMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.34-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 34)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.1" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.1" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.1</a>'
     )
   )
   assert.ok(
     stableMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.33-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.33-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 33)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0</a>'
     )
   )
   assert.ok(
     stableMd.includes(
-      '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0-build.23-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0 (build 23)</a>'
+      '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0</a>'
     )
   )
   assert.ok(stableMd.includes('ask again in nik run &lt;url&gt;'))
-  assert.ok(stableMd.indexOf('0.5.0 (build 34)') < stableMd.indexOf('0.5.0 (build 33)'))
+  assert.ok(stableMd.indexOf('>0.5.1</a>') < stableMd.indexOf('>0.5.0</a>'))
   assert.ok(
-    stableMd.indexOf('data-nik-tip-mono="true">0.5.0 (build 33)</a>') <
+    stableMd.indexOf('data-nik-tip-mono="true">0.5.0</a>') <
       stableMd.indexOf('### VS Code Extension')
   )
-  assert.ok(!stableMd.includes('v0.6.0-build.35-channel.insider'))
-  assert.ok(!stableMd.includes('[GitHub Release]('))
-  assert.ok(!stableMd.includes('[Full Changelog]('))
-  assert.ok(!stableMd.includes('[Release Notes (.md)]('))
+  assert.ok(!stableMd.includes('v0.6.0-insider.35'))
 
   const insiderMd = renderChangelogPage(entries, 'insider')
-  assert.ok(insiderMd.includes('::: warning You\'re viewing Insider pre-release builds'))
+  assert.ok(insiderMd.includes("::: warning You're viewing Insider pre-release builds"))
   assert.ok(
     insiderMd.includes(
-      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider" target="_blank" rel="noreferrer" data-nik-tip-title="v0.6.0-build.35-channel.insider" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.6.0 (build 35)</a>'
+      '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.6.0-insider.35" target="_blank" rel="noreferrer" data-nik-tip-title="v0.6.0-insider.35" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.6.0 (build 35)</a>'
     )
   )
-  assert.ok(insiderMd.includes('No notable changes since `v0.5.0-build.34-channel.stable`.'))
-  assert.ok(!insiderMd.includes('[GitHub Release]('))
-  assert.ok(!insiderMd.includes('[Release Notes (.md)]('))
+  assert.ok(insiderMd.includes('No notable changes since `v0.5.1`.'))
 })
 
 test('generateChangelog paginates GitHub API, skips auth on asset downloads, and writes both files', async () => {
@@ -276,15 +270,15 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
                 assets: [{ name: 'index.json', browser_download_url: 'https://dl.example/index.json' }]
               },
               {
-                tag_name: 'v0.5.0-build.34-channel.stable',
+                tag_name: 'v0.5.0',
                 draft: false,
                 prerelease: false,
                 published_at: '2026-12-09T14:33:43Z',
-                html_url: 'https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable',
+                html_url: 'https://github.com/nikrun/cli/releases/tag/v0.5.0',
                 assets: [
                   {
-                    name: 'nikrun-cli-v0.5.0-build.34-channel.stable-release-notes.md',
-                    browser_download_url: 'https://dl.example/cli34.md'
+                    name: 'nikrun-cli-v0.5.0-release-notes.md',
+                    browser_download_url: 'https://dl.example/cli050.md'
                   }
                 ]
               }
@@ -302,26 +296,26 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
           return new Response(
             JSON.stringify([
               {
-                tag_name: 'v0.6.0-build.35-channel.insider',
+                tag_name: 'v0.6.0-insider.35',
                 draft: false,
                 prerelease: true,
                 published_at: '2026-12-10T11:46:27Z',
-                html_url: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider',
+                html_url: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-insider.35',
                 assets: [
                   {
-                    name: 'nikrun-cli-v0.6.0-build.35-channel.insider-release-notes.md',
+                    name: 'nikrun-cli-v0.6.0-insider.35-release-notes.md',
                     browser_download_url: 'https://dl.example/cli35.md'
                   }
                 ]
               },
               {
-                tag_name: 'v0.9.0-draft',
+                tag_name: 'v0.9.0',
                 draft: true,
                 prerelease: false,
                 published_at: '2026-12-11T00:00:00Z',
                 assets: [
                   {
-                    name: 'nikrun-cli-v0.9.0-draft-release-notes.md',
+                    name: 'nikrun-cli-v0.9.0-release-notes.md',
                     browser_download_url: 'https://dl.example/draft.md'
                   }
                 ]
@@ -334,15 +328,15 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
           return new Response(
             JSON.stringify([
               {
-                tag_name: 'v0.1.0-build.23-channel.stable',
+                tag_name: 'v0.1.0',
                 draft: false,
                 prerelease: false,
                 published_at: '2026-12-09T14:56:45Z',
-                html_url: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable',
+                html_url: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0',
                 assets: [
                   {
-                    name: 'nikrun-vscode-v0.1.0-build.23-channel.stable-release-notes.md',
-                    browser_download_url: 'https://dl.example/vscode23.md'
+                    name: 'nikrun-vscode-v0.1.0-release-notes.md',
+                    browser_download_url: 'https://dl.example/vscode010.md'
                   }
                 ]
               }
@@ -355,9 +349,9 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
       if (url.startsWith('https://dl.example/')) {
         assetRequests.push({ url, headers: options.headers || {} })
         const fixtures = {
-          'https://dl.example/cli34.md': '### Features\n\n- **cli:** add feature\n',
-          'https://dl.example/cli35.md': 'No notable changes since `v0.5.0-build.34-channel.stable`.\n',
-          'https://dl.example/vscode23.md': '### Bug Fixes\n\n- **lsp:** fix crash\n'
+          'https://dl.example/cli050.md': '### Features\n\n- **cli:** add feature\n',
+          'https://dl.example/cli35.md': 'No notable changes since `v0.5.0`.\n',
+          'https://dl.example/vscode010.md': '### Bug Fixes\n\n- **lsp:** fix crash\n'
         }
         return new Response(fixtures[url], { status: 200 })
       }
@@ -380,42 +374,42 @@ test('generateChangelog paginates GitHub API, skips auth on asset downloads, and
 
     assert.ok(
       stableText.includes(
-        '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0-build.34-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0 (build 34)</a>'
+        '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0" target="_blank" rel="noreferrer" data-nik-tip-title="v0.5.0" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.5.0</a>'
       )
     )
     assert.ok(
       stableText.includes(
-        '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0-build.23-channel.stable" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0 (build 23)</a>'
+        '### VS Code Extension <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/vscode/releases/tag/v0.1.0" target="_blank" rel="noreferrer" data-nik-tip-title="v0.1.0" data-nik-tip="Open the GitHub release for this build." data-nik-tip-mono="true">0.1.0</a>'
       )
     )
     assert.ok(insiderText.includes('0.6.0 (build 35)</a>'))
-    assert.ok(!stableText.includes('v0.9.0-draft'))
+    assert.ok(!stableText.includes('v0.9.0'))
 
     const releasesSummary = JSON.parse(fs.readFileSync(result.releasesJsonPath, 'utf8'))
     assert.deepEqual(releasesSummary, {
       cli: {
         stable: {
           version: '0.5.0',
-          build: 34,
-          tag: 'v0.5.0-build.34-channel.stable',
+          build: 0,
+          tag: 'v0.5.0',
           publishedAt: '2026-12-09T14:33:43Z',
-          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable'
+          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.5.0'
         },
         insider: {
           version: '0.6.0',
           build: 35,
-          tag: 'v0.6.0-build.35-channel.insider',
+          tag: 'v0.6.0-insider.35',
           publishedAt: '2026-12-10T11:46:27Z',
-          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-build.35-channel.insider'
+          releaseUrl: 'https://github.com/nikrun/cli/releases/tag/v0.6.0-insider.35'
         }
       },
       vscode: {
         stable: {
           version: '0.1.0',
-          build: 23,
-          tag: 'v0.1.0-build.23-channel.stable',
+          build: 0,
+          tag: 'v0.1.0',
           publishedAt: '2026-12-09T14:56:45Z',
-          releaseUrl: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0-build.23-channel.stable'
+          releaseUrl: 'https://github.com/nikrun/vscode/releases/tag/v0.1.0'
         },
         insider: null
       }

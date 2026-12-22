@@ -118,7 +118,7 @@ Controls what Windows shows for your `.exe` or `.dll`: the icon, the **Details**
 | Key | Type / Values | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `icon` | `string` (`.ico` file) | *(no icon)* | Application icon, relative to the project directory. Use an `.ico` that contains several sizes. |
-| `version` | `string` (`A.B.C` or `A.B.C.D`, each `0`–`65535`) | Derived from the effective version | Numeric file and product version (`FILEVERSION`/`PRODUCTVERSION`). By default `MAJOR.MINOR.PATCH` of the effective version, with the CI build number of a tag such as `v0.2.0-build.16-channel.stable` as the fourth part (`0` without one). |
+| `version` | `string` (`A.B.C` or `A.B.C.D`, each `0`–`65535`) | Derived from the effective version | Numeric file and product version (`FILEVERSION`/`PRODUCTVERSION`). By default `MAJOR.MINOR.PATCH` of the effective version, with the build number of `+build.N` or `-insider.N` / `-dev.N` (such as `0.2.0+build.16` or `0.2.0-insider.16`) as the fourth part (`0` without one). |
 | `info.company` | `string` | *(omitted)* | `CompanyName`. |
 | `info.product` | `string` | `name` | `ProductName`. |
 | `info.description` | `string` | `description`, else the product name | `FileDescription` (the name shown in Task Manager and the Explorer **Details** tab). |
@@ -185,7 +185,7 @@ Every `program` and `library` build (also `nik run` and `nik test`) gets a gener
 | `ProjectKind` | `string` | `'program'` or `'library'` |
 | `ProjectName` | `string` | `name` |
 | `ProjectVersion` | `string` | The effective version: `version`, or the value of `--build-version` (`'0.1.0'` when neither is set) |
-| `ProjectVersionMajor`, `ProjectVersionMinor`, `ProjectVersionPatch`, `ProjectVersionBuild` | `integer` | Numeric parts of the effective version (`0` when it has no `MAJOR.MINOR.PATCH` prefix); `Build` is the number of `-build.N` in a CI tag |
+| `ProjectVersionMajor`, `ProjectVersionMinor`, `ProjectVersionPatch`, `ProjectVersionBuild` | `integer` | Numeric parts of the effective version (`0` when it has no `MAJOR.MINOR.PATCH` prefix); `Build` is the number of `+build.N` or `-insider.N` / `-dev.N` |
 | `ProjectDescription`, `ProjectLicense`, `ProjectRepository` | `string` | The matching `nik.yaml` fields (empty when not set) |
 | `ProjectAuthors` | `string` | `authors` joined with `, ` |
 | `BuildProfile` | `string` | Name of the active profile (`debug`, `release`, ...) |
@@ -207,10 +207,10 @@ end.
 - It is not generated for `package` projects, so packages that are compiled into several programs cannot collide.
 - On Windows, the same `uses nikmanifest;` line also links the [`windows`](#windows) resource.
 - `nik lsp` generates the unit as well, so `uses nikmanifest;` resolves in the editor.
-- `--build-version <VERSION>` replaces `version` for one build; use it to put a CI tag into the unit and the Windows file properties without editing `nik.yaml`:
+- `--build-version <VERSION>` replaces `version` for one build; use it to put a CI version into the unit and the Windows file properties without editing `nik.yaml`:
 
   ```bash
-  nik build -p release --build-version v0.2.0-build.16-channel.stable
+  nik build -p release --build-version 0.2.0+build.16
   ```
 
 ### `dependencies` Mapping Keys

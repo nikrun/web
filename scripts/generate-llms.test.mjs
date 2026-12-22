@@ -223,7 +223,7 @@ test('normalizeMarkdownForLlm normalizes Badge and release-badge links outside b
   const input = [
     '# Changelog',
     '',
-    '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable" target="_blank" rel="noreferrer" title="v0.5.0-build.34-channel.stable">0.5.0 (build 34)</a>',
+    '### CLI <a class="VPBadge info vp-external-link-icon nik-release-badge" href="https://github.com/nikrun/cli/releases/tag/v0.5.0" target="_blank" rel="noreferrer" title="v0.5.0">0.5.0</a>',
     '',
     '* <Badge type="feature" text="Feature" /> **release:** publish index',
     "* Keep `<Badge text='literal' />` inside inline code.",
@@ -233,7 +233,7 @@ test('normalizeMarkdownForLlm normalizes Badge and release-badge links outside b
   const actual = normalizeMarkdownForLlm(input)
   assert.ok(
     actual.includes(
-      '### CLI [0.5.0 (build 34)](https://github.com/nikrun/cli/releases/tag/v0.5.0-build.34-channel.stable)'
+      '### CLI [0.5.0](https://github.com/nikrun/cli/releases/tag/v0.5.0)'
     )
   )
   assert.ok(actual.includes('* [Feature] **release:** publish index'))
