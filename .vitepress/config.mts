@@ -150,13 +150,15 @@ export default defineConfig({
             { text: 'Glossary', link: '/docs/reference/glossary' },
             { text: 'Changelog', link: '/docs/reference/changelog' },
             { text: 'FAQ & Licensing', link: '/docs/reference/faq' },
-            { text: 'Online Presences', link: '/docs/reference/online-presences' }
+            { text: 'Online Presences', link: '/docs/reference/online-presences' },
+            { text: 'Privacy Policy', link: '/docs/reference/privacy' }
           ]
         }
       ]
     },
     footer: {
-      message: 'Released under the GNU General Public License v3.0 or later (GPL-3.0-or-later).',
+      message:
+        'Released under the GNU General Public License v3.0 or later (GPL-3.0-or-later) · <a href="/docs/reference/privacy">Privacy Policy</a>.',
       copyright: 'Copyright © 2026 The Nikrun Contributors'
     },
     search: {
