@@ -120,6 +120,8 @@ To opt out, set `test.build.heaptrc: false` in `nik.yaml`.
 
 Add `--coverage` to measure statement, branch, and declaration coverage of your project's own units. Free Pascal has no coverage flag of its own, so `nik` instruments copies of your units in the build cache. Your source files are never modified, and regular `nik build` and `nik test` runs are not affected. Test units, `vendor/` code, and dependencies are not measured.
 
+If `nik` cannot read a unit to its end, it prints a warning with the file, line, and reason. The coverage of that unit is then missing or incomplete.
+
 `--coverage-lcov <path>` writes an LCOV tracefile for reporting tools and implies `--coverage`:
 
 ```bash
